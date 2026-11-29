@@ -3195,7 +3195,7 @@ html body #finder.fx2 .finder-msg:empty,html body #finder.fx2 .finder-chips:empt
 #sponsor .sa-covers img:nth-child(1){transform:translate(-92%,-52%) rotate(-7deg)}
 #sponsor .sa-covers img:nth-child(2){transform:translate(-8%,-48%) rotate(6deg)}
 #sponsor .sa-covers img:nth-child(3){transform:translate(-50%,-50%) rotate(-2deg)}
-#sponsor .sa-wrap{width:min(1120px,100%);margin:0 auto;padding:clamp(48px,7vw,84px) clamp(20px,4vw,36px) 0}
+#sponsor .sa-wrap{scroll-margin-top:90px;width:min(1120px,100%);margin:0 auto;padding:clamp(48px,7vw,84px) clamp(20px,4vw,36px) 0}
 #sponsor .sa-head{text-align:center;margin:0 0 34px}
 #sponsor .sa-head h3{margin:0;font:800 clamp(2rem,5vw,3.2rem)/1.05 "Bricolage Grotesque","Figtree",system-ui,sans-serif;letter-spacing:-.03em;color:var(--sa-n)}
 #sponsor .sa-head p:last-child{margin:12px 0 0;font:500 1.08rem/1.5 "Figtree",system-ui,sans-serif}
@@ -13391,10 +13391,14 @@ window.NG_PRINT_ON = false;   // set to true to let readers print after they ask
   document.addEventListener('ng:owner', function(e){ if (e.detail) setTimeout(poll, 800); });
 
   // hero "Sponsor an issue" opens the same form as the Ask for dates button
+  // links inside this page scroll to their spot instead of changing the address (which the tab switcher reads as "go home")
   document.addEventListener('click', function(e){
-    var a = e.target.closest && e.target.closest('.sa-open-sp'); if (!a) return;
-    e.preventDefault(); var b = $('sponsor-btn'); if (b) b.click();
-  });
+    var a = e.target.closest && e.target.closest('#sponsor a[href^="#"]'); if (!a || a.id === 'sponsor-btn') return;
+    e.preventDefault(); e.stopPropagation();
+    if (a.classList.contains('sa-open-sp')){ var b = $('sponsor-btn'); if (b) b.click(); return; }
+    var t = document.getElementById(a.getAttribute('href').slice(1));
+    if (t) try { t.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(x){ t.scrollIntoView(); }
+  }, true);
 })();
 
 </script>
