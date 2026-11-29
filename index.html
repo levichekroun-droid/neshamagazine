@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1795992536';
+window.NG_BUILD = '1795994874';
 (function(){ if (!/^https?:$/.test(location.protocol)) return;
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/), base = m ? m[1] : './';
   try { if (/[?&]v=\d+/.test(location.search) && history.replaceState){ var c = new URL(location.href); c.searchParams.delete('v'); history.replaceState(null, '', c.pathname + c.search + c.hash); } } catch(e){}
@@ -6176,17 +6176,24 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 
 
   <details class="op-sec op-keep op-danger"><summary> Emergency freeze</summary>
-    <p class="op-tip">Something wrong on the site? Freeze it. Everyone sees your message instead of the website (within about 30 seconds) until you unfreeze it. You can still get in: tap the NeshamaGazine logo 3 times fast, then type your email and code.</p>
+    <p class="op-tip">Something wrong on the site? Freeze it. Everyone sees your message instead of the website (within about 30 seconds) until you unfreeze it. "The whole website" now covers the separate pages too — Robo Rush 3D, the videos page, feedback and the QR page. You can still get in: tap the NeshamaGazine logo 3 times fast, then type your email and code.</p>
     <select id="fz-pick"><option>We're fixing something. Back very soon!</option><option>The website is getting an upgrade. Check back later!</option><option>Something big is coming… back soon!</option><option value=""> Write my own…</option></select>
     <textarea id="fz-msg" rows="2" placeholder="Your message" hidden></textarea>
     <p class="fz-what-h">What do you want to freeze?</p>
     <div class="fz-what" id="fz-what">
       <label class="fz-all"><input type="checkbox" value="all" checked> The whole website</label>
+      <label><input type="checkbox" value="games"> Games</label>
+      <label><input type="checkbox" value="issues"> The issues</label>
+      <label><input type="checkbox" value="finder"> Search</label>
+      <label><input type="checkbox" value="countdown"> Countdown</label>
       <label><input type="checkbox" value="videos"> Videos</label>
       <label><input type="checkbox" value="sponsor"> Sponsor</label>
       <label><input type="checkbox" value="story"> Our Story</label>
+      <label><input type="checkbox" value="team"> Meet the Team</label>
       <label><input type="checkbox" value="tzedaka"> Tzedaka Box</label>
       <label><input type="checkbox" value="contact"> Contact Us</label>
+      <label><input type="checkbox" value="feedback"> Feedback</label>
+      <label><input type="checkbox" value="footer"> Footer</label>
     </div>
     <button type="button" id="fz-go" class="fz-btn"> Freeze</button>
     <p class="op-msg" id="fz-status"></p>
@@ -7095,7 +7102,13 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   }
   var FROZEN_PARTS = [];
   var ALWAYS_FIX = ['story', 'videos'];   // parts that show "we're fixing" until this list is emptied
-  var PART_SEL = { story:{ sec:'#story', nav:'#nav-story, a[data-nf="nav-story"]' }, videos:{ sec:'#videos', nav:'#nav-videos' }, sponsor:{ sec:'#sponsor', nav:'header nav a[href="#sponsor"]' }, team:{ sec:'#team', nav:'#nav-team' }, tzedaka:{ sec:'#tzedaka', nav:'#nav-mag' }, contact:{ sec:'#contact', nav:'#nav-contact, a[data-go="contact"]' } };
+  var PART_SEL = { story:{ sec:'#story', nav:'#nav-story, a[data-nf="nav-story"]' }, videos:{ sec:'#videos', nav:'#nav-videos' }, sponsor:{ sec:'#sponsor', nav:'header nav a[href="#sponsor"]' }, team:{ sec:'#team', nav:'#nav-team' }, tzedaka:{ sec:'#tzedaka', nav:'#nav-mag' }, contact:{ sec:'#contact', nav:'#nav-contact, a[data-go="contact"]' },
+    games:{ sec:'#games-lobby', nav:'#nav-games, a[href="#games"], a[data-go="games"]' },
+    finder:{ sec:'#finder', nav:'' },
+    issues:{ sec:'#wh', nav:'' },
+    countdown:{ sec:'#countdown', nav:'' },
+    feedback:{ sec:'#feedback', nav:'#nav-feedback' },
+    footer:{ sec:'footer.nf2', nav:'' } };
   function fixMsg(){ return (fmsg || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim() || "We're fixing something. Back very soon!"; }
   function techHTML(name){ return '<div class="fzp-gears">' + ($('fz-gears') ? $('fz-gears').innerHTML : '') + '</div><p class="fz-kick"><span class="cs-dot"></span>TECHNICIAN TEAM AT WORK</p><h3>' + fixMsg().replace(/</g, '&lt;') + '</h3><p class="fzp-sub">Our technicians are fixing ' + name + ' right now.</p>'; }
   function freezeParts(list){
@@ -7105,13 +7118,16 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
       if (cv){ if (on) cv.innerHTML = techHTML(PART_NAMES[k]); else cv.remove(); }
       sec.classList.toggle('is-part-frozen', on); });
   }
+  // the games lobby and a few other parts are built by script after the freeze is read,
+  // so keep re-applying it: a section that appears later still gets covered
+  setInterval(function(){ if (FROZEN_PARTS.length) freezeParts(FROZEN_PARTS); }, 2000);
   function techPopup(k){
     var o = $('fz-pop'); if (!o){ o = document.createElement('div'); o.id = 'fz-pop'; o.className = 'fz-pop'; document.body.appendChild(o); o.addEventListener('click', function(e){ if (e.target === o || e.target.closest('.fzp-ok')) o.hidden = true; }); }
     o.innerHTML = '<div class="fzp-box">' + techHTML(PART_NAMES[k]) + '<button type="button" class="fzp-ok">OK</button></div>'; o.hidden = false;
   }
   document.addEventListener('click', function(e){
     if (!FROZEN_PARTS.length) return;
-    for (var i = 0; i < FROZEN_PARTS.length; i++){ var k = FROZEN_PARTS[i], sel = PART_SEL[k]; if (ALWAYS_FIX.indexOf(k) > -1) continue; if (sel && e.target.closest(sel.nav)){ e.preventDefault(); e.stopImmediatePropagation(); techPopup(k); return; } }
+    for (var i = 0; i < FROZEN_PARTS.length; i++){ var k = FROZEN_PARTS[i], sel = PART_SEL[k]; if (ALWAYS_FIX.indexOf(k) > -1) continue; if (sel && sel.nav && e.target.closest(sel.nav)){ e.preventDefault(); e.stopImmediatePropagation(); techPopup(k); return; } }
   }, true);
   // the  buttons on the frozen / coming-soon screens: owner types email + code, then can switch it off
   var after = null;
@@ -7196,7 +7212,8 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) readStatus(); });
   document.addEventListener('ng:owner', show);
   // which parts are frozen ("theme" holds them now, since the Yom Tov picker is gone)
-  var PART_NAMES = { all:'the whole website', story:'Our Story', videos:'Videos', sponsor:'Sponsor & Ads', team:'Meet the Team', tzedaka:'Tzedaka Box', contact:'Contact Us' };
+  var PART_NAMES = { all:'the whole website', story:'Our Story', videos:'Videos', sponsor:'Sponsor & Ads', team:'Meet the Team', tzedaka:'Tzedaka Box', contact:'Contact Us',
+    games:'Games', finder:'Search', issues:'the issues', countdown:'the Countdown', feedback:'Feedback', footer:'the Footer' };
   function partsOf(){ return /^freeze:/.test(theme || '') ? theme.slice(7).split(',').filter(Boolean) : ['all']; }
   function partNames(list){ return list.map(function(k){ return PART_NAMES[k] || k; }).join(', '); }
   if ($('fz-what')) $('fz-what').addEventListener('change', function(e){ var all = this.querySelector('[value=all]');
