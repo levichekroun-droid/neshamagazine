@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1795916971';
+window.NG_BUILD = '1795992536';
 (function(){ if (!/^https?:$/.test(location.protocol)) return;
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/), base = m ? m[1] : './';
   try { if (/[?&]v=\d+/.test(location.search) && history.replaceState){ var c = new URL(location.href); c.searchParams.delete('v'); history.replaceState(null, '', c.pathname + c.search + c.hash); } } catch(e){}
@@ -3270,6 +3270,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   /* The X on the sign-in screen: a visitor can always press it and look around for 30 minutes, then the sign-in screen comes back and they can press it again.
      Every guest device gets its own number (Guest-4F2A) so it shows up in the Radar and can be blocked there. */
   (function(){
+    var ON = false;   // <-- the X button. false = everybody must sign in. true = the X is back.
     var MINS = 30 * 60000, K = 'ng_openhouse_until', GK = 'ng_guest';
     function gcode(){ var c = ''; try { c = localStorage.getItem(GK) || ''; } catch(e){ c = window.__gc || ''; }
       if (!/^[0-9A-F]{4}$/.test(c)){ c = ('000' + Math.floor(Math.random() * 65536).toString(16).toUpperCase()).slice(-4); try { localStorage.setItem(GK, c); } catch(e){ window.__gc = c; } }
@@ -3280,12 +3281,12 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     function until(){ try { return +localStorage.getItem(K) || 0; } catch(e){ return window.__ohUntil || 0; } }
     function setUntil(v){ try { localStorage.setItem(K, String(v)); } catch(e){} window.__ohUntil = v; }
     function clearPass(){ try { localStorage.removeItem(K); } catch(e){} window.__ohUntil = 0; }
-    function isOpen(){ return true; }
+    function isOpen(){ return ON; }
     function pass(){ return until() > Date.now(); }
     function known(){ try { return localStorage.getItem('ng_guest_known') === '1'; } catch(e){ return !!window.__gk; } }
     function mine(){ try { return localStorage.getItem('ng_owner_dev') === '1'; } catch(e){ return false; } }   // Levi's own computer: no half hour, no nagging
     function remember(){ try { localStorage.setItem('ng_guest_known', '1'); } catch(e){ window.__gk = 1; } }
-    function grant(){ remember(); setUntil(Date.now() + (mine() ? 3650 * 24 * 3600000 : MINS)); apply(true); log(); }
+    function grant(){ if (!ON) return; remember(); setUntil(Date.now() + (mine() ? 3650 * 24 * 3600000 : MINS)); apply(true); log(); }
     var logged = 0;
     function log(){
       if (Date.now() - logged < 20000) return; logged = Date.now();
@@ -3299,6 +3300,8 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     function apply(fresh){
       var w = $('ng-wall'); if (!w) return;
       var real = window.NG && NG.getUser && NG.getUser();
+      if (!ON){ if (pass()) clearPass(); if (window.NG_READER && window.NG_READER.guest) window.NG_READER = null; if (window.NG_WALL) NG_WALL();
+        var x0 = $('ngw-x'); if (x0) x0.hidden = true; var t0 = $('ngw-peek'); if (t0) t0.hidden = true; return; }
       if (!real && !pass() && known() && !welcomed){ welcomed = true; setUntil(Date.now() + (mine() ? 3650 * 24 * 3600000 : MINS)); fresh = true; }   // they have been here before: no sign-in screen, straight in
       if (pass() && !real){
         if (!window.NG_READER || !window.NG_READER.guest){ var c = gcode();
@@ -7389,6 +7392,26 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     if (first) w.updateTransforms = [{ fieldPath:'visits', increment:{ integerValue:'1' } }];
     return commit(w).then(function(r){ return !!(r && r.ok); }).catch(function(){ return false; });
   };
+  // Press this in the Radar to see exactly what the database says. No guessing.
+  window.NG_DIAG = function(){
+    var out = { write:'', read:'' }, t = 'diag_' + Date.now().toString(36);
+    var wrote = commit({ update:{ name: 'projects/' + PROJ + '/databases/(default)/documents/visitors/' + t,
+        fields:{ email:{ stringValue: t + '@check.neshamagazine.com' }, name:{ stringValue: 'Connection check' },
+          how:{ stringValue: 'check' }, lastSeen:{ timestampValue: new Date().toISOString() } } },
+        updateMask:{ fieldPaths:['email','name','how','lastSeen'] } })
+      .then(function(r){ if (r.ok){ out.write = 'WRITE OK'; return; }
+        return r.json().then(function(j){ var e = j && j.error || {};
+          out.write = 'WRITE FAILED \u2014 ' + r.status + ' ' + (e.status || '') + ': ' + (e.message || 'no message'); },
+          function(){ out.write = 'WRITE FAILED \u2014 ' + r.status; }); })
+      .catch(function(e){ out.write = 'WRITE FAILED \u2014 could not reach the database (' + (e && e.message || 'network') + ')'; });
+    var read = fetch('https://firestore.googleapis.com/v1/projects/' + PROJ + '/databases/(default)/documents/visitors?pageSize=1&key=' + KEY, { cache:'no-store' })
+      .then(function(r){ if (r.ok) return r.json().then(function(j){ out.read = 'READ OK'; }); 
+        return r.json().then(function(j){ var e = j && j.error || {};
+          out.read = 'READ FAILED \u2014 ' + r.status + ' ' + (e.status || '') + ': ' + (e.message || 'no message'); },
+          function(){ out.read = 'READ FAILED \u2014 ' + r.status; }); })
+      .catch(function(e){ out.read = 'READ FAILED \u2014 could not reach the database (' + (e && e.message || 'network') + ')'; });
+    return Promise.all([wrote, read]).then(function(){ return out; });
+  };
   window.NG_LOG_PERSON = function(){ try { return logPerson(); } catch(e){ return Promise.resolve(); } };
   window.NG_PRINT_LOG = function(){ var u = window.NG && NG.getUser && NG.getUser(); if (!u || !u.email) return; commit({ update:{ name: 'projects/' + PROJ + '/databases/(default)/documents/visitors/' + pkey(u.email), fields:{ printAt:{ timestampValue: new Date().toISOString() } } }, updateMask:{ fieldPaths:['printAt'] }, updateTransforms:[{ fieldPath:'prints', increment:{ integerValue:'1' } }] }).catch(function(){}); };
   function devId(){ try { var d = localStorage.getItem('ng_did'); if (!d){ d = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem('ng_did', d); } return d; } catch(e){ return ''; } }
@@ -7454,7 +7477,9 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     // who visited (people who signed in)
     var pl = $('vs-people'); if (!pl) return;
     pl.innerHTML = '<li class="op-tip">Loading…</li>';
-    api('GET', DB + '/visitors?pageSize=300', null, true).then(function(j){
+    (function(){ var all = [], step = function(pt){ return api('GET', DB + '/visitors?pageSize=300' + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''), null, true)
+        .then(function(j){ all = all.concat((j && j.documents) || []); return (j && j.nextPageToken && all.length < 4000) ? step(j.nextPageToken) : { documents: all }; }); };
+      return step(); })().then(function(j){
       var docs = (j && j.documents || []).map(function(d){ var f = d.fields || {}; return { email: f.email && f.email.stringValue || '', name: f.name && f.name.stringValue || '', place: f.place && f.place.stringValue || '', cc: f.cc && f.cc.stringValue || '', n: num(f.visits), t: f.lastSeen && f.lastSeen.timestampValue || '' }; });
       docs.sort(function(a, b){ return a.t < b.t ? 1 : -1; });
       function ago(t){ var s = (Date.now() - new Date(t).getTime()) / 1000; return !t ? '' : s < 3600 ? Math.max(1, Math.round(s / 60)) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : (Math.round(s / 86400) === 1 ? '1 day ago' : Math.round(s / 86400) + ' days ago'); }
@@ -7551,7 +7576,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     <div class="vm-list" id="vm-list"></div>
   </section>
   <section class="vm-view" id="vm-spon" hidden><div class="rd-pad"><h3>Sponsors</h3><p class="rd-tip">Logos people sent with the sponsor form. Nothing shows on the website until you press Show on site.</p><div id="rd-spon"></div></div></section>
-  <section class="vm-view" id="vm-guests" hidden><div class="rd-pad"><h3>Guests</h3><p class="rd-tip">People who pressed the X instead of signing in. Each device gets its own number, so you can see them come back — and block them.</p><p class="rd-tip"><button type="button" class="rd-ban" id="rd-gtest">Write a test guest</button> Use this to check that guests are reaching the Radar.</p><div id="rd-guests"></div></div></section>
+  <section class="vm-view" id="vm-guests" hidden><div class="rd-pad"><h3>Guests</h3><p class="rd-tip">People who pressed the X instead of signing in. Each device gets its own number, so you can see them come back — and block them.</p><p class="rd-tip"><button type="button" class="rd-ban" id="rd-gtest">Write a test guest</button> <button type="button" class="rd-ban" id="rd-check">Check the connection</button> The first writes a pretend guest. The second asks the database straight out whether it is letting the website read and write, and prints what it says.</p><p class="rd-tip" id="rd-checkout" hidden></p><div id="rd-guests"></div></div></section>
   <section class="vm-view" id="vm-flag" hidden><div class="rd-pad"><h3>Flagged pictures</h3><p class="rd-tip">Everyone who tried to take a screenshot, record or print. You can let them back in.</p><div id="rd-flag-tools"></div></div></section>
   <section class="vm-view" id="vm-log" hidden><div class="rd-pad"><h3>Logins</h3><label class="rd-sw"><input type="checkbox" id="rd-notify"> Tell me when someone logs in (while I’m on the site)</label><div id="rd-mine"></div><h4 class="rd-h4">Logins this week</h4><div class="vm-list" id="rd-log"></div><h4 class="rd-h4">New sign-ups this week</h4><div id="rd-new"></div></div></section>
   <section class="vm-view" id="vm-read" hidden><div class="rd-pad"><h3>Most read</h3><p class="rd-tip">How many times each issue was opened (counting starts now).</p><div id="rd-read"></div></div></section>
@@ -10067,6 +10092,14 @@ window.NG_BOOM = function(){
         tb.disabled = false; tb.textContent = 'Write a test guest';
         $('rd-guests').insertAdjacentHTML('afterbegin', '<p class="rd-tip">' + (ok ? 'Written as Guest-' + String(c).toUpperCase() + '. Press Reload on the Radar and it should be in the list.' : 'The website could not write it. That is the problem \u2014 tell Claude.') + '</p>');
       }); }; }
+    var cb = $('rd-check');
+    if (cb && !cb.__w){ cb.__w = 1; cb.onclick = function(){ var o = $('rd-checkout');
+      cb.disabled = true; cb.textContent = 'Checking\u2026'; if (o){ o.hidden = false; o.textContent = 'Asking the database\u2026'; }
+      (window.NG_DIAG ? NG_DIAG() : Promise.resolve({ write:'no checker on this page', read:'' })).then(function(r){
+        cb.disabled = false; cb.textContent = 'Check the connection';
+        if (o) o.textContent = r.write + '  \u00b7  ' + r.read;
+      }).catch(function(e){ cb.disabled = false; cb.textContent = 'Check the connection';
+        if (o) o.textContent = 'The check itself broke: ' + (e && e.message || 'unknown'); }); }; }
     var bl = (window.NG_BANS && NG_BANS.bans) || {}, rows = guests(), now = Date.now(), sod = new Date(); sod.setHours(0, 0, 0, 0);
     function code(p){ var m = /guest-([0-9a-f]{4})@/i.exec(p.email || ''); return m ? m[1].toUpperCase() : (p.name || '').replace(/^Guest-/, ''); }
     function state(p){ var b = bl[(p.email || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 120)]; return b ? (+b.lv === 2 ? 2 : 1) : 0; }
