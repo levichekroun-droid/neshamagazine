@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1795801957';
+window.NG_BUILD = '1795916971';
 (function(){ if (!/^https?:$/.test(location.protocol)) return;
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/), base = m ? m[1] : './';
   try { if (/[?&]v=\d+/.test(location.search) && history.replaceState){ var c = new URL(location.href); c.searchParams.delete('v'); history.replaceState(null, '', c.pathname + c.search + c.hash); } } catch(e){}
@@ -12986,6 +12986,91 @@ window.NG_PRINT_ON = false;   // set to true to let readers print after they ask
     was = now();
   }
   watch();
+})();
+</script>
+
+<style id="ng-phone">
+#ng-burger{display:none}
+/* ---- phone layout: one compact header bar + a menu, smaller belt crates, bigger hero cover ---- */
+@media (max-width:900px){
+  header{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:8px!important;padding:6px 12px!important}
+  header > a[aria-label="NeshamaGazine home"]{flex:0 1 auto;min-width:0;margin:0}
+  header > a[aria-label="NeshamaGazine home"] img{height:40px!important;width:auto!important;max-width:100%}
+  header .owner-btn{position:static!important;top:auto!important;right:auto!important;
+    margin:0!important;order:7;flex:none}
+  #ng-burger{display:inline-flex;align-items:center;gap:8px;order:8;flex:none;
+    border:2px solid var(--navy);border-radius:8px;background:transparent;color:var(--navy);
+    padding:8px 12px;font:700 14px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+  #ng-burger .ng-bars{display:inline-flex;flex-direction:column;gap:3px}
+  #ng-burger .ng-bars i{display:block;width:16px;height:2px;background:currentColor;border-radius:2px}
+  header nav{order:9;flex-basis:100%;width:100%;margin:0!important;display:none!important}
+  header nav.ng-open{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;
+    align-items:stretch;justify-content:flex-start;
+    gap:2px;margin:4px -12px 0!important;padding:8px 12px 12px!important;
+    border-top:3px solid var(--navy);max-height:66vh;overflow:auto;-webkit-overflow-scrolling:touch}
+  header nav.ng-open a{padding:13px 12px!important;font-size:16px!important;border-radius:8px;
+    text-align:left;width:auto}
+  header .ng-announce,header .yt-banner{order:10;flex-basis:100%}
+  /* the footer wordmark was sitting on top of the cover strip */
+  .nf4 .nf2-belt{margin-top:0!important;padding-top:4px!important}
+  .nf4 .nf4-word{font-size:9.4vw!important;padding:26px 0 2px!important}
+  /* the notification card took up half the screen on a phone */
+  .notify-banner{left:8px!important;right:8px!important;transform:none!important;
+    max-width:none!important;padding:12px 14px!important;text-align:left!important;
+    bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+  .notify-banner h4{font-size:1rem!important;margin:0 0 2px!important}
+  .notify-banner p{font-size:.86rem!important;margin:0 0 10px!important}
+  .notify-banner .btn{padding:9px 16px!important;font-size:.9rem!important}
+  /* the Issue 15 hero: cover bigger, card centred */
+  .cd-card{align-items:center!important;text-align:center!important}
+  .cd-thumb{width:min(56vw,220px)!important}
+}
+@media (max-width:620px){
+  /* the conveyor: whole covers, not cropped ones, and a few crates per screen */
+  html .tape .arch,html[data-view="phone"] .tape .arch{width:150px!important;border-width:3px!important}
+  html .tape .arch img,html[data-view="phone"] .tape .arch img{height:128px!important;
+    object-fit:contain!important;background:#fff}
+  .track{gap:14px!important}
+  .tape{padding:6px 0!important}
+  .arch-badge{font-size:.62rem!important}
+}
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){
+  header nav.ng-open{animation:ngDrop .18s ease}
+}
+@keyframes ngDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+</style>
+<script id="ng-phone-js">
+(function(){
+  function build(){
+    var h = document.querySelector('header');
+    var nav = h && h.querySelector('nav');
+    if (!h || !nav || document.getElementById('ng-burger')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'ng-burger';
+    b.setAttribute('aria-expanded','false');
+    b.setAttribute('aria-label','Menu');
+    b.innerHTML = '<span class="ng-bars"><i></i><i></i><i></i></span>Menu';
+    nav.parentNode.insertBefore(b, nav);
+    b.addEventListener('click', function(){
+      var on = nav.classList.toggle('ng-open');
+      b.setAttribute('aria-expanded', String(on));
+    });
+    nav.addEventListener('click', function(e){
+      if (e.target.closest('a')){
+        nav.classList.remove('ng-open');
+        b.setAttribute('aria-expanded','false');
+      }
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && nav.classList.contains('ng-open')){
+        nav.classList.remove('ng-open'); b.setAttribute('aria-expanded','false');
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
 })();
 </script>
 </body>
