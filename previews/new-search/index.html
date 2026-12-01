@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1795994874';
+window.NG_BUILD = '1796166429';
 (function(){ if (!/^https?:$/.test(location.protocol)) return;
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/), base = m ? m[1] : './';
   try { if (/[?&]v=\d+/.test(location.search) && history.replaceState){ var c = new URL(location.href); c.searchParams.delete('v'); history.replaceState(null, '', c.pathname + c.search + c.hash); } } catch(e){}
@@ -6654,7 +6654,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     </div>
     <div id="og-s2" hidden>
       <p class="og-sub">Step 2: type the secret code.</p>
-      <div class="og-pinwrap"><input id="og-code" type="password" inputmode="numeric" autocomplete="off" maxlength="12" class="og-pin" aria-label="Secret code"><span class="og-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="og-pinwrap"><input id="og-code" type="password" autocomplete="off" maxlength="64" class="og-pin" aria-label="Secret code"><span class="og-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
       <button type="button" id="og-check" class="btn">Unlock </button>
     </div>
     <p id="og-msg" class="og-msg" role="status"></p>
@@ -6663,17 +6663,26 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 <script>
 // ---- Owner lock: secret code ----
 (function(){
-  var EMAIL_HASH = '2ce4f7ead91590c8644bbc79fe4d9b22891116566efb5694de4feb3fe2dda739';
-  var CODE_HASH = 'd94f6435ead9d1a54e6af10bfb3fc8dd15b1d4fb56e4d575302ad0b7e78a5701';   // the code is not written here, only a scrambled version of it
+  // The code is NOT checked here any more, and nothing about it is written in this page.
+  // The browser hands the code straight to Google, and Google says yes or no.
+  // That means there is nothing on this page to crack, and Google blocks fast guessing.
+  var OWNER_EMAIL = 'levichekroun@ulyop.com';
+  function ownerSignIn(em, pw){
+    em = String(em || '').trim().toLowerCase(); pw = String(pw || '');
+    if (em !== OWNER_EMAIL || !pw) return Promise.resolve(false);
+    try { localStorage.removeItem('ng_fb_rt'); } catch(e){}   // never trust a leftover pass
+    return (window.NG_CLOUD_LOGIN ? NG_CLOUD_LOGIN(em, pw) : Promise.resolve(false))
+      .then(function(ok){ return ok === true; }).catch(function(){ return false; });
+  }
   var btn = document.getElementById('owner-btn'), lock = document.getElementById('owner-lock');
   var panel = document.getElementById('owner-panel'), gate = document.getElementById('owner-gate');
   var msg = document.getElementById('og-msg'), codeIn = document.getElementById('og-code');
   var owner = false;
-  try { owner = sessionStorage.getItem('ng_owner') === CODE_HASH; } catch(e){}
+  try { owner = sessionStorage.getItem('ng_owner') === '1' && !!localStorage.getItem('ng_fb_rt'); } catch(e){}
   function setOwner(v){
     owner = v; lock.textContent = v ? '' : ''; btn.classList.toggle('unlocked', v);
     btn.setAttribute('aria-label', v ? 'Owner panel' : 'Owner panel (locked)');
-    try { if (v) sessionStorage.setItem('ng_owner', CODE_HASH); else sessionStorage.removeItem('ng_owner'); } catch(e){}
+    try { if (v) sessionStorage.setItem('ng_owner', '1'); else { sessionStorage.removeItem('ng_owner'); localStorage.removeItem('ng_fb_rt'); } } catch(e){}
     if (!v) closePanel();
     try { document.dispatchEvent(new CustomEvent('ng:owner', { detail: v })); } catch(e){}
   }
@@ -6682,11 +6691,11 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   // the owner logs in through the normal Log in: owner email + owner code = owner mode
   window.NG_OWNER_CHECK = function(em, pw){
     em = String(em || '').trim().toLowerCase(); pw = String(pw || '').trim();
-    return sha256('neshama-salt-7f3:' + em).then(function(h){
-      if (h !== EMAIL_HASH) return 'reader';
+    return Promise.resolve(em).then(function(h){
+      if (h !== OWNER_EMAIL) return 'reader';
       if (lockedOut()) return 'locked';
-      return new Promise(function(ok){ setTimeout(ok, 600); }).then(function(){ return sha256('neshama-salt-7f3:' + pw); }).then(function(c){
-        if (c !== CODE_HASH){ wrong(); return lockedOut() ? 'locked' : 'wrong'; }
+      return new Promise(function(ok){ setTimeout(ok, 600); }).then(function(){ return ownerSignIn(em, pw); }).then(function(c){
+        if (c !== true){ wrong(); return lockedOut() ? 'locked' : 'wrong'; }
         saveTries({ n:0, t:0 }); window.NG_CLOUD_READY = window.NG_CLOUD_LOGIN ? NG_CLOUD_LOGIN(em, pw) : Promise.resolve(false);
         setOwner(true); if (window.NG_SFX) NG_SFX('login'); return 'owner';
       });
@@ -6707,8 +6716,8 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     var em = emailIn.value.trim().toLowerCase(); if (!em){ msg.textContent = 'Type your email first.'; return; }
     msg.textContent = 'Checking… ';
     setTimeout(function(){
-      sha256('neshama-salt-7f3:' + em).then(function(h){
-        if (h === EMAIL_HASH){ msg.textContent = ''; st1.hidden = true; st2.hidden = false; codeIn.focus(); }
+      Promise.resolve(em).then(function(h){
+        if (h === OWNER_EMAIL){ msg.textContent = ''; st1.hidden = true; st2.hidden = false; codeIn.focus(); }
         else { var left = wrong(); shake(); msg.textContent = left > 0 ? 'This area is only for the owner.  ' + left + ' tries left.' : 'Too many wrong tries. Locked for 15 minutes. '; }
       }).catch(function(){ msg.textContent = 'This browser can\'t check here. Open the real website in Chrome.'; });
     }, 500);
@@ -6735,9 +6744,9 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     var code = codeIn.value.trim(); if (!code){ msg.textContent = 'Type the code first.'; return; }
     checking = true; msg.textContent = 'Checking… ';
     setTimeout(function(){   // small wait makes guessing slower
-      sha256('neshama-salt-7f3:' + code).then(function(h){
+      ownerSignIn(emailIn.value.trim(), code).then(function(h){
         checking = false;
-        if (h === CODE_HASH){ lockPanel(false); saveTries({ n:0, t:0 }); window.NG_CLOUD_READY = window.NG_CLOUD_LOGIN ? NG_CLOUD_LOGIN(emailIn.value.trim(), code) : Promise.resolve(false); setOwner(true); closeGate(); if (window.NG_CEO_CHOICE) setTimeout(function(){ NG_CEO_CHOICE(); }, 100); if (!window.NG_NO_PANEL) openPanel(); window.NG_NO_PANEL = false; if (window.NG_SFX) NG_SFX('login'); }
+        if (h === true){ lockPanel(false); saveTries({ n:0, t:0 }); window.NG_CLOUD_READY = window.NG_CLOUD_LOGIN ? NG_CLOUD_LOGIN(emailIn.value.trim(), code) : Promise.resolve(false); setOwner(true); closeGate(); if (window.NG_CEO_CHOICE) setTimeout(function(){ NG_CEO_CHOICE(); }, 100); if (!window.NG_NO_PANEL) openPanel(); window.NG_NO_PANEL = false; if (window.NG_SFX) NG_SFX('login'); }
         else { var left = wrong(); codeIn.value = ''; dots(); codeIn.focus(); msg.textContent = left > 0 ? 'Wrong code. ' + left + ' tries left. ' : 'Too many wrong tries. Locked for 15 minutes. '; gate.querySelector('.og-box').classList.remove('nope'); void gate.offsetWidth; gate.querySelector('.og-box').classList.add('nope'); }
       }).catch(function(){ checking = false; msg.textContent = 'This browser can\'t check the code here. Open the real website in Chrome.'; });
     }, 700);
