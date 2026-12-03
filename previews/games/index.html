@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796300878';
+window.NG_BUILD = '1796301012';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -10959,7 +10959,12 @@ window.NG_BOOM = function(){
       '<span class="ng-say cw-say">It arrived!</span>' +
       '<img class="ng-char cw-shimi" src="' + NG_ASSET('characters/cherry-bucket.png') + '" alt="" aria-hidden="true">' +
     '</div>';
-  document.body.appendChild(pilot);
+  /* stand it on the footer belt so the wheels are on the ground */
+  (function place(){
+    var f = document.querySelector('footer.nf2');
+    if (f) { f.appendChild(pilot); }
+    else { document.body.appendChild(pilot); setTimeout(place, 600); }
+  })();
   /* line the boom up with the stub drawn into the picture */
   function layout(){
     var cab = pilot.querySelector('.pk-cab'), boom = pilot.querySelector('.pk-boom'),
@@ -13471,9 +13476,10 @@ window.NG_PRINT_ON = false;   // set to true to let readers print after they ask
 .ng-say.on{opacity:1;transform:none}
 
 /* ---- the cherry picker: base on the page, Shimi and Mimi lifted up top ---- */
-.ng-picker{position:fixed;left:0;bottom:0;z-index:900;pointer-events:none;
-  width:min(268px,27vw);height:min(44vh,400px);transform-origin:0 100%}
-.ng-picker .pk-base{position:absolute;left:2%;bottom:46px;width:46%;height:56px}
+footer.nf2{position:relative;overflow:visible}
+.ng-picker{position:absolute;left:9%;bottom:14px;z-index:6;pointer-events:none;
+  width:min(300px,30vw);height:420px;transform-origin:0 100%}
+.ng-picker .pk-base{position:absolute;left:2%;bottom:0;width:46%;height:56px}
 .ng-picker .pk-body{position:absolute;left:0;right:0;top:0;height:40px;border-radius:9px;
   background:linear-gradient(180deg,#ffd43a,#f5c518 58%,#d9a906);border:3px solid #2b2b2b}
 .ng-picker .pk-mark{position:absolute;left:0;right:0;top:12px;text-align:center;
@@ -13482,7 +13488,7 @@ window.NG_PRINT_ON = false;   // set to true to let readers print after they ask
   background:#2b2b2b;border:3px solid #1a1a1a}
 .ng-picker .pk-wheel:after{content:"";position:absolute;inset:8px;border-radius:50%;background:#9aa0a6}
 .ng-picker .pk-wheel.l{left:6%}.ng-picker .pk-wheel.r{right:6%}
-.ng-picker .pk-boom{position:absolute;height:20px;margin-top:-10px;transform-origin:0 50%;
+.ng-picker .pk-boom{position:absolute;height:24px;margin-top:-12px;transform-origin:0 50%;
   border-radius:10px;background:linear-gradient(180deg,#ffd43a,#f5c518 56%,#d9a906);
   border:3px solid #2b2b2b;box-sizing:border-box;transition:none}
 .ng-picker .pk-ram{position:absolute;left:14%;right:16%;top:50%;height:7px;margin-top:-3.5px;
@@ -13493,8 +13499,8 @@ window.NG_PRINT_ON = false;   // set to true to let readers print after they ask
 @keyframes pkLift{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .ng-picker .cw-say{left:36%;top:-14px}
 .ng-picker .cw-say:after{left:26px}
-@media (max-width:900px){ .ng-picker{transform:scale(.6);width:300px;height:min(50vh,420px)} }
-@media (max-width:620px){ .ng-picker{transform:scale(.42)} }
+@media (max-width:900px){ .ng-picker{transform:scale(.66);width:290px;height:360px;left:4%} }
+@media (max-width:620px){ .ng-picker{transform:scale(.5);height:300px} }
 @media (prefers-reduced-motion:reduce){ .ng-picker.driving{animation:none} }
 
 /* Mimi helping with the search */
