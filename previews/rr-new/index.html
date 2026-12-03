@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796301903';
+window.NG_BUILD = '1796341504';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3473,7 +3473,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   </section>
 
 <div class="belt-panel bp-b" id="belt-panel">
-    <span class="bp-plate" aria-label="Neshama Claw"><i></i>NESHAMA <b>CLAW</b><i></i></span>
+    <span class="bp-plate" aria-label="Neshama Search Claw"><i></i>NESHAMA SEARCH <b>CLAW</b><i></i></span>
     <span class="bp-lights"><i class="bp-led red"></i><i class="bp-led green"></i></span>
     <span class="bp-label">CONVEYOR BELT <b id="bp-state">OFF</b></span>
     <button type="button" id="belt-power" class="bp-btn" aria-pressed="false"><span class="bp-icon">⏻</span><span id="bp-text">START THE BELT</span></button>
@@ -4745,7 +4745,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 <div id="claw" class="claw" aria-hidden="true">
   <div class="claw-cable"></div>
   <span class="claw-costume" id="claw-costume"></span>
-  <div class="claw-head"><span class="claw-stripe"></span><span class="claw-light"></span><span class="claw-name">NESHAMA CLAW</span></div>
+  <div class="claw-head"><span class="claw-stripe"></span><span class="claw-light"></span><span class="claw-name">SEARCH CLAW</span></div>
   <div class="claw-finger bl"></div><div class="claw-finger br"></div><div class="claw-finger l"></div><div class="claw-finger r"></div>
   <div class="claw-beam"></div>
   
@@ -4839,8 +4839,8 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
       var cx = (vl + vr) / 2, d = Math.abs(cx - W / 2) + Math.abs(r.top - H * .45) * .5 + (vr - vl < r.width - 2 ? 40 : 0); if (d < bd){ bd = d; pre = a; rowIdx = ri; } }); }); })();
     goToRow(rowIdx);
     var x = 70, y = -160, state = 'enter', t0 = 0, target = null, rc = null, ghost = null, decoy = false, swapped = false;
-    if (pre){ target = pre; var r0 = pre.getBoundingClientRect(); x = (Math.max(r0.left, 0) + Math.min(r0.right, W)) / 2; state = 'drop'; msg.textContent = 'Found it! Going down…'; if (window.NG_PICKER) window.NG_PICKER.lower(); }
-    var grabY = 0, lift = 170, swing = null, startT = performance.now(), last = startT;
+    if (pre){ target = pre; var r0 = pre.getBoundingClientRect(); x = (Math.max(r0.left, 0) + Math.min(r0.right, W)) / 2; state = 'drop'; msg.textContent = 'Found it! Going down…'; }
+    var grabY = 0, lift = 170, swing = null, startT = performance.now(), last = startT, loopDropSaid = false;
     claw.getAnimations().forEach(function(a){ a.cancel(); });
     claw.style.opacity = '1'; claw.classList.remove('closed','locked','scanning'); claw.classList.add('show');
     if (window.NG_PICKER) window.NG_PICKER.steer();
@@ -4955,6 +4955,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
         if (window.NG_SOUND) window.NG_SOUND.gotIt();
       }
       if (state === 'drop'){
+        if (!swing && !loopDropSaid){ loopDropSaid = true; if (window.NG_PICKER) window.NG_PICKER.lower(); }
         // swoop: glide over the box and come down on it in one smooth curve (the belt waits)
         window.NG_BELT_PAUSED = true;
         var rr = target.getBoundingClientRect();
@@ -8873,12 +8874,12 @@ document.getElementById('cp').addEventListener('click',function(){
   // ---------- the layers ----------
   var box = document.createElement('div'); box.id = 'ng-sec';
   box.innerHTML = '<div class="sx-wm" id="sx-wm"></div><div class="sx-dots" id="sx-dots"></div>' +
-    '<div class="sx-black" id="sx-black"><div><b>Screenshots are not allowed</b><span id="sx-bwho">NeshamaGazine is for reading here only.</span><em id="sx-bcount"></em></div></div>' +
+    '<div class="sx-black" id="sx-black"><div><b>Screenshots are not allowed</b><span id="sx-bwho">NeshamaGazine is copyright. Copying, printing or taking pictures of it is not allowed.</span><em id="sx-bcount"></em></div></div>' +
     '<div class="sx-away" id="sx-away"><div><b>Paused</b><span>Come back to this window to keep reading.</span></div></div>' +
     '<div class="sx-warn" id="sx-warn" role="alert"></div>' +
     '<div class="sx-gate" id="sx-gate"><div class="j-wall"><i class="j-spot"></i></div><div class="j-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b class="j-lock"></b></div><div class="j-tape j-t1"><div class="j-strip"><span>NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; </span></div></div><div class="j-tape j-t2"><div class="j-strip"><span>NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; NESHAMAGAZINE POLICE LINE &nbsp;&#9670;&nbsp; DO NOT CROSS &nbsp;&#9670;&nbsp; </span></div></div><div class="j-glow"></div></div>' +
     '<div class="sx-modal" id="sx-modal" hidden><div class="sx-card" id="sx-card"></div></div>' +
-    '<div class="sx-print">Printing NeshamaGazine is not allowed.</div>';
+    '<div class="sx-print">Printing is not allowed. NeshamaGazine is copyright \u2014 it is for reading here only.</div>';
   function mount(){ (document.fullscreenElement && document.fullscreenElement.tagName !== 'VIDEO' ? document.fullscreenElement : document.body).appendChild(box); }
   mount();
   var $ = function(id){ return document.getElementById(id); };
@@ -13568,6 +13569,35 @@ footer.nf2{position:relative;overflow:visible}
 @media (max-width:620px){.ng-duo .ng-char{height:96px}#ng-wall .ng-duo .ng-char{height:78px}}
 </style>
 <script id="ng-chars-js">
+/* ---- what is switched off for now. Flip to false to bring a thing back. ---- */
+window.NG_OFF = { videos: true, newsletter: true };
+/* Ctrl+P and Cmd+P never open a print dialog. They get the rule instead. */
+window.addEventListener('keydown', function(e){
+  if ((e.key === 'p' || e.key === 'P') && (e.ctrlKey || e.metaKey) && !e.altKey){
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (window.NG_STRIKE) { try { window.NG_STRIKE('print'); } catch(err){} }
+    return false;
+  }
+}, true);
+(function(){
+  function hide(el){ if (!el) return; el.hidden = true; el.style.setProperty('display','none','important');
+    el.setAttribute('aria-hidden','true'); el.tabIndex = -1; }
+  function apply(){
+    if (window.NG_OFF.videos){
+      hide(document.getElementById('nav-videos'));
+      hide(document.getElementById('videos'));
+    }
+    if (window.NG_OFF.newsletter){
+      [].forEach.call(document.querySelectorAll('[id*="newsletter" i],[class*="newsletter" i]'), hide);
+      [].forEach.call(document.querySelectorAll('a[href="#newsletter"]'), hide);
+    }
+  }
+  apply();
+  document.addEventListener('DOMContentLoaded', apply);
+  setTimeout(apply, 900); setTimeout(apply, 2500);
+  window.NG_APPLY_OFF = apply;
+})();
+
 /* Shimi and Mimi coding the team page, and greeting people at the sign-up wall */
 (function(){
   function duo(host, where){
@@ -13627,6 +13657,223 @@ footer.nf2{position:relative;overflow:visible}
   if (!wire()){
     var n = 0, iv = setInterval(function(){ if (wire() || ++n > 40) clearInterval(iv); }, 250);
   }
+})();
+</script>
+<style id="ng-sub-css">
+#ng-sub{position:fixed;inset:0;z-index:2147482000;display:none;overflow:auto;
+  background:rgba(7,15,28,.93);padding:26px max(16px,env(safe-area-inset-left,0px));
+  font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+#ng-sub.on{display:block}
+#ng-sub .sb{max-width:620px;margin:min(6vh,60px) auto;background:#12294a;color:#f5e4cc;
+  border:2px solid #e3bd72;border-radius:14px;padding:26px 24px}
+#ng-sub h2{margin:0 0 6px;font:800 clamp(1.5rem,4.6vw,2.2rem)/1.12 Georgia,serif;color:#f5e4cc}
+#ng-sub .lead{margin:0 0 18px;font:500 .98rem/1.55 inherit;opacity:.8}
+#ng-sub .price{display:flex;align-items:baseline;gap:9px;margin:0 0 18px;
+  padding:14px 16px;border:1px solid rgba(245,228,204,.18);border-radius:10px;background:rgba(227,189,114,.08)}
+#ng-sub .price b{font:800 2rem/1 Georgia,serif;color:#e3bd72}
+#ng-sub .price span{font:700 .84rem/1.3 inherit;opacity:.75}
+#ng-sub .note{margin:0 0 18px;padding:12px 14px;border-radius:9px;
+  background:rgba(245,228,204,.06);border:1px solid rgba(245,228,204,.14);
+  font:600 .84rem/1.5 inherit;opacity:.88}
+#ng-sub label{display:block;margin:0 0 12px;font:800 .72rem/1 inherit;letter-spacing:.11em;
+  text-transform:uppercase;color:#e3bd72}
+#ng-sub input,#ng-sub select{width:100%;margin-top:7px;padding:12px 13px;border-radius:8px;
+  border:1.5px solid rgba(245,228,204,.22);background:rgba(10,23,41,.6);color:#f5e4cc;
+  font:600 .98rem/1.2 inherit;letter-spacing:0;text-transform:none}
+#ng-sub input:focus,#ng-sub select:focus{outline:0;border-color:#e3bd72}
+#ng-sub .err{display:block;margin-top:6px;font:700 .74rem/1.35 inherit;color:#ff9c8e;
+  letter-spacing:0;text-transform:none}
+#ng-sub .row2{display:grid;gap:0 14px;grid-template-columns:1fr 1fr}
+@media (max-width:520px){#ng-sub .row2{grid-template-columns:1fr}}
+#ng-sub .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+#ng-sub button{appearance:none;border:0;border-radius:7px;padding:14px 26px;cursor:pointer;
+  font:800 .98rem/1 inherit;background:#e3bd72;color:#12294a}
+#ng-sub button.ghost{background:transparent;color:#f5e4cc;border:1px solid rgba(245,228,204,.22)}
+#ng-sub .done{text-align:center;padding:14px 0}
+#ng-sub .done b{display:block;font:800 1.5rem/1.2 Georgia,serif;margin-bottom:8px}
+#ng-sub .crew{display:block;margin:14px auto 0;height:118px}
+[data-g].ng-locked{position:relative;filter:grayscale(.55) brightness(.78)}
+.ng-lockpill{position:absolute;top:9px;right:9px;z-index:3;background:#12294a;color:#e3bd72;
+  border:1.5px solid #e3bd72;border-radius:999px;padding:4px 11px;
+  font:800 .62rem/1 Figtree,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+</style>
+<div id="ng-sub" role="dialog" aria-modal="true" aria-labelledby="ng-sub-h"><div class="sb">
+  <h2 id="ng-sub-h">This issue is for subscribers</h2>
+  <p class="lead" id="ng-sub-lead">Issue 13 is free for everyone. The rest of the magazine is part of the subscription.</p>
+  <div class="price"><b>$49.99</b><span>a year &middot; a new issue every month</span></div>
+  <div class="note">We are not taking payment yet. Fill this in and we will put you on the list.
+    Levi emails you himself when a place opens up. <b>A parent should fill this in, or help you fill it in.</b></div>
+  <form id="ng-sub-form" novalidate>
+    <div class="row2">
+      <label>Parent's name<input id="sbf-pname" autocomplete="name" required><i class="err" hidden></i></label>
+      <label>Parent's email<input id="sbf-pmail" type="email" autocomplete="email" required><i class="err" hidden></i></label>
+    </div>
+    <div class="row2">
+      <label>Child's first name<input id="sbf-cname" required><i class="err" hidden></i></label>
+      <label>Grade<select id="sbf-grade" required>
+        <option value="">Choose…</option><option>Pre-1A</option><option>1st</option><option>2nd</option>
+        <option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option>
+        <option>8th</option><option>9th</option><option>10th</option><option>11th</option><option>12th</option>
+      </select><i class="err" hidden></i></label>
+    </div>
+    <label>School<input id="sbf-school" required placeholder="The full name of the school"><i class="err" hidden></i></label>
+    <div class="acts">
+      <button type="submit" id="sbf-go">Put me on the list</button>
+      <button type="button" class="ghost" id="sbf-close">Not now</button>
+    </div>
+  </form>
+  <div class="done" id="sbf-done" hidden>
+    <b>You are on the list.</b>
+    <p class="lead">Levi will email you when a place opens up. Nothing has been charged.</p>
+    <div class="acts" style="justify-content:center"><button type="button" class="ghost" id="sbf-close2">Close</button></div>
+  </div>
+</div></div>
+<script id="ng-sub-js">
+/* ---- who may read what ---------------------------------------------------- */
+window.NG_SUB = {
+  on: true,
+  free: ['13'],                       /* the issues anybody may read */
+  freeGames: ['robo'],                /* Shimi Runner stays open to everyone */
+  is: function(){
+    try {
+      if (window.NG_IS_OWNER && window.NG_IS_OWNER()) return true;
+      if (localStorage.getItem('ng_sub') === '1') return true;
+      var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || null;
+      return !!(u && (u.sub === true || u.subscriber === true));
+    } catch(e){ return false; }
+  }
+};
+(function(){
+  var box = document.getElementById('ng-sub');
+  var form = document.getElementById('ng-sub-form'), done = document.getElementById('sbf-done');
+
+  function show(what){
+    document.getElementById('ng-sub-lead').textContent = what === 'game'
+      ? 'Shimi Runner is free for everyone. The other games come with the subscription.'
+      : 'Issue 13 is free for everyone. The rest of the magazine is part of the subscription.';
+    document.getElementById('ng-sub-h').textContent = what === 'game'
+      ? 'This game is for subscribers' : 'This issue is for subscribers';
+    box.classList.add('on');
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function hide(){ box.classList.remove('on'); document.documentElement.style.overflow = ''; }
+  document.getElementById('sbf-close').addEventListener('click', hide);
+  document.getElementById('sbf-close2').addEventListener('click', hide);
+  box.addEventListener('click', function(e){ if (e.target === box) hide(); });
+  window.NG_SUB.show = show;
+
+  /* which issue is this? read it off the card the link belongs to */
+  function issueNo(link){
+    try {
+      var el = document.querySelector('[data-link="' + String(link).replace(/"/g,'') + '"]');
+      if (!el) return null;
+      var t = (el.getAttribute('title') || el.getAttribute('aria-label') || el.textContent || '');
+      var m = t.match(/\b(\d{1,2})\b/);
+      return m ? m[1] : null;
+    } catch(e){ return null; }
+  }
+  /* every way into an issue goes through this one door */
+  function guard(){
+    var orig = window.NG_OPEN_ISSUE;
+    if (typeof orig !== 'function' || orig.__subGuarded) return !!orig;
+    var wrapped = function(link){
+      if (window.NG_SUB.on && !window.NG_SUB.is()){
+        var no = issueNo(link);
+        if (!no || window.NG_SUB.free.indexOf(no) === -1){ show('issue'); return true; }
+      }
+      return orig.apply(this, arguments);
+    };
+    wrapped.__subGuarded = true;
+    window.NG_OPEN_ISSUE = wrapped;
+    return true;
+  }
+  if (!guard()){ var n=0, iv=setInterval(function(){ if (guard() || ++n>60) clearInterval(iv); }, 300); }
+
+  /* ---- the games ---------------------------------------------------------- */
+  (function(){
+    var NAMES = { claw:'Claw Master', tower:'The Tower', press:'Press Room',
+                  spy:'Night Watch', rush3d:'Mimi Rush 2D' };
+    function locked(g){ return window.NG_SUB.on && !window.NG_SUB.is()
+      && window.NG_SUB.freeGames.indexOf(g) === -1; }
+    function badge(){
+      [].forEach.call(document.querySelectorAll('[data-g]'), function(t){
+        var g = t.getAttribute('data-g');
+        t.classList.toggle('ng-locked', locked(g));
+        if (locked(g) && !t.querySelector('.ng-lockpill')){
+          var p = document.createElement('span'); p.className = 'ng-lockpill';
+          p.textContent = 'Subscribers'; t.appendChild(p);
+        } else if (!locked(g)){
+          var old = t.querySelector('.ng-lockpill'); if (old) old.remove();
+        }
+      });
+    }
+    document.addEventListener('click', function(e){
+      var t = e.target.closest('[data-g]'); if (!t) return;
+      if (!locked(t.getAttribute('data-g'))) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      window.NG_SUB.show('game');
+    }, true);
+    badge(); setTimeout(badge, 1200); setTimeout(badge, 3000);
+    window.NG_SUB.refreshGames = badge;
+  })();
+
+  /* ---- the form ---------------------------------------------------------- */
+  function gibberish(v){
+    v = String(v||'').trim();
+    if (v.length < 4) return true;
+    var letters = v.replace(/[^a-z]/gi,'');
+    if (letters.length < 3) return true;
+    if (!/[aeiou]/i.test(letters)) return true;                 /* FFHGGH */
+    if (/(.)\1{3,}/i.test(letters)) return true;                /* aaaaaa */
+    var vow = (letters.match(/[aeiou]/gi)||[]).length;
+    if (vow / letters.length < 0.18) return true;               /* almost no vowels */
+    return false;
+  }
+  function setErr(input, text){
+    var e = input.parentNode.querySelector('.err');
+    if (!e) return;
+    if (text){ e.textContent = text; e.hidden = false; input.style.borderColor = '#ff9c8e'; }
+    else { e.hidden = true; input.style.borderColor = ''; }
+  }
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var f = {
+      pname: document.getElementById('sbf-pname'),
+      pmail: document.getElementById('sbf-pmail'),
+      cname: document.getElementById('sbf-cname'),
+      grade: document.getElementById('sbf-grade'),
+      school: document.getElementById('sbf-school')
+    };
+    var bad = false;
+    Object.keys(f).forEach(function(k){ setErr(f[k], ''); });
+    if (gibberish(f.pname.value)){ setErr(f.pname, 'Please put a real name.'); bad = true; }
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.pmail.value.trim())){
+      setErr(f.pmail, 'That email does not look right.'); bad = true; }
+    if (String(f.cname.value).trim().length < 2){ setErr(f.cname, 'Please put a first name.'); bad = true; }
+    if (!f.grade.value){ setErr(f.grade, 'Please choose a grade.'); bad = true; }
+    if (gibberish(f.school.value)){ setErr(f.school, 'Please put the real name of the school.'); bad = true; }
+    if (bad){ var first = form.querySelector('.err:not([hidden])'); if (first) first.scrollIntoView({block:'center'}); return; }
+
+    var go = document.getElementById('sbf-go');
+    go.disabled = true; go.textContent = 'Sending…';
+    var rec = { parent: f.pname.value.trim(), email: f.pmail.value.trim(),
+                child: f.cname.value.trim(), grade: f.grade.value, school: f.school.value.trim() };
+    try { localStorage.setItem('ng_waitlist', JSON.stringify(rec)); } catch(e){}
+    function finish(){
+      form.hidden = true; done.hidden = false;
+      go.disabled = false; go.textContent = 'Put me on the list';
+    }
+    try {
+      if (window.NG && NG.sendEmail){
+        NG.sendEmail('NeshamaGazine subscription list: ' + rec.parent, {
+          name: rec.parent, email: rec.email,
+          more: { child: rec.child, grade: rec.grade, school: rec.school,
+                  wants: 'Yearly subscription $49.99', when: new Date().toLocaleString() }
+        });
+      }
+    } catch(e){}
+    setTimeout(finish, 650);
+  });
 })();
 </script>
 </body>
