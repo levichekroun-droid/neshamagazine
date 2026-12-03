@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796301491';
+window.NG_BUILD = '1796301903';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -11011,6 +11011,7 @@ window.NG_BOOM = function(){
   /* 1 Shimi hits the red button  2 the claw comes  3 he steers it  4 it goes down  5 Mimi cheers */
   window.NG_PICKER = {
     press: function(){
+      pilot.__busy = true;
       pilot.classList.add('driving');
       layout();
       pilot.classList.add('pressing');
@@ -11024,6 +11025,7 @@ window.NG_BOOM = function(){
     cheer: function(){ bubble('We found it!', 0);
       setTimeout(function(){ bubble('It arrived!', 4200); }, 900); },
     done: function(){ setTimeout(function(){
+      pilot.__busy = false;
       pilot.classList.remove('driving','pressing');
       if (sayEl) sayEl.classList.remove('on');
       layout();
@@ -11041,11 +11043,14 @@ window.NG_BOOM = function(){
     var want = 0;
     if (moving){ var dx = x - lastX, dy = y - (loop.y || 0); want = Math.max(-22, Math.min(22, dx * 2.2)); if (Math.abs(dy) > Math.abs(dx)) want = dy > 0 ? 6 : -6; }
     if (moving && !driving){ driving = true; r.classList.add('driving'); pilot.classList.add('driving'); speak('Looking for it…'); }
+    if (pilot.__busy) loop.still = 0;
     if (moving) loop.still = 0; else loop.still = (loop.still || 0) + 1;
     if (driving && loop.still > 90){ driving = false; r.classList.remove('driving'); pilot.classList.remove('driving'); }
     tilt += (want - tilt) * .25;
     var a = tilt * Math.PI / 180;
-    shimis.forEach(function(sh){ sh.style.transform = 'rotate(' + (tilt * .18).toFixed(2) + 'deg)'; });
+    shimis.forEach(function(sh){
+      sh.style.transform = 'translateX(' + (tilt * .62).toFixed(1) + 'px) rotate(' + (tilt * .46).toFixed(2) + 'deg)';
+    });
     lastX = x; loop.y = y;
     requestAnimationFrame(loop);
   }
@@ -12380,7 +12385,7 @@ window.NG_BOOM = function(){
   function play(game){
     room.hidden = false; document.body.style.overflow = 'hidden'; promo.hidden = true; stageEl.hidden = false;
     var oldF = stageEl.querySelector('.arc-frame'); if (oldF) oldF.parentNode.removeChild(oldF);
-    if (game === 'rush3d'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fr = document.createElement('iframe'); fr.className = 'arc-frame'; fr.title = 'Mimi Rush 3D'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.src = ((location.pathname.match(/^(.*?\/neshamagazine\/)/) || ['', ''])[1]) + 'robo-rush-3d/index.html'; stageEl.insertBefore(fr, stageEl.firstChild); fr.onload = function(){ try { fr.contentWindow.focus(); } catch(e){} }; return; }
+    if (game === 'rush3d'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fr = document.createElement('iframe'); fr.className = 'arc-frame'; fr.title = 'Mimi Rush 2D'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.src = ((location.pathname.match(/^(.*?\/neshamagazine\/)/) || ['', ''])[1]) + 'mimi-rush-2d/index.html'; stageEl.insertBefore(fr, stageEl.firstChild); fr.onload = function(){ try { fr.contentWindow.focus(); } catch(e){} }; return; }
     if (game === 'robo'){ cv.style.display = 'none'; pad.classList.remove('on'); if (window.NG_RR_OPEN) NG_RR_OPEN(room.querySelector('.arc-stage')); cur = null; return; }
     cv.style.display = ''; cur = GAMES[game]; pad.innerHTML = cur.pad || ''; pad.classList.toggle('on', !!cur.pad); fit(); cur.reset(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
@@ -12723,7 +12728,7 @@ window.NG_BOOM = function(){
       '<button type="button" class="gl-tile arc-card t2" data-g="tower"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">MAGAZINE TOWER</span><span class="gl-best" data-best="ng_mt_best"></span><span class="gl-play sm">PLAY</span></button>' +
       '<button type="button" class="gl-tile arc-card t3" data-g="press"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">PRINTING PRESS PANIC</span><span class="gl-best" data-best="ng_pp_best"></span><span class="gl-play sm">PLAY</span></button>' +
       '<button type="button" class="gl-tile arc-card t4" data-g="spy"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">SPY MISSION</span><span class="gl-best" data-best="ng_sm_best"></span><span class="gl-play sm">PLAY</span></button>' +
-      '<button type="button" class="gl-tile arc-card t5" data-g="rush3d"><canvas width="920" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW! 3D</span><span class="gl-name">MIMI RUSH 3D</span><span class="gl-best" data-best="ng_rr3d_best"></span><span class="gl-play sm">PLAY</span></button>' +
+      '<button type="button" class="gl-tile arc-card t5" data-g="rush3d"><canvas width="920" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW! 2D</span><span class="gl-name">MIMI RUSH 2D</span><span class="gl-best" data-best="ng_rr3d_best"></span><span class="gl-play sm">PLAY</span></button>' +
     '</div>';
   room.insertBefore(promo, room.firstChild);
   promo.addEventListener('click', function(e){ if (e.target.closest('.arc-home')){ exitHub(); return; } var c = e.target.closest('.arc-card'); if (c){ tune([523, 784], 50); play(c.dataset.g); } else if (e.target.closest('.gl-lock')){ snd(200, 140, .2, .05, 'square'); var l = e.target.closest('.gl-lock'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); } });
