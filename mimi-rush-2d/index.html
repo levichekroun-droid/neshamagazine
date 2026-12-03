@@ -1,0 +1,209 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mimi Rush 2D | NeshamaGazine</title>
+<style>
+:root{--navy:#12294a;--navy2:#1d3a63;--beige:#f5e4cc;--gold:#c99a45;--lgold:#e3bd72;--red:#d94436;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0a1729;overflow:hidden;
+  font-family:Figtree,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--beige)}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#pad{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom,0px));
+  display:flex;justify-content:center;gap:14px;pointer-events:none}
+#pad button{pointer-events:auto;width:88px;height:68px;border-radius:14px;border:2px solid rgba(245,228,204,.25);
+  background:rgba(18,41,74,.75);color:var(--beige);font:800 1.6rem/1 inherit;backdrop-filter:blur(6px)}
+@media (hover:hover) and (pointer:fine){#pad{display:none}}
+</style></head><body>
+<div id="wrap"><canvas id="c"></canvas></div>
+<div id="pad"><button id="bl" aria-label="Left">&#9664;</button><button id="br" aria-label="Right">&#9654;</button></div>
+<script>
+(function(){
+'use strict';
+var cv=document.getElementById('c'), g=cv.getContext('2d');
+var W=900,H=620, DPR=1;
+function fit(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(cv.clientWidth*DPR); cv.height=Math.round(cv.clientHeight*DPR);
+}
+window.addEventListener('resize',fit); fit();
+
+var C={navy:'#12294a',navy2:'#1d3a63',beige:'#f5e4cc',gold:'#c99a45',lgold:'#e3bd72',
+       red:'#d94436',white:'#f8f5ef',ink:'#0a1729'};
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);
+  g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+var rnd=function(a,b){return a+Math.random()*(b-a);};
+var cl=function(v,a,b){return v<a?a:v>b?b:v;};
+
+/* Mimi, exactly as she is drawn */
+var MIMI=new Image(), OK=false;
+MIMI.onload=function(){OK=true;};
+MIMI.src='../characters/mimi.png';
+
+var FLOOR=H-92, PW=84;
+var S=null;
+function reset(){
+  S={ x:W/2, vx:0, score:0, lives:3, t:0, spawn:0, speed:1, items:[], puffs:[],
+      over:false, started:false, best:+(localStorage.getItem('ng_mr2_best')||0) };
+}
+reset();
+
+var keys={};
+addEventListener('keydown',function(e){
+  keys[e.code]=true;
+  if(['ArrowLeft','ArrowRight','Space'].indexOf(e.code)>-1) e.preventDefault();
+  if(!S.started||S.over) start();
+});
+addEventListener('keyup',function(e){keys[e.code]=false;});
+function hold(id,code){
+  var b=document.getElementById(id);
+  ['pointerdown','pointerenter'].forEach(function(ev){b.addEventListener(ev,function(e){
+    if(ev==='pointerenter'&&e.buttons===0)return; keys[code]=true; e.preventDefault();
+    if(!S.started||S.over) start(); });});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+    b.addEventListener(ev,function(){keys[code]=false;});});
+}
+hold('bl','ArrowLeft'); hold('br','ArrowRight');
+cv.addEventListener('pointerdown',function(e){
+  if(!S.started||S.over){start();return;}
+  var r=cv.getBoundingClientRect();
+  keys[(e.clientX-r.left)/r.width<0.5?'ArrowLeft':'ArrowRight']=true;
+});
+addEventListener('pointerup',function(){keys.ArrowLeft=keys.ArrowRight=false;});
+function start(){ var b=S.best; reset(); S.best=b; S.started=true; }
+
+/* what falls: issues to catch, ink blots to dodge */
+function spawn(){
+  var ink=Math.random()<cl(0.17+S.t/240,0,0.42);
+  S.items.push({ x:rnd(70,W-70), y:-60, vy:rnd(150,210)*S.speed,
+    kind:ink?'ink':'issue', r:ink?26:30, rot:rnd(-0.3,0.3), spin:rnd(-1.6,1.6) });
+}
+function puff(x,y,col,n){
+  for(var i=0;i<n;i++) S.puffs.push({x:x,y:y,vx:rnd(-170,170),vy:rnd(-220,-40),
+    life:rnd(.4,.8),max:.8,col:col,s:rnd(4,10)});
+}
+
+var last=performance.now();
+function loop(now){
+  var dt=Math.min((now-last)/1000,0.05); last=now;
+  requestAnimationFrame(loop);
+  if(S.started&&!S.over) step(dt);
+  draw();
+}
+function step(dt){
+  S.t+=dt; S.speed=1+S.t/42;
+  var a=0;
+  if(keys.ArrowLeft||keys.KeyA) a-=1;
+  if(keys.ArrowRight||keys.KeyD) a+=1;
+  S.vx+=a*2400*dt; S.vx*=Math.pow(0.0016,dt); S.vx=cl(S.vx,-620,620);
+  S.x=cl(S.x+S.vx*dt, PW/2, W-PW/2);
+  S.spawn-=dt;
+  if(S.spawn<=0){ spawn(); S.spawn=cl(0.78-S.t/90,0.26,0.78); }
+  for(var i=S.items.length-1;i>=0;i--){
+    var it=S.items[i]; it.y+=it.vy*dt; it.rot+=it.spin*dt;
+    if(Math.abs(it.x-S.x)<it.r+36 && it.y>FLOOR-96 && it.y<FLOOR-6){
+      if(it.kind==='issue'){ S.score+=10; puff(it.x,it.y,C.lgold,12); }
+      else { S.lives--; puff(it.x,it.y,C.navy2,16);
+        if(S.lives<=0){ S.over=true;
+          if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('ng_mr2_best',S.score);}catch(e){} } } }
+      S.items.splice(i,1); continue;
+    }
+    if(it.y>H+70){ if(it.kind==='issue'){ S.lives--; puff(it.x,FLOOR,C.red,8);
+        if(S.lives<=0){ S.over=true;
+          if(S.score>S.best){ S.best=S.score; try{localStorage.setItem('ng_mr2_best',S.score);}catch(e){} } } }
+      S.items.splice(i,1); }
+  }
+  for(var p=S.puffs.length-1;p>=0;p--){ var q=S.puffs[p];
+    q.life-=dt; if(q.life<=0){S.puffs.splice(p,1);continue;}
+    q.x+=q.vx*dt; q.y+=q.vy*dt; q.vy+=620*dt; }
+}
+
+function draw(){
+  var s=Math.min(cv.width/W, cv.height/H);
+  g.setTransform(1,0,0,1,0,0);
+  g.fillStyle=C.ink; g.fillRect(0,0,cv.width,cv.height);
+  g.translate((cv.width-W*s)/2,(cv.height-H*s)/2); g.scale(s,s);
+  g.save(); g.beginPath(); g.rect(0,0,W,H); g.clip();
+
+  var bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#13294a'); bg.addColorStop(.72,'#1d3a63'); bg.addColorStop(1,'#0e2140');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+  /* press-hall shelves behind */
+  g.fillStyle='rgba(8,18,34,.30)';
+  for(var k=0;k<5;k++) g.fillRect(0,80+k*96,W,10);
+  g.fillStyle='rgba(245,228,204,.05)';
+  for(var b2=0;b2<9;b2++) g.fillRect(40+b2*98,96,58,74);
+
+  /* the belt she runs along */
+  g.fillStyle='#152c4c'; g.fillRect(0,FLOOR,W,H-FLOOR);
+  g.fillStyle=C.navy; g.fillRect(0,FLOOR-14,W,16);
+  g.fillStyle=C.gold; g.fillRect(0,FLOOR-14,W,4);
+  g.strokeStyle='rgba(8,18,34,.5)'; g.lineWidth=7;
+  var off=(S.t*210)%64;
+  for(var i2=-2;i2<18;i2++){ var sx=i2*64+off;
+    g.beginPath(); g.moveTo(sx,FLOOR); g.lineTo(sx-16,H); g.stroke(); }
+
+  /* falling things */
+  S.items.forEach(function(it){
+    g.save(); g.translate(it.x,it.y); g.rotate(it.rot);
+    if(it.kind==='issue'){
+      g.fillStyle='rgba(0,0,0,.3)'; rr(-24,-28,52,62,5); g.fill();
+      g.fillStyle=C.beige; rr(-26,-30,52,62,5); g.fill();
+      g.fillStyle=C.navy; g.fillRect(-26,-30,52,13);
+      g.fillStyle=C.lgold; g.fillRect(-20,-10,40,4); g.fillRect(-20,0,30,4);
+      g.fillStyle=C.navy; g.font='800 11px Figtree,sans-serif'; g.textAlign='center';
+      g.fillText('15',0,24);
+    } else {
+      g.fillStyle=C.navy2; g.beginPath(); g.arc(0,0,22,0,7); g.fill();
+      g.fillStyle='#0a1729';
+      for(var d=0;d<6;d++){ var a2=d*1.05;
+        g.beginPath(); g.arc(Math.cos(a2)*17,Math.sin(a2)*17,rnd(5,9),0,7); g.fill(); }
+      g.fillStyle='#0a1729'; g.beginPath(); g.arc(0,0,16,0,7); g.fill();
+    }
+    g.restore();
+  });
+
+  /* Mimi */
+  if(OK){
+    var ih=142, iw=ih*MIMI.naturalWidth/MIMI.naturalHeight;
+    var lean=cl(S.vx/620,-1,1)*7;
+    g.save(); g.translate(S.x,FLOOR); g.rotate(lean*Math.PI/180);
+    g.globalAlpha=.3; g.fillStyle='#000';
+    g.beginPath(); g.ellipse(0,2,iw*.6,7,0,0,7); g.fill(); g.globalAlpha=1;
+    g.drawImage(MIMI,-iw/2,-ih,iw,ih); g.restore();
+  }
+
+  S.puffs.forEach(function(q){
+    g.globalAlpha=Math.max(0,q.life/q.max); g.fillStyle=q.col;
+    g.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s); });
+  g.globalAlpha=1;
+
+  /* HUD */
+  g.fillStyle='rgba(10,23,41,.72)'; rr(16,16,168,56,10); g.fill();
+  g.fillStyle=C.lgold; g.font='800 11px Figtree,sans-serif'; g.textAlign='left';
+  g.fillText('SCORE',30,38);
+  g.fillStyle=C.beige; g.font='800 26px Georgia,serif'; g.fillText(String(S.score),30,62);
+  for(var l=0;l<3;l++){
+    g.fillStyle = l<S.lives ? C.red : 'rgba(245,228,204,.18)';
+    g.beginPath(); g.arc(W-44-l*34,42,12,0,7); g.fill();
+  }
+  g.fillStyle='rgba(245,228,204,.5)'; g.font='700 12px Figtree,sans-serif'; g.textAlign='right';
+  g.fillText('BEST '+S.best, W-24, 76);
+
+  if(!S.started||S.over){
+    g.fillStyle='rgba(10,23,41,.78)'; g.fillRect(0,0,W,H);
+    g.textAlign='center';
+    g.fillStyle=C.lgold; g.font='800 54px Georgia,serif';
+    g.fillText(S.over?'Out of issues!':'MIMI RUSH 2D', W/2, H/2-54);
+    g.fillStyle=C.beige; g.font='700 19px Figtree,sans-serif';
+    g.fillText(S.over? ('You caught '+S.score+'.  Best '+S.best)
+      : 'Catch the issues. Dodge the ink.', W/2, H/2+2);
+    g.fillStyle='rgba(245,228,204,.72)'; g.font='600 16px Figtree,sans-serif';
+    g.fillText('Arrow keys or tap left and right', W/2, H/2+40);
+    g.fillStyle=C.lgold; g.font='800 18px Figtree,sans-serif';
+    g.fillText(S.over?'Press any key to play again':'Press any key to start', W/2, H/2+88);
+  }
+  g.restore();
+}
+requestAnimationFrame(loop);
+})();
+</script></body></html>
