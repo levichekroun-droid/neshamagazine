@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796301012';
+window.NG_BUILD = '1796301491';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -4812,6 +4812,12 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   var hunt = null;   // remembers belt settings to restore afterwards
   function ease(k){ return k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2; }
   function grab(title){
+    if (window.NG_PICKER && !grab._pressed){      /* Shimi hits the red button first */
+      grab._pressed = true; busy = true;
+      window.NG_PICKER.press().then(function(){ busy = false; grab(title); });
+      return;
+    }
+    grab._pressed = false;
     busy = true;
     var src = issues().filter(function(el){ return el.title === title; })[0];
     if (window.NG_WH){ if (!NG_WH.go(title, function(){ openView(src); })) openView(src); return; }   // the warehouse photo: zoom in on the box, then open
@@ -4833,10 +4839,11 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
       var cx = (vl + vr) / 2, d = Math.abs(cx - W / 2) + Math.abs(r.top - H * .45) * .5 + (vr - vl < r.width - 2 ? 40 : 0); if (d < bd){ bd = d; pre = a; rowIdx = ri; } }); }); })();
     goToRow(rowIdx);
     var x = 70, y = -160, state = 'enter', t0 = 0, target = null, rc = null, ghost = null, decoy = false, swapped = false;
-    if (pre){ target = pre; var r0 = pre.getBoundingClientRect(); x = (Math.max(r0.left, 0) + Math.min(r0.right, W)) / 2; state = 'drop'; msg.textContent = 'Found it! Going down…'; }
+    if (pre){ target = pre; var r0 = pre.getBoundingClientRect(); x = (Math.max(r0.left, 0) + Math.min(r0.right, W)) / 2; state = 'drop'; msg.textContent = 'Found it! Going down…'; if (window.NG_PICKER) window.NG_PICKER.lower(); }
     var grabY = 0, lift = 170, swing = null, startT = performance.now(), last = startT;
     claw.getAnimations().forEach(function(a){ a.cancel(); });
     claw.style.opacity = '1'; claw.classList.remove('closed','locked','scanning'); claw.classList.add('show');
+    if (window.NG_PICKER) window.NG_PICKER.steer();
     var CS = 1.3, GRAB = 150, CS0 = 1.3, CSg = 1.3, GRABg = 150;   // the claw grows to fit the box, so its prongs close on the box's sides   // the claw is drawn a bit bigger, and its finger tips close on the top of the box
     function place(){ claw.style.left = '0px'; claw.style.transform = 'translate3d(' + (x - 75).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + CS + ')'; }
     function easeOut(k){ return 1 - Math.pow(1 - k, 3); }
@@ -5931,14 +5938,21 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     var x = lid.left + lid.width / 2, slotY = lid.top + 6;
     var coin = document.createElement('span'); coin.className = 'tz-flying-coin';
     document.body.appendChild(coin);
-    var startY = -120, holdY = slotY - 70;
-    claw.style.left = x + 'px'; claw.classList.add('show', 'closed'); claw.style.opacity = '1';
-    function place(cy){ coin.style.transform = 'translate(' + (x - 13) + 'px,' + cy + 'px)'; claw.style.transform = 'translate(-50%,' + (cy - 62) + 'px)'; }
+    var crew = window.NG_TZ_CREW, hand = crew ? crew.hand() : null;
+    if (crew) crew.in();
+    var startY = hand ? hand.y : -120, holdY = slotY - 70;
+    if (!hand){ claw.style.left = x + 'px'; claw.classList.add('show', 'closed'); claw.style.opacity = '1'; }
+    function place(cy){
+      var t = hand ? Math.min(1, Math.max(0, (cy - startY) / Math.max(1, holdY - startY))) : 1;
+      var cx = hand ? hand.x + (x - hand.x) * t : x;      /* the coin travels from Mimi's hand to the slot */
+      coin.style.transform = 'translate(' + (cx - 13) + 'px,' + cy + 'px)';
+      if (!hand) claw.style.transform = 'translate(-50%,' + (cy - 62) + 'px)';
+    }
     place(startY);
     if (window.NG_SOUND) NG_SOUND.lower(900);
     return tween(900, function(e){ place(startY + (holdY - startY) * e); })
     .then(function(){
-      claw.classList.remove('closed');                     // let go!
+      if (!hand) claw.classList.remove('closed');          // let go!
       return tween(260, function(e){
         coin.style.transform = 'translate(' + (x - 13) + 'px,' + (holdY + (slotY - holdY) * e * e) + 'px) scaleX(' + (1 - .7 * e) + ')';
         coin.style.opacity = String(1 - Math.max(0, e - .7) / .3);
@@ -5947,6 +5961,8 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
       coin.remove();
       if (window.NG_SOUND) NG_SOUND.coins(.5);
       pushka.classList.remove('jiggle'); void pushka.offsetWidth; pushka.classList.add('jiggle');
+      if (crew) crew.out();
+      if (hand) return Promise.resolve();
       return tween(600, function(e){ claw.style.transform = 'translate(-50%,' + (holdY - 62 - (holdY + 140) * e) + 'px)'; });
     });
   }
@@ -10984,7 +11000,35 @@ window.NG_BOOM = function(){
   if (cimg.complete) layout(); else cimg.addEventListener('load', layout);
   window.addEventListener('resize', layout);
   setTimeout(layout, 400); setTimeout(layout, 1500);
-  pilot.querySelector('.pk-cab').addEventListener('click', open);
+  var cab = pilot.querySelector('.pk-cab');
+  var btn = document.createElement('i'); btn.className = 'pk-btn'; cab.appendChild(btn);
+  var sayEl = pilot.querySelector('.cw-say'), sayT2 = null;
+  function bubble(t, ms){
+    if (!sayEl) return;
+    sayEl.textContent = t; sayEl.classList.add('on');
+    clearTimeout(sayT2); if (ms) sayT2 = setTimeout(function(){ sayEl.classList.remove('on'); }, ms);
+  }
+  /* 1 Shimi hits the red button  2 the claw comes  3 he steers it  4 it goes down  5 Mimi cheers */
+  window.NG_PICKER = {
+    press: function(){
+      pilot.classList.add('driving');
+      layout();
+      pilot.classList.add('pressing');
+      bubble('Sending the claw!', 0);
+      return new Promise(function(r){
+        setTimeout(function(){ pilot.classList.remove('pressing'); r(); }, 760);
+      });
+    },
+    steer: function(){ bubble('Steering it over\u2026', 0); },
+    lower: function(){ bubble('Going down\u2026', 0); },
+    cheer: function(){ bubble('We found it!', 0);
+      setTimeout(function(){ bubble('It arrived!', 4200); }, 900); },
+    done: function(){ setTimeout(function(){
+      pilot.classList.remove('driving','pressing');
+      if (sayEl) sayEl.classList.remove('on');
+      layout();
+    }, 5200); }
+  };
   function all(sel){ return [].slice.call(document.querySelectorAll('#robo ' + sel + ', #ng-picker ' + sel)); }
   r.onclick = open;
   var claw = $('claw'), says = all('.robo-say'), shimis = all('.cw-shimi'), cheers = all('.cw-say');
@@ -11007,8 +11051,11 @@ window.NG_BOOM = function(){
   }
   requestAnimationFrame(loop);
   // what Robo says when the claw gets something
-  function cheer(){ cheers.forEach(function(c){ c.classList.add('on'); });
-    setTimeout(function(){ cheers.forEach(function(c){ c.classList.remove('on'); }); }, 3600); }
+  function cheer(){
+    if (window.NG_PICKER){ window.NG_PICKER.cheer(); window.NG_PICKER.done(); return; }
+    cheers.forEach(function(c){ c.classList.add('on'); });
+    setTimeout(function(){ cheers.forEach(function(c){ c.classList.remove('on'); }); }, 3600);
+  }
   var ov = window.NG_UNBOX_EL;
   if (ov) window.NG_UNBOX_EL = function(){ speak('Got it! Here you go.', 3500); cheer(); return ov.apply(this, arguments); };
   var fq = $('finder-q'); if (fq) fq.addEventListener('keydown', function(e){ if (e.key === 'Enter' && fq.value.trim()) speak('On it!', 0); });
@@ -11446,7 +11493,10 @@ window.NG_BOOM = function(){
   var stage = document.createElement('div'); stage.className = 'rr-stage'; stage.hidden = true;
   stage.innerHTML = '<div class="rr-top"><button type="button" data-a="pause" class="rr-pz" hidden>PAUSE</button><button type="button" data-a="size">SMALL SCREEN</button><button type="button" data-a="exit">EXIT</button></div><p class="rr-rot">Turn your phone sideways for the big screen</p><canvas id="rr-cv" width="800" height="380" aria-label="Robo Runner game"></canvas>' +
     '<div class="rr-pad"><button type="button" data-k="slide">SLIDE</button><button type="button" data-k="flip">FLIP</button><button type="button" class="big" data-k="jump">JUMP</button></div>';
-  document.body.appendChild(stage);   // Robo Runner lives in NeshamaGazine Games only
+  document.body.appendChild(stage);   // Shimi Runner lives in NeshamaGazine Games only
+  var SHIMI = new Image(), SHIMI_OK = false;
+  SHIMI.onload = function(){ SHIMI_OK = true; };
+  SHIMI.src = (window.NG_ASSET ? window.NG_ASSET('characters/shimi.png') : '/characters/shimi.png');
 
   // ---------- setup ----------
   var cv = stage.querySelector('canvas'), g = cv.getContext('2d'), W = 800, H = 380, GROUND = 300, RX = 130, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -11805,47 +11855,17 @@ window.NG_BOOM = function(){
     var X = -24, T = -33, Hh = 66;
     if (S && S.phase > 0) g.globalAlpha = .35; else if (S && S.inv > 0 && Math.floor(time * 16) % 2) g.globalAlpha = .45;
     if (S && S.gliding > 0){ g.fillStyle = '#fbf1e1'; g.strokeStyle = NAV; g.lineWidth = 2; g.beginPath(); g.moveTo(X - 30, T + 26); g.lineTo(X + 24, T + 10); g.lineTo(X + 78, T + 26); g.lineTo(X + 24, T + 34); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(X + 24, T + 10); g.lineTo(X + 24, T + 34); g.stroke(); }
-    // tank tread
-    g.fillStyle = '#20262e'; rr(X + 1, T + Hh - 13, 46, 13, 6); g.fill(); g.fillStyle = '#c3cad3'; for (var i = 0; i < 4; i++){ g.beginPath(); g.arc(X + 9 + i * 10, T + Hh - 6.5, 3, 0, 7); g.fill(); }
-    g.fillStyle = '#4a5462'; var to = (scroll / 4) % 8; for (var j = 0; j < 7; j++) g.fillRect(X + 3 + ((j * 8 + 8 - to) % 46), T + Hh - 13, 2, 2);
-    // body
-    if (sk.crown){ var cw = Math.sin(time * 7) * 3; g.fillStyle = '#b8352b'; g.strokeStyle = GOLD; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X + 6, T + 8); g.bezierCurveTo(X - 10, T + 18, X - 16 - cw, T + 40, X - 12 - cw, T + 58); g.lineTo(X + 8, T + 52); g.closePath(); g.fill(); g.stroke(); }
-    var hg2 = g.createLinearGradient(0, T + 4, 0, T + Hh - 12), hg = hg2; hg.addColorStop(0, sk.a); hg.addColorStop(1, sk.b); g.fillStyle = hg; rr(X, T + 4, 48, Hh - 17, 9); g.fill(); g.strokeStyle = NAV; g.lineWidth = 3; g.stroke();
-    if (sk.fire && S && mode === 'play' && !low){ for (var ff = 0; ff < 4; ff++){ var fl = (time * 9 + ff * .7) % 1; g.fillStyle = ff % 2 ? 'rgba(240,138,44,' + (1 - fl) + ')' : 'rgba(242,207,62,' + (1 - fl) + ')'; g.beginPath(); g.arc(X - 6 - fl * 30, T + Hh - 20 + Math.sin(ff * 3 + time * 20) * 4, 7 * (1 - fl) + 2, 0, 7); g.fill(); } }
-    hg = null;
-    g.save(); rr(X, T + 4, 48, Hh - 17, 9); g.clip(); g.fillStyle = sk.stripe; g.fillRect(X, T + Hh - 23, 48, 10); g.fillStyle = NAV; for (var k = -10; k < 56; k += 10){ g.beginPath(); g.moveTo(X + k, T + Hh - 13); g.lineTo(X + k + 5, T + Hh - 13); g.lineTo(X + k + 15, T + Hh - 23); g.lineTo(X + k + 10, T + Hh - 23); g.fill(); } g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(X + 4, T + 7, 40, 4); g.restore();
-    // face screen with eyes
-    g.fillStyle = NAV; rr(X + 7, T + 11, 34, 17, 6); g.fill();
-    var look = S && S.vy > 100 ? -2 : S && S.vy < -100 ? 2 : 0, blink = (time % 3.2) < .12;
-    if (sk.print){ g.fillStyle = 'rgba(18,41,74,.4)'; g.font = '7px ' + FONT; g.textAlign = 'left'; g.fillText('NEWS', X + 30, T + 37); for (var l = 0; l < 3; l++) g.fillRect(X + 4, T + 31 + l * 4, 22, 2); }
-    if (sk.fire){ g.fillStyle = '#f6dc8a'; g.beginPath(); g.moveTo(X + 30, T + 42); g.quadraticCurveTo(X + 36, T + 32, X + 33, T + 26); g.quadraticCurveTo(X + 40, T + 30, X + 42, T + 38); g.quadraticCurveTo(X + 44, T + 30, X + 42, T + 24); g.quadraticCurveTo(X + 47, T + 32, X + 45, T + 42); g.closePath(); g.fill(); }
-    if (sk.id === 'navy' || sk.crown){ g.fillStyle = 'rgba(245,228,204,.85)'; [[6, 32], [36, 30], [12, 38], [40, 40]].forEach(function(st, si){ if ((time * 2 + si) % 2 < 1.6) g.fillRect(X + st[0], T + st[1], 2, 2); }); }
-    if (sk.id === 'gold'){ for (var sp = 0; sp < 3; sp++){ var st2 = (time * 1.3 + sp / 3) % 1, sx2 = X + [4, 42, 22][sp], sy2 = T + [8, 20, -4][sp]; g.save(); g.translate(sx2, sy2); g.rotate(time * 3); g.globalAlpha = Math.sin(st2 * Math.PI); g.fillStyle = '#fff3c4'; g.beginPath(); for (var q = 0; q < 8; q++){ var qa = q * Math.PI / 4, qr = q % 2 ? 1.5 : 5; g.lineTo(Math.cos(qa) * qr, Math.sin(qa) * qr); } g.fill(); g.restore(); } g.globalAlpha = (S && S.inv > 0 && Math.floor(time * 16) % 2) ? .45 : 1; }
-    if (sk.shades){ g.fillStyle = '#05080d'; rr(X + 9, T + 15, 13, 8, 3); g.fill(); rr(X + 25, T + 15, 13, 8, 3); g.fill(); g.fillRect(X + 21, T + 17, 5, 2); }
-    else if (sk.ninja){ g.fillStyle = mode === 'over' ? '#e4493c' : '#f5e4cc'; g.beginPath(); g.moveTo(X + 12, T + 20 + look); g.lineTo(X + 22, T + 18 + look); g.lineTo(X + 22, T + 22 + look); g.fill(); g.beginPath(); g.moveTo(X + 36, T + 20 + look); g.lineTo(X + 26, T + 18 + look); g.lineTo(X + 26, T + 22 + look); g.fill(); }
-    else { g.fillStyle = mode === 'over' ? '#e4493c' : (sk.id === 'navy' || sk.crown) ? GOLD : sk.fire ? '#f6dc8a' : '#bfe9ff'; if (blink) { g.fillRect(X + 13, T + 19, 8, 2); g.fillRect(X + 27, T + 19, 8, 2); } else { rr(X + 13, T + 15 + look, 8, 9, 3); g.fill(); rr(X + 27, T + 15 + look, 8, 9, 3); g.fill(); } }
-    g.fillStyle = on ? '#e4493c' : '#8a3a33'; g.beginPath(); g.arc(X + 41, T + 33, 3, 0, 7); g.fill();
-    if (!sk.ninja && !sk.astro){ g.fillStyle = NAV; g.font = '12px ' + FONT; g.textAlign = 'center'; g.fillText('NG', X + 20, T + 41); }
-    // NINJA: mask band, flowing tails and a scarf
-    if (sk.ninja){ g.fillStyle = GOLD; g.fillRect(X - 1, T + 9, 50, 6); var tl = Math.sin(time * 14) * 4; g.strokeStyle = GOLD; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(X, T + 12); g.quadraticCurveTo(X - 14, T + 6 + tl, X - 26, T + 14 - tl); g.moveTo(X, T + 13); g.quadraticCurveTo(X - 12, T + 18 - tl, X - 24, T + 24 + tl); g.stroke(); g.lineCap = 'butt';
-      g.fillStyle = '#12294a'; rr(X + 3, T + 30, 42, 9, 4); g.fill(); g.fillStyle = GOLD; g.beginPath(); g.moveTo(X + 30, T + 30); g.lineTo(X + 36, T + 39); g.lineTo(X + 24, T + 39); g.fill(); }
-    // SPY: suit jacket, shirt and tie
-    if (sk.shades){ g.fillStyle = '#12294a'; g.beginPath(); g.moveTo(X + 2, T + 29); g.lineTo(X + 24, T + 29); g.lineTo(X + 16, T + 47); g.lineTo(X + 2, T + 47); g.fill(); g.beginPath(); g.moveTo(X + 46, T + 29); g.lineTo(X + 24, T + 29); g.lineTo(X + 32, T + 47); g.lineTo(X + 46, T + 47); g.fill();
-      g.fillStyle = '#f5e4cc'; g.beginPath(); g.moveTo(X + 18, T + 29); g.lineTo(X + 30, T + 29); g.lineTo(X + 24, T + 44); g.fill(); g.fillStyle = GOLD; g.beginPath(); g.moveTo(X + 22, T + 30); g.lineTo(X + 26, T + 30); g.lineTo(X + 27, T + 40); g.lineTo(X + 24, T + 44); g.lineTo(X + 21, T + 40); g.fill(); }
-    // ASTRONAUT: backpack and patch
-    if (sk.astro){ g.fillStyle = '#c9cfd8'; g.strokeStyle = NAV; g.lineWidth = 2; rr(X - 9, T + 12, 10, 30, 3); g.fill(); g.stroke(); g.fillStyle = NAV; g.beginPath(); g.arc(X + 20, T + 38, 6, 0, 7); g.fill(); g.fillStyle = GOLD; g.beginPath(); g.arc(X + 20, T + 38, 2.5, 0, 7); g.fill(); }
-    // claw antenna
-    if (!sk.ninja && !sk.astro && !sk.fire && !sk.print){ g.strokeStyle = '#5b6678'; g.lineWidth = 4; g.beginPath(); g.moveTo(X + 24, T + 4); g.lineTo(X + 24, T - 4); g.stroke(); }
-    if (sk.crown){ g.fillStyle = GOLD; g.strokeStyle = NAV; g.lineWidth = 2; g.beginPath(); g.moveTo(X + 12, T + 4); g.lineTo(X + 12, T - 8); g.lineTo(X + 18, T - 2); g.lineTo(X + 24, T - 12); g.lineTo(X + 30, T - 2); g.lineTo(X + 36, T - 8); g.lineTo(X + 36, T + 4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#e4493c'; g.beginPath(); g.arc(X + 24, T - 2, 2.5, 0, 7); g.fill(); }
-    else if (sk.print){ g.fillStyle = '#fbf1e1'; g.strokeStyle = NAV; g.lineWidth = 2; g.beginPath(); g.moveTo(X + 4, T + 5); g.lineTo(X + 24, T - 18); g.lineTo(X + 44, T + 5); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(18,41,74,.45)'; for (var hl = 0; hl < 3; hl++) g.fillRect(X + 16, T - 6 + hl * 3, 16, 1.5); }
-    else if (sk.fire){ for (var fh = 0; fh < 5; fh++){ var fhh = 12 + Math.sin(time * 16 + fh * 1.7) * 5; g.fillStyle = fh % 2 ? '#f6dc8a' : '#f08a2c'; g.beginPath(); g.moveTo(X + 6 + fh * 9, T + 5); g.quadraticCurveTo(X + 8 + fh * 9, T - fhh, X + 11 + fh * 9, T - fhh - 4); g.quadraticCurveTo(X + 15 + fh * 9, T - fhh / 2, X + 15 + fh * 9, T + 5); g.fill(); } }
-    else if (sk.astro){ g.fillStyle = 'rgba(191,233,255,.28)'; g.strokeStyle = '#e8eaee'; g.lineWidth = 3; g.beginPath(); g.arc(X + 24, T + 18, 30, Math.PI * 1.02, Math.PI * 1.98); g.lineTo(X + 52, T + 30); g.lineTo(X - 4, T + 30); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2.5; g.beginPath(); g.arc(X + 24, T + 18, 24, Math.PI * 1.2, Math.PI * 1.45); g.stroke(); }
-    else if (sk.ninja){ }
-    else { g.fillStyle = '#aab4c3'; g.strokeStyle = NAV; g.lineWidth = 1.8; [-1, 1].forEach(function(sd){ g.save(); g.translate(X + 24 + sd * 5, T - 4); g.rotate(sd * (-.55 + Math.sin(time * 6) * .1)); rr(-3, -12, 6, 12, 2); g.fill(); g.stroke(); g.restore(); }); }
-    if (sk.thunder){ g.fillStyle = '#f2cf3e'; g.strokeStyle = NAV; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X + 27, T + 29); g.lineTo(X + 17, T + 40); g.lineTo(X + 23, T + 40); g.lineTo(X + 19, T + 50); g.lineTo(X + 32, T + 37); g.lineTo(X + 25, T + 37); g.lineTo(X + 31, T + 29); g.closePath(); g.fill(); g.stroke();
-      g.strokeStyle = '#f2cf3e'; g.lineWidth = 2; for (var el = 0; el < 3; el++){ if ((Math.floor(time * 14) + el) % 3) continue; var ex = X + [-6, 50, 24][el], ey = T + [20, 34, -14][el]; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + 5, ey + 5); g.lineTo(ex - 2, ey + 8); g.lineTo(ex + 4, ey + 14); g.stroke(); }
-      g.fillStyle = '#f2cf3e'; g.beginPath(); g.arc(X + 24, T - 16, 4, 0, 7); g.fill(); g.strokeStyle = NAV; g.lineWidth = 1.5; g.stroke(); }
-    if (sk.shades){ g.strokeStyle = '#05080d'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X + 46, T + 20); g.quadraticCurveTo(X + 52, T + 30, X + 46, T + 40); g.stroke(); }
+    // Shimi runs the belt: his drawing, nothing redrawn
+    if (SHIMI_OK){
+      var ih = 94, iw = ih * SHIMI.naturalWidth / SHIMI.naturalHeight;
+      var bob = on ? -2 : 0, lean = low ? 0 : (on ? -3 : 3);
+      g.save(); g.translate(X + 24, T + Hh); g.rotate(lean * Math.PI / 180);
+      g.drawImage(SHIMI, -iw / 2, -ih + bob, iw, ih);
+      g.restore();
+    } else {
+      g.fillStyle = '#20262e'; rr(X + 1, T + Hh - 13, 46, 13, 6); g.fill();
+      g.fillStyle = BEI; rr(X + 8, T + 10, 32, 44, 10); g.fill();
+    }
     // the rocket capsule around the robot
     if (S && S.rocket > 0){ g.fillStyle = 'rgba(242,207,62,.9)'; for (var fl2 = 0; fl2 < 3; fl2++){ var fz = (time * 12 + fl2 * .33) % 1; g.globalAlpha = 1 - fz; g.beginPath(); g.ellipse(X - 22 - fz * 30, T + 32, 16 * (1 - fz) + 4, 8 * (1 - fz) + 2, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
       var cg2 = g.createLinearGradient(0, T - 8, 0, T + 70); cg2.addColorStop(0, '#f4f1ea'); cg2.addColorStop(1, '#a9b2bf'); g.fillStyle = cg2; g.strokeStyle = NAV; g.lineWidth = 3;
@@ -13497,6 +13517,28 @@ footer.nf2{position:relative;overflow:visible}
 .ng-picker .cw-shimi{width:100%;height:auto;transform-origin:14% 88%;transition:transform .14s linear}
 .ng-picker.driving{animation:pkLift 2.6s ease-in-out infinite}
 @keyframes pkLift{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+/* a ring around the red button he actually presses in the drawing */
+/* the tzedaka box: Shimi carries the pushka over, Mimi drops the coin */
+.tz-row{position:relative}
+.tz-row .tz-shimi,.tz-row .tz-mimi{position:absolute;bottom:-6px;height:168px;opacity:0;
+  pointer-events:none;z-index:4;transition:opacity .45s ease,transform .6s ease}
+.tz-row .tz-shimi{left:2%;transform:translateX(-54px)}
+.tz-row .tz-mimi{right:2%;transform:translateX(54px)}
+.tz-row.giving .tz-shimi,.tz-row.giving .tz-mimi{opacity:1;transform:none}
+.tz-row.giving .tz-pushka{animation:tzCarry .9s ease-in-out}
+@keyframes tzCarry{0%{transform:translateX(-26px) rotate(-3deg)}100%{transform:none}}
+@media (max-width:620px){.tz-row .tz-shimi,.tz-row .tz-mimi{height:112px}}
+.ng-picker .pk-btn{position:absolute;left:61.5%;top:46.3%;width:5.4%;padding-bottom:5.4%;
+  margin:-2.7% 0 0 -2.7%;border-radius:50%;box-sizing:border-box;
+  border:2px solid rgba(255,96,70,0);opacity:0;pointer-events:none}
+.ng-picker.pressing .pk-btn{opacity:1;animation:pkPress .38s ease-out 2}
+@keyframes pkPress{0%{border-color:rgba(255,96,70,.95);box-shadow:0 0 0 0 rgba(255,96,70,.6)}
+  100%{border-color:rgba(255,96,70,0);box-shadow:0 0 0 20px rgba(255,96,70,0)}}
+/* while they work, the picker rides up into view and stands on its own strip of ground */
+.ng-picker.driving{position:fixed;left:2%;bottom:0;z-index:2400;height:380px;width:min(286px,30vw)}
+.ng-picker.driving:before{content:"";position:fixed;left:0;right:0;bottom:0;height:26px;
+  background:linear-gradient(180deg,#1d3a63,#12294a);border-top:3px solid #e3bd72;z-index:-1}
+.ng-picker.driving .pk-base{bottom:26px}
 .ng-picker .cw-say{left:36%;top:-14px}
 .ng-picker .cw-say:after{left:26px}
 @media (max-width:900px){ .ng-picker{transform:scale(.66);width:290px;height:360px;left:4%} }
@@ -13515,10 +13557,54 @@ footer.nf2{position:relative;overflow:visible}
 
 /* the pair, used wherever Robo used to show up */
 .ng-pair{display:block;margin:0 auto;height:auto}
-.ng-duo{display:flex;align-items:flex-end;justify-content:center;gap:14px}
-.ng-duo .ng-char{height:120px}
+.ng-duo{display:flex;align-items:flex-end;justify-content:center;margin:14px auto 0}
+.ng-duo .ng-char{height:132px;width:auto}
+#ng-wall .ng-duo .ng-char{height:104px}
+@media (max-width:620px){.ng-duo .ng-char{height:96px}#ng-wall .ng-duo .ng-char{height:78px}}
 </style>
 <script id="ng-chars-js">
+/* Shimi and Mimi coding the team page, and greeting people at the sign-up wall */
+(function(){
+  function duo(host, where){
+    if (!host || host.querySelector('.ng-duo')) return;
+    var d = document.createElement('div'); d.className = 'ng-duo';
+    d.appendChild(window.NG_CHAR('shimi-mimi','ng-pair'));
+    if (where === 'before' && host.firstChild) host.insertBefore(d, host.firstChild);
+    else host.appendChild(d);
+  }
+  function wire(){
+    var msg = document.getElementById('tm-msg');
+    if (msg && msg.parentNode) duo(msg.parentNode, 'after');
+    var wall = document.getElementById('ng-wall');
+    if (wall){
+      var card = wall.querySelector('.ng-wall-card, .wall-card, form') || wall.firstElementChild;
+      duo(card || wall, 'before');
+    }
+    return !!(msg || wall);
+  }
+  if (!wire()){ var n=0, iv=setInterval(function(){ if (wire() || ++n>40) clearInterval(iv); }, 300); }
+})();
+
+/* the two of them on the tzedaka box */
+(function(){
+  function wire(){
+    var row = document.querySelector('.tz-row'); if (!row) return false;
+    if (row.querySelector('.tz-shimi')) return true;
+    var sh = window.NG_CHAR('shimi','tz-shimi'), mi = window.NG_CHAR('mimi','tz-mimi');
+    row.appendChild(sh); row.appendChild(mi);
+    window.NG_TZ_CREW = {
+      in: function(){ row.classList.add('giving'); },
+      out: function(){ setTimeout(function(){ row.classList.remove('giving'); }, 2600); },
+      hand: function(){                      /* where Mimi's hand is, for the coin to start */
+        var r = mi.getBoundingClientRect();
+        return { x: r.left + r.width * 0.30, y: r.top + r.height * 0.42 };
+      }
+    };
+    return true;
+  }
+  if (!wire()){ var n=0, iv=setInterval(function(){ if (wire() || ++n>40) clearInterval(iv); }, 250); }
+})();
+
 /* Mimi offers a hand in the search panel */
 (function(){
   function wire(){
