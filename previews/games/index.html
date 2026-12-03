@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796341504';
+window.NG_BUILD = '1796341689';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -6700,10 +6700,15 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   // The code is NOT checked here any more, and nothing about it is written in this page.
   // The browser hands the code straight to Google, and Google says yes or no.
   // That means there is nothing on this page to crack, and Google blocks fast guessing.
+  /* Who may open the Radar. Every address here is a full key to the panel, so keep
+     the list to real mailboxes only. Google must have verified the address as well. */
   var OWNER_EMAIL = 'levichekroun@ulyop.com';
+  var OWNER_EMAILS = ['levichekroun@ulyop.com', 'alizahgeiger@gmail.com', 'alizachekroun@gmail.com'];
+  function isOwnerEmail(e){ return OWNER_EMAILS.indexOf(String(e||'').trim().toLowerCase()) > -1; }
+  window.NG_OWNER_EMAILS = OWNER_EMAILS;
   function ownerSignIn(em, pw){
     em = String(em || '').trim().toLowerCase(); pw = String(pw || '');
-    if (em !== OWNER_EMAIL || !pw) return Promise.resolve(false);
+    if (!isOwnerEmail(em) || !pw) return Promise.resolve(false);
     try { localStorage.removeItem('ng_fb_rt'); } catch(e){}   // never trust a leftover pass
     return (window.NG_CLOUD_LOGIN ? NG_CLOUD_LOGIN(em, pw) : Promise.resolve(false))
       .then(function(ok){ return ok === true; }).catch(function(){ return false; });
@@ -6726,7 +6731,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   window.NG_OWNER_CHECK = function(em, pw){
     em = String(em || '').trim().toLowerCase(); pw = String(pw || '').trim();
     return Promise.resolve(em).then(function(h){
-      if (h !== OWNER_EMAIL) return 'reader';
+      if (!isOwnerEmail(h)) return 'reader';
       if (lockedOut()) return 'locked';
       return new Promise(function(ok){ setTimeout(ok, 600); }).then(function(){ return ownerSignIn(em, pw); }).then(function(c){
         if (c !== true){ wrong(); return lockedOut() ? 'locked' : 'wrong'; }
@@ -6751,7 +6756,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     msg.textContent = 'Checking… ';
     setTimeout(function(){
       Promise.resolve(em).then(function(h){
-        if (h === OWNER_EMAIL){ msg.textContent = ''; st1.hidden = true; st2.hidden = false; codeIn.focus(); }
+        if (isOwnerEmail(h)){ msg.textContent = ''; st1.hidden = true; st2.hidden = false; codeIn.focus(); }
         else { var left = wrong(); shake(); msg.textContent = left > 0 ? 'This area is only for the owner.  ' + left + ' tries left.' : 'Too many wrong tries. Locked for 15 minutes. '; }
       }).catch(function(){ msg.textContent = 'This browser can\'t check here. Open the real website in Chrome.'; });
     }, 500);
