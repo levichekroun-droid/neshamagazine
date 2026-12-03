@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796300370';
+window.NG_BUILD = '1796300878';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3473,7 +3473,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   </section>
 
 <div class="belt-panel bp-b" id="belt-panel">
-    <span class="bp-plate" aria-label="Neshama Robo 2.5"><i></i>NESHAMA ROBO <b>2.5</b><i></i></span>
+    <span class="bp-plate" aria-label="Neshama Claw"><i></i>NESHAMA <b>CLAW</b><i></i></span>
     <span class="bp-lights"><i class="bp-led red"></i><i class="bp-led green"></i></span>
     <span class="bp-label">CONVEYOR BELT <b id="bp-state">OFF</b></span>
     <button type="button" id="belt-power" class="bp-btn" aria-pressed="false"><span class="bp-icon">⏻</span><span id="bp-text">START THE BELT</span></button>
@@ -10948,9 +10948,39 @@ window.NG_BOOM = function(){
    '<img class="ng-char cw-mimi" src="' + NG_ASSET('characters/mimi.png') + '" alt="" aria-hidden="true">' +
    '<span class="ng-say cw-say" aria-hidden="true">It arrived!</span>';
   fin.insertBefore(r, fin.firstChild); r.style.display = 'none';   // the search box looks like before; Robo only shows up in the corner when he drives the claw
-  var pilot = r.cloneNode(true); pilot.id = 'robo-pilot'; pilot.classList.add('robo-pilot'); pilot.removeAttribute('aria-label'); pilot.setAttribute('aria-hidden', 'true'); pilot.tabIndex = -1;
-  [].forEach.call(pilot.querySelectorAll('[id]'), function(x){ x.removeAttribute('id'); }); document.body.appendChild(pilot);
-  function all(sel){ return [].slice.call(document.querySelectorAll('#robo ' + sel + ', #robo-pilot ' + sel)); }
+  /* Shimi and Mimi ride a cherry picker: the base stands on the page, the boom lifts them up */
+  var pilot = document.createElement('div');
+  pilot.id = 'ng-picker'; pilot.className = 'ng-picker';
+  pilot.setAttribute('aria-hidden','true');
+  pilot.innerHTML =
+    '<div class="pk-base"><span class="pk-body"></span><span class="pk-wheel l"></span><span class="pk-wheel r"></span><span class="pk-mark">NESHAMAGAZINE</span></div>' +
+    '<div class="pk-boom"><i class="pk-ram"></i></div>' +
+    '<div class="pk-cab">' +
+      '<span class="ng-say cw-say">It arrived!</span>' +
+      '<img class="ng-char cw-shimi" src="' + NG_ASSET('characters/cherry-bucket.png') + '" alt="" aria-hidden="true">' +
+    '</div>';
+  document.body.appendChild(pilot);
+  /* line the boom up with the stub drawn into the picture */
+  function layout(){
+    var cab = pilot.querySelector('.pk-cab'), boom = pilot.querySelector('.pk-boom'),
+        base = pilot.querySelector('.pk-base');
+    if (!cab || !boom || !base) return;
+    var pr = pilot.getBoundingClientRect(), cr = cab.getBoundingClientRect(), br = base.getBoundingClientRect();
+    var jx = cr.left - pr.left, jy = (cr.top - pr.top) + cr.height * 0.876;   /* where the arm meets the bucket */
+    var bx = (br.left - pr.left) + br.width * 0.5, by = (br.top - pr.top) + 6;
+    var dx = jx - bx, dy = jy - by, len = Math.sqrt(dx * dx + dy * dy);
+    boom.style.width = len.toFixed(1) + 'px';
+    boom.style.left = bx.toFixed(1) + 'px';
+    boom.style.top = by.toFixed(1) + 'px';
+    boom.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(2) + 'deg)';
+  }
+  pilot.__layout = layout;
+  var cimg = pilot.querySelector('.cw-shimi');
+  if (cimg.complete) layout(); else cimg.addEventListener('load', layout);
+  window.addEventListener('resize', layout);
+  setTimeout(layout, 400); setTimeout(layout, 1500);
+  pilot.querySelector('.pk-cab').addEventListener('click', open);
+  function all(sel){ return [].slice.call(document.querySelectorAll('#robo ' + sel + ', #ng-picker ' + sel)); }
   r.onclick = open;
   var claw = $('claw'), says = all('.robo-say'), shimis = all('.cw-shimi'), cheers = all('.cw-say');
   var lastX = null, tilt = 0, sayT = null, driving = false;
@@ -10961,12 +10991,12 @@ window.NG_BOOM = function(){
     var moving = x != null && lastX != null && (Math.abs(x - lastX) > .3 || Math.abs(y - (loop.y || 0)) > .3);
     var want = 0;
     if (moving){ var dx = x - lastX, dy = y - (loop.y || 0); want = Math.max(-22, Math.min(22, dx * 2.2)); if (Math.abs(dy) > Math.abs(dx)) want = dy > 0 ? 6 : -6; }
-    if (moving && !driving){ driving = true; r.classList.add('driving'); pilot.classList.add('driving', 'on'); speak('Looking for it…'); }
+    if (moving && !driving){ driving = true; r.classList.add('driving'); pilot.classList.add('driving'); speak('Looking for it…'); }
     if (moving) loop.still = 0; else loop.still = (loop.still || 0) + 1;
-    if (driving && loop.still > 90){ driving = false; r.classList.remove('driving'); pilot.classList.remove('driving', 'on'); }
+    if (driving && loop.still > 90){ driving = false; r.classList.remove('driving'); pilot.classList.remove('driving'); }
     tilt += (want - tilt) * .25;
     var a = tilt * Math.PI / 180;
-    shimis.forEach(function(sh){ sh.style.transform = 'rotate(' + (tilt * .32).toFixed(2) + 'deg)'; });
+    shimis.forEach(function(sh){ sh.style.transform = 'rotate(' + (tilt * .18).toFixed(2) + 'deg)'; });
     lastX = x; loop.y = y;
     requestAnimationFrame(loop);
   }
@@ -13440,18 +13470,32 @@ window.NG_PRINT_ON = false;   // set to true to let readers print after they ask
   border:8px solid transparent;border-top-color:#e3bd72;border-bottom:0}
 .ng-say.on{opacity:1;transform:none}
 
-/* the claw: Shimi works the stick, Mimi watches */
-.robo{flex:0 0 226px!important;width:226px;height:200px}
-.robo .cw-shimi{position:absolute;left:2px;bottom:0;height:196px;transition:transform .12s linear;
-  transform-origin:50% 92%}
-.robo .cw-mimi{position:absolute;right:4px;bottom:0;height:156px;transform-origin:50% 100%}
-.robo.driving .cw-mimi{animation:ngCheer .66s ease-in-out infinite}
-@keyframes ngCheer{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
-.robo .cw-say{right:0;top:-6px;left:auto}
-.robo .cw-say:after{left:auto;right:22px}
-.robo-pilot{width:226px;height:200px}
-@media (max-width:900px){ .robo-pilot{transform:translateY(130%) scale(.58)!important}
-  .robo-pilot.on{transform:scale(.58)!important} }
+/* ---- the cherry picker: base on the page, Shimi and Mimi lifted up top ---- */
+.ng-picker{position:fixed;left:0;bottom:0;z-index:900;pointer-events:none;
+  width:min(268px,27vw);height:min(44vh,400px);transform-origin:0 100%}
+.ng-picker .pk-base{position:absolute;left:2%;bottom:46px;width:46%;height:56px}
+.ng-picker .pk-body{position:absolute;left:0;right:0;top:0;height:40px;border-radius:9px;
+  background:linear-gradient(180deg,#ffd43a,#f5c518 58%,#d9a906);border:3px solid #2b2b2b}
+.ng-picker .pk-mark{position:absolute;left:0;right:0;top:12px;text-align:center;
+  font:800 9px/1 Figtree,system-ui,sans-serif;letter-spacing:.09em;color:#2b2b2b}
+.ng-picker .pk-wheel{position:absolute;bottom:0;width:30px;height:30px;border-radius:50%;
+  background:#2b2b2b;border:3px solid #1a1a1a}
+.ng-picker .pk-wheel:after{content:"";position:absolute;inset:8px;border-radius:50%;background:#9aa0a6}
+.ng-picker .pk-wheel.l{left:6%}.ng-picker .pk-wheel.r{right:6%}
+.ng-picker .pk-boom{position:absolute;height:20px;margin-top:-10px;transform-origin:0 50%;
+  border-radius:10px;background:linear-gradient(180deg,#ffd43a,#f5c518 56%,#d9a906);
+  border:3px solid #2b2b2b;box-sizing:border-box;transition:none}
+.ng-picker .pk-ram{position:absolute;left:14%;right:16%;top:50%;height:7px;margin-top:-3.5px;
+  border-radius:4px;background:linear-gradient(180deg,#c6ccd3,#8d949c);border:1px solid #4a4f55}
+.ng-picker .pk-cab{position:absolute;left:20%;top:0;width:80%;pointer-events:none}
+.ng-picker .cw-shimi{width:100%;height:auto;transform-origin:14% 88%;transition:transform .14s linear}
+.ng-picker.driving{animation:pkLift 2.6s ease-in-out infinite}
+@keyframes pkLift{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.ng-picker .cw-say{left:36%;top:-14px}
+.ng-picker .cw-say:after{left:26px}
+@media (max-width:900px){ .ng-picker{transform:scale(.6);width:300px;height:min(50vh,420px)} }
+@media (max-width:620px){ .ng-picker{transform:scale(.42)} }
+@media (prefers-reduced-motion:reduce){ .ng-picker.driving{animation:none} }
 
 /* Mimi helping with the search */
 .ngs-mimi-wrap{position:relative;display:flex;justify-content:flex-end;align-items:flex-end;
