@@ -2703,22 +2703,45 @@ function buildKart(r){
   });
   var scarf=new T.Mesh(new T.TorusGeometry(0.78,0.22,8,18), M(r.body,{shine:20}));
   scarf.rotation.x=Math.PI/2; scarf.position.y=1.28; D.add(scarf);
-  /* Shimi and Mimi ride as their real drawings, on a billboard that faces the camera */
+  /* Shimi and Mimi ride as their real drawings, given real thickness so they sit IN the
+     kart instead of floating on it: they turn with the kart, catch the light and cast a shadow. */
   if (r.sprite){
     D.visible = false;
     var tl = new T.TextureLoader();
     var tx = tl.load(r.sprite, function(t){
       var im = t.image, ar = im ? im.height / im.width : 1.15;
-      sp.scale.set(4.1, 4.1 * ar, 1);
-      sp.position.y = 2.6 + 4.1 * ar * 0.5 - 0.9;
+      var w = 4.3, h = w * ar;
+      front.geometry.dispose(); back.geometry.dispose(); edge.geometry.dispose();
+      front.geometry = new T.PlaneGeometry(w, h);
+      back.geometry  = new T.PlaneGeometry(w, h);
+      edge.geometry  = new T.PlaneGeometry(w * 0.985, h * 0.985);
+      var y = 2.5 + h * 0.5 - 0.9;
+      front.position.set(0, y,  0.22);
+      back.position.set(0, y, -0.22);
+      edge.position.set(0, y, 0);
+      card.position.z = -0.6;
     });
-    tx.encoding = T.sRGBEncoding;
-    var sp = new T.Sprite(new T.SpriteMaterial({ map:tx, transparent:true,
-      depthWrite:false, depthTest:true, sizeAttenuation:true }));
-    sp.scale.set(4.1, 4.7, 1);
-    sp.position.set(0, 4.3, -0.6);
-    sp.renderOrder = 4;
-    G.add(sp);
+    tx.encoding = T.sRGBEncoding; tx.anisotropy = 8;
+
+    var faceMat = new T.MeshStandardMaterial({ map:tx, transparent:false, alphaTest:0.5,
+      roughness:0.92, metalness:0, side:T.FrontSide });
+    var backMat = new T.MeshStandardMaterial({ map:tx, transparent:false, alphaTest:0.5,
+      roughness:0.92, metalness:0, side:T.BackSide });
+    var edgeMat = new T.MeshStandardMaterial({ map:tx, transparent:false, alphaTest:0.5,
+      color:0x6d5c4a, roughness:1, metalness:0, side:T.DoubleSide });
+
+    var card = new T.Group();
+    var front = new T.Mesh(new T.PlaneGeometry(4.3, 5), faceMat);
+    var back  = new T.Mesh(new T.PlaneGeometry(4.3, 5), backMat);
+    back.rotation.y = Math.PI;
+    var edge  = new T.Mesh(new T.PlaneGeometry(4.2, 4.9), edgeMat);
+    front.castShadow = true; front.receiveShadow = true;
+    back.castShadow = true;
+    front.position.set(0, 4.1, 0.22); back.position.set(0, 4.1, -0.22); edge.position.set(0, 4.1, 0);
+    card.add(edge); card.add(back); card.add(front);
+    card.position.z = -0.6;
+    G.add(card);
+    G.userData.card = card;
   }
   G.add(D);
 
@@ -3590,6 +3613,13 @@ function sync(dt,k){
   k.g.position.set(k.x, k.y, k.z);
   var lean = k.drift ? -k.driftDir*0.17 : 0;
   k.g.rotation.set(0, -k.a+Math.PI/2, lean);
+  /* the drawing has thickness and a shadow, but turns to keep facing the camera:
+     the same trick 2D-character-in-3D-world games have always used */
+  var card=k.g.userData.card;
+  if (card){
+    var ang=Math.atan2(camera.position.x-k.x, camera.position.z-k.z);
+    card.rotation.y=ang-k.g.rotation.y;
+  }
   var w=k.g.userData.wheels, spin=k.sp*dt*0.55;
   for (var i=0;i<4;i++){ w[i].rotation.x-=spin; }
   var st=(k.drift? k.driftDir*0.5:0);
