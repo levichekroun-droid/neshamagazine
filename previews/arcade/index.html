@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796343387';
+window.NG_BUILD = '1796344161';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -13926,7 +13926,8 @@ window.NG_SUB = {
   <h2>Magazine vault</h2>
   <p class="s">Move issues out of the website and into the database, and decide who may read them.</p>
   <nav><button type="button" data-v="issues" class="on">Issues</button>
-       <button type="button" data-v="subs">Subscribers</button></nav>
+       <button type="button" data-v="subs">Subscribers</button>
+       <button type="button" data-v="prev">Previews</button></nav>
   <div id="vault-body"></div>
   <div class="log" id="vault-log" hidden></div>
   <button type="button" class="close" id="vault-close">Close</button>
@@ -14037,7 +14038,30 @@ window.NG_SUB = {
       b.innerHTML = h;
     }).catch(function(e){ b.innerHTML = '<p class="s">Could not read the list: ' + esc(e.message) + '</p>'; });
   }
-  function draw(){ (tab === 'issues' ? drawIssues : drawSubs)(); }
+  /* the private preview list that /previews shows me */
+  function drawPrev(){
+    var b = document.getElementById('vault-body');
+    b.innerHTML = '<p class="s">Loading…</p>';
+    api('GET', DB() + '/previews?pageSize=100', null, true).then(function(j){
+      var docs = (j && j.documents) || [], h = '';
+      docs.forEach(function(d){
+        var f = d.fields || {}, id = d.name.split('/').pop();
+        h += '<div class="row"><b>' + esc((f.title||{}).stringValue || id) + '</b>' +
+             '<small>' + esc((f.note||{}).stringValue || '') + '</small>' +
+             '<button class="off" data-pvdel="' + esc(id) + '">Remove</button></div>';
+      });
+      h += '<div class="row" style="flex-wrap:wrap;gap:7px">' +
+           '<input id="pv-t" placeholder="Name" style="flex:1 1 150px;padding:9px 11px;border-radius:7px;' +
+             'border:1px solid rgba(245,228,204,.2);background:rgba(10,23,41,.6);color:#f5e4cc;font:600 .85rem inherit">' +
+           '<input id="pv-u" placeholder="/shimi-race/" style="flex:1 1 150px;padding:9px 11px;border-radius:7px;' +
+             'border:1px solid rgba(245,228,204,.2);background:rgba(10,23,41,.6);color:#f5e4cc;font:600 .85rem inherit">' +
+           '<input id="pv-n" placeholder="What it is" style="flex:1 1 100%;padding:9px 11px;border-radius:7px;' +
+             'border:1px solid rgba(245,228,204,.2);background:rgba(10,23,41,.6);color:#f5e4cc;font:600 .85rem inherit">' +
+           '<button data-pvadd="1">Add preview</button></div>';
+      b.innerHTML = h;
+    }).catch(function(e){ b.innerHTML = '<p class="s">Could not read it: ' + esc(e.message) + '</p>'; });
+  }
+  function draw(){ (tab === 'issues' ? drawIssues : tab === 'subs' ? drawSubs : drawPrev)(); }
 
   var box = document.getElementById('ng-vault');
   box.addEventListener('click', function(e){
@@ -14051,6 +14075,23 @@ window.NG_SUB = {
       if (!it) return;
       mv.disabled = true; mv.textContent = 'Moving…';
       return putIssue(it, function(ok){ mv.textContent = ok ? 'Moved' : 'Failed'; if (ok) mv.classList.add('off'); });
+    }
+    if (e.target.closest('[data-pvadd]')){
+      var t2 = document.getElementById('pv-t').value.trim(),
+          u2 = document.getElementById('pv-u').value.trim(),
+          n2 = document.getElementById('pv-n').value.trim();
+      if (!t2 || !u2) return;
+      var id2 = t2.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60) || ('p' + Date.now());
+      api('PATCH', DB() + '/previews/' + id2, { fields: {
+            title:{stringValue:t2}, url:{stringValue:u2}, note:{stringValue:n2} } }, true)
+        .then(drawPrev).catch(function(e3){ log('Could not add it: ' + e3.message); });
+      return;
+    }
+    var pd = e.target.closest('[data-pvdel]');
+    if (pd){
+      api('DELETE', DB() + '/previews/' + pd.getAttribute('data-pvdel'), null, true)
+        .then(drawPrev).catch(function(e4){ log('Could not remove it: ' + e4.message); });
+      return;
     }
     var sb = e.target.closest('[data-sub]');
     if (sb){
