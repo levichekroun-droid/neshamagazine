@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796387242';
+window.NG_BUILD = '1796387812';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -13951,11 +13951,14 @@ window.NG_SUB = {
   var form = document.getElementById('ng-sub-form'), done = document.getElementById('sbf-done');
 
   function show(what){
-    document.getElementById('ng-sub-lead').textContent = what === 'game'
-      ? 'Shimi Runner is free for everyone. Want to play the rest? Put your information in below.'
-      : 'Want to be a subscriber? Put your information in below.';
-    document.getElementById('ng-sub-h').textContent = what === 'game'
-      ? 'This game is only for subscribers' : 'This issue is only for subscribers';
+    var H = { game:  'This game is only for subscribers',
+              issue: 'This issue is only for subscribers',
+              tab:   'Subscribe to NeshamaGazine' };
+    var L = { game:  'Shimi & Mimi Runner is free for everyone. Want to play the rest? Put your information in below.',
+              issue: 'Want to be a subscriber? Put your information in below.',
+              tab:   'Every issue and every game on the website, unlocked. Want to be a subscriber? Put your information in below.' };
+    document.getElementById('ng-sub-h').textContent = H[what] || H.issue;
+    document.getElementById('ng-sub-lead').textContent = L[what] || L.issue;
     box.classList.add('on');
     document.documentElement.style.overflow = 'hidden';
   }
@@ -13974,12 +13977,22 @@ window.NG_SUB = {
     var m = t.match(/\b(\d{1,2})\b/);
     return m ? String(parseInt(m[1],10)) : null;
   }
-  function issueNo(link){
+  /* the card this link belongs to, or null when the link is not a magazine at all */
+  function cardFor(link){
     try {
-      var el = document.querySelector('[data-link="' + String(link).replace(/"/g,'') + '"]');
-      return numOf(el);
+      var raw = String(link || ''); if (!raw) return null;
+      var el = document.querySelector('[data-link="' + raw.replace(/"/g,'') + '"]');
+      if (el) return el;
+      var m = raw.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+      if (!m) return null;
+      var all = document.querySelectorAll('[data-link]');
+      for (var i = 0; i < all.length; i++){
+        if (String(all[i].getAttribute('data-link')).indexOf(m[1]) > -1) return all[i];
+      }
+      return null;
     } catch(e){ return null; }
   }
+  function issueNo(link){ return numOf(cardFor(link)); }
   function freeIssue(no){
     if (!no) return false;
     for (var i=0;i<window.NG_SUB.free.length;i++){
@@ -14014,8 +14027,10 @@ window.NG_SUB = {
     if (typeof orig !== 'function' || orig.__subGuarded) return !!orig;
     var wrapped = function(link){
       if (window.NG_SUB.on && !window.NG_SUB.is()){
-        var no = issueNo(link);
-        if (!freeIssue(no)){ show('issue'); return true; }
+        /* only stop links that really are a magazine issue; every other link on the
+           site must go through untouched */
+        var card = cardFor(link);
+        if (card && !freeIssue(numOf(card))){ show('issue'); return true; }
       }
       return orig.apply(this, arguments);
     };
@@ -14396,172 +14411,19 @@ window.NG_SUB = {
 })();
 </script>
 
-<style id="ng-plans-css">
-#ng-plans{position:fixed;inset:0;z-index:2147482100;display:none;overflow:auto;
-  background:rgba(7,15,28,.94);padding:24px max(16px,env(safe-area-inset-left,0px));
-  font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
-#ng-plans.on{display:block}
-#ng-plans .pw{max-width:940px;margin:min(5vh,48px) auto}
-#ng-plans h2{margin:0 0 6px;font:800 clamp(1.7rem,5vw,2.5rem)/1.1 Georgia,serif;color:#f5e4cc;text-align:center}
-#ng-plans .pl{margin:0 auto 22px;max-width:580px;text-align:center;font:500 1rem/1.55 inherit;color:#f5e4cc;opacity:.8}
-#ng-plans .pg{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:start}
-@media (max-width:760px){#ng-plans .pg{grid-template-columns:1fr}}
-#ng-plans .pc{background:#12294a;border:2px solid #e3bd72;border-radius:14px;padding:22px 20px;color:#f5e4cc}
-#ng-plans .pc h3{margin:0 0 4px;font:800 1.28rem/1.2 Georgia,serif;color:#e3bd72}
-#ng-plans .pc .w{margin:0 0 14px;font:600 .88rem/1.5 inherit;opacity:.8}
-#ng-plans .pc ul{margin:0 0 16px;padding:0 0 0 18px}
-#ng-plans .pc li{margin:0 0 7px;font:500 .93rem/1.45 inherit}
-#ng-plans .pr{display:flex;align-items:baseline;gap:8px;margin:0 0 14px;padding:12px 14px;border-radius:10px;
-  background:rgba(227,189,114,.1);border:1px solid rgba(245,228,204,.16)}
-#ng-plans .pr b{font:800 1.8rem/1 Georgia,serif;color:#e3bd72}
-#ng-plans .pr span{font:700 .8rem/1.3 inherit;opacity:.76}
-#ng-plans button.go{appearance:none;border:0;border-radius:8px;padding:13px 22px;width:100%;cursor:pointer;
-  font:800 .98rem/1 inherit;background:#e3bd72;color:#12294a}
-#ng-plans button.ghost{appearance:none;background:transparent;color:#f5e4cc;border:1px solid rgba(245,228,204,.25);
-  border-radius:8px;padding:12px 22px;cursor:pointer;font:800 .92rem/1 inherit;display:block;margin:18px auto 0}
-#ng-plans label{display:block;margin:0 0 11px;font:800 .7rem/1 inherit;letter-spacing:.11em;text-transform:uppercase;color:#e3bd72}
-#ng-plans input,#ng-plans select{width:100%;margin-top:6px;padding:11px 12px;border-radius:8px;
-  border:1.5px solid rgba(245,228,204,.22);background:rgba(10,23,41,.6);color:#f5e4cc;
-  font:600 .95rem/1.2 inherit;letter-spacing:0;text-transform:none}
-#ng-plans input:focus,#ng-plans select:focus{outline:0;border-color:#e3bd72}
-#ng-plans .err{display:block;margin-top:5px;font:700 .72rem/1.35 inherit;color:#ff9c8e;letter-spacing:0;text-transform:none}
-#ng-plans .r2{display:grid;gap:0 12px;grid-template-columns:1fr 1fr}
-@media (max-width:520px){#ng-plans .r2{grid-template-columns:1fr}}
-#ng-plans .note{margin:0 0 14px;padding:11px 13px;border-radius:9px;background:rgba(245,228,204,.06);
-  border:1px solid rgba(245,228,204,.14);font:600 .81rem/1.5 inherit;opacity:.88}
-#ng-plans .done{text-align:center;padding:10px 0}
-#ng-plans .done b{display:block;font:800 1.3rem/1.2 Georgia,serif;margin-bottom:7px}
-#ng-plans .px{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;
-  border:2px solid rgba(245,228,204,.4);background:rgba(7,15,28,.6);color:#f5e4cc;
-  font:800 1.4rem/1 inherit;cursor:pointer}
-</style>
-<div id="ng-plans" role="dialog" aria-modal="true" aria-labelledby="ng-plans-h">
-  <button type="button" class="px" id="pl-x" aria-label="Close">&times;</button>
-  <div class="pw">
-    <h2 id="ng-plans-h">Subscribe to NeshamaGazine</h2>
-    <p class="pl">Two different things. Read every issue on the website, or get the real magazine posted to you. You can take one or both.</p>
-    <div class="pg">
 
-      <div class="pc">
-        <h3>Read it on the website</h3>
-        <p class="w">Everything on neshamagazine.com, unlocked.</p>
-        <div class="pr"><b>$49.99</b><span>a year</span></div>
-        <ul>
-          <li>Every issue, all the way back to Issue 1</li>
-          <li>Every game, not just Shimi &amp; Mimi Runner</li>
-          <li>The new issue the day it comes out</li>
-          <li>Nothing arrives in the post</li>
-        </ul>
-        <button type="button" class="go" id="pl-web">Join the website list</button>
-      </div>
 
-      <div class="pc">
-        <h3>The magazine at your door</h3>
-        <p class="w">The real printed NeshamaGazine, posted to your home or your school.</p>
-        <div class="pr"><b>Coming soon</b><span>price not set yet</span></div>
-        <div class="note">Printing has not started yet. Put your address in and Levi writes to you the moment it does. Nothing is charged. <b>A parent should fill this in, or help you fill it in.</b></div>
-        <form id="pl-form" novalidate>
-          <div class="r2">
-            <label>Parent's name<input id="plf-pname" autocomplete="name" required><i class="err" hidden></i></label>
-            <label>Parent's email<input id="plf-pmail" type="email" autocomplete="email" required><i class="err" hidden></i></label>
-          </div>
-          <div class="r2">
-            <label>Child's first name<input id="plf-cname" required><i class="err" hidden></i></label>
-            <label>Grade<select id="plf-grade" required>
-              <option value="">Choose&hellip;</option><option>Pre-1A</option><option>1st</option><option>2nd</option>
-              <option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option>
-              <option>8th</option>
-            </select><i class="err" hidden></i></label>
-          </div>
-          <label>School<input id="plf-school" required placeholder="The full name of the school"><i class="err" hidden></i></label>
-          <label>Where should it be posted?<input id="plf-addr" autocomplete="street-address" required placeholder="Street and house number"><i class="err" hidden></i></label>
-          <div class="r2">
-            <label>Town or city<input id="plf-city" autocomplete="address-level2" required><i class="err" hidden></i></label>
-            <label>Zip code<input id="plf-zip" autocomplete="postal-code" inputmode="numeric" required><i class="err" hidden></i></label>
-          </div>
-          <button type="submit" class="go" id="plf-go">Put me on the posting list</button>
-        </form>
-        <div class="done" id="plf-done" hidden>
-          <b>You are on the posting list.</b>
-          <p class="w">Levi writes to you when the printing starts. Nothing has been charged.</p>
-        </div>
-      </div>
-
-    </div>
-    <button type="button" class="ghost" id="pl-close">Close</button>
-  </div>
-</div>
-<script id="ng-plans-js">
-/* The Subscribe tab: the website subscription and the printed magazine are two different things */
+<script id="ng-subtab-js">
+/* The Subscribe tab: the website subscription, nothing else */
 (function(){
-  var box = document.getElementById('ng-plans');
-  var form = document.getElementById('pl-form'), done = document.getElementById('plf-done');
-  function open(){ box.classList.add('on'); document.documentElement.style.overflow = 'hidden'; }
-  function close(){ box.classList.remove('on'); document.documentElement.style.overflow = ''; }
+  function open(){ if (window.NG_SUB && NG_SUB.show) NG_SUB.show('tab'); }
   window.NG_PLANS = open;
-  document.getElementById('pl-x').addEventListener('click', close);
-  document.getElementById('pl-close').addEventListener('click', close);
-  box.addEventListener('click', function(e){ if (e.target === box) close(); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && box.classList.contains('on')) close(); });
-
-  document.getElementById('pl-web').addEventListener('click', function(){
-    close(); if (window.NG_SUB && NG_SUB.show) NG_SUB.show('issue');
-  });
-
-  function gib(v){
-    v = String(v||'').trim(); if (v.length < 3) return true;
-    var l = v.replace(/[^a-z]/gi,''); if (l.length < 3) return true;
-    if (!/[aeiou]/i.test(l)) return true;
-    if (/(.)\1{3,}/i.test(l)) return true;
-    return (l.match(/[aeiou]/gi)||[]).length / l.length < 0.18;
-  }
-  function err(el, t){
-    var e = el.parentNode.querySelector('.err'); if (!e) return;
-    if (t){ e.textContent = t; e.hidden = false; el.style.borderColor = '#ff9c8e'; }
-    else { e.hidden = true; el.style.borderColor = ''; }
-  }
-  form.addEventListener('submit', function(ev){
-    ev.preventDefault();
-    var f = {}; ['pname','pmail','cname','grade','school','addr','city','zip'].forEach(function(k){
-      f[k] = document.getElementById('plf-' + k); err(f[k], ''); });
-    var bad = false;
-    if (gib(f.pname.value)){ err(f.pname, 'Please put a real name.'); bad = true; }
-    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.pmail.value.trim())){ err(f.pmail, 'That email does not look right.'); bad = true; }
-    if (String(f.cname.value).trim().length < 2){ err(f.cname, 'Please put a first name.'); bad = true; }
-    if (!f.grade.value){ err(f.grade, 'Please choose a grade.'); bad = true; }
-    if (gib(f.school.value)){ err(f.school, 'Please put the real name of the school.'); bad = true; }
-    if (String(f.addr.value).trim().length < 5){ err(f.addr, 'Please put the street and house number.'); bad = true; }
-    if (gib(f.city.value)){ err(f.city, 'Please put the town or city.'); bad = true; }
-    if (!/^[0-9A-Za-z][0-9A-Za-z \-]{2,9}$/.test(String(f.zip.value).trim())){ err(f.zip, 'That zip code does not look right.'); bad = true; }
-    if (bad){ var first = form.querySelector('.err:not([hidden])'); if (first) first.scrollIntoView({ block:'center' }); return; }
-
-    var go = document.getElementById('plf-go');
-    go.disabled = true; go.textContent = 'Sending…';
-    var rec = { parent: f.pname.value.trim(), email: f.pmail.value.trim(), child: f.cname.value.trim(),
-                grade: f.grade.value, school: f.school.value.trim(), address: f.addr.value.trim(),
-                city: f.city.value.trim(), zip: String(f.zip.value).trim() };
-    try { localStorage.setItem('ng_postlist', JSON.stringify(rec)); } catch(e){}
-    try {
-      if (window.NG && NG.sendEmail){
-        NG.sendEmail('NeshamaGazine posting list: ' + rec.parent, {
-          name: rec.parent, email: rec.email,
-          more: { child: rec.child, grade: rec.grade, school: rec.school,
-                  address: rec.address + ', ' + rec.city + ' ' + rec.zip,
-                  wants: 'The printed magazine, posted', when: new Date().toLocaleString() }
-        });
-      }
-    } catch(e){}
-    setTimeout(function(){ form.hidden = true; done.hidden = false;
-      go.disabled = false; go.textContent = 'Put me on the posting list'; }, 650);
-  });
-
-  /* the tab itself, next to Games */
   function tab(){
     var nav = document.querySelector('header nav');
     if (!nav || document.getElementById('nav-plans')) return true;
     var a = document.createElement('a');
     a.href = '#subscribe'; a.id = 'nav-plans'; a.textContent = 'Subscribe';
-    a.addEventListener('click', function(e){ e.preventDefault(); open(); });
+    a.addEventListener('click', function(e){ e.preventDefault(); e.stopImmediatePropagation(); open(); }, true);
     var after = document.getElementById('nav-games') || document.getElementById('nav-videos');
     nav.insertBefore(a, after ? after.nextSibling : nav.firstChild);
     return true;
