@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796387812';
+window.NG_BUILD = '1796388185';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -13901,22 +13901,15 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
   <h2 id="ng-sub-h">This issue is only for subscribers</h2>
   <p class="lead" id="ng-sub-lead">Want to be a subscriber? Put your information in below.</p>
   <div class="price"><b>$49.99</b><span>a year &middot; a new issue every month</span></div>
-  <div class="note">We are not taking payment yet. Fill this in and we will put you on the list.
-    Levi emails you himself when a place opens up. <b>A parent should fill this in, or help you fill it in.</b></div>
+  <div class="note">Card payment is not switched on yet. Put your name down and the moment it is,
+    Levi emails you a link to pay the $49.99 and everything unlocks. Nothing is charged now.
+    <b>A parent should fill this in, or help you fill it in.</b></div>
   <form id="ng-sub-form" novalidate>
     <div class="row2">
       <label>Parent's name<input id="sbf-pname" autocomplete="name" required><i class="err" hidden></i></label>
       <label>Parent's email<input id="sbf-pmail" type="email" autocomplete="email" required><i class="err" hidden></i></label>
     </div>
-    <div class="row2">
-      <label>Child's first name<input id="sbf-cname" required><i class="err" hidden></i></label>
-      <label>Grade<select id="sbf-grade" required>
-        <option value="">Choose…</option><option>Pre-1A</option><option>1st</option><option>2nd</option>
-        <option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option>
-        <option>8th</option>
-      </select><i class="err" hidden></i></label>
-    </div>
-    <label>School<input id="sbf-school" required placeholder="The full name of the school"><i class="err" hidden></i></label>
+    <label>Child's first name<input id="sbf-cname" required><i class="err" hidden></i></label>
     <div class="acts">
       <button type="submit" id="sbf-go">Put me on the list</button>
       <button type="button" class="ghost" id="sbf-close">Not now</button>
@@ -13924,7 +13917,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
   </form>
   <div class="done" id="sbf-done" hidden>
     <b>You are on the list.</b>
-    <p class="lead">Levi will email you when a place opens up. Nothing has been charged.</p>
+    <p class="lead">Levi emails you a link to pay as soon as card payment is switched on. Nothing has been charged.</p>
     <div class="acts" style="justify-content:center"><button type="button" class="ghost" id="sbf-close2">Close</button></div>
   </div>
 </div></div>
@@ -14091,9 +14084,7 @@ window.NG_SUB = {
     var f = {
       pname: document.getElementById('sbf-pname'),
       pmail: document.getElementById('sbf-pmail'),
-      cname: document.getElementById('sbf-cname'),
-      grade: document.getElementById('sbf-grade'),
-      school: document.getElementById('sbf-school')
+      cname: document.getElementById('sbf-cname')
     };
     var bad = false;
     Object.keys(f).forEach(function(k){ setErr(f[k], ''); });
@@ -14101,14 +14092,12 @@ window.NG_SUB = {
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.pmail.value.trim())){
       setErr(f.pmail, 'That email does not look right.'); bad = true; }
     if (String(f.cname.value).trim().length < 2){ setErr(f.cname, 'Please put a first name.'); bad = true; }
-    if (!f.grade.value){ setErr(f.grade, 'Please choose a grade.'); bad = true; }
-    if (gibberish(f.school.value)){ setErr(f.school, 'Please put the real name of the school.'); bad = true; }
     if (bad){ var first = form.querySelector('.err:not([hidden])'); if (first) first.scrollIntoView({block:'center'}); return; }
 
     var go = document.getElementById('sbf-go');
     go.disabled = true; go.textContent = 'Sending…';
     var rec = { parent: f.pname.value.trim(), email: f.pmail.value.trim(),
-                child: f.cname.value.trim(), grade: f.grade.value, school: f.school.value.trim() };
+                child: f.cname.value.trim() };
     try { localStorage.setItem('ng_waitlist', JSON.stringify(rec)); } catch(e){}
     function finish(){
       form.hidden = true; done.hidden = false;
@@ -14118,8 +14107,8 @@ window.NG_SUB = {
       if (window.NG && NG.sendEmail){
         NG.sendEmail('NeshamaGazine subscription list: ' + rec.parent, {
           name: rec.parent, email: rec.email,
-          more: { child: rec.child, grade: rec.grade, school: rec.school,
-                  wants: 'Yearly subscription $49.99', when: new Date().toLocaleString() }
+          more: { child: rec.child, wants: 'Website subscription $49.99 a year',
+                  when: new Date().toLocaleString() }
         });
       }
     } catch(e){}
