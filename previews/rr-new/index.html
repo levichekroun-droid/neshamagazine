@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796345563';
+window.NG_BUILD = '1796345922';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -13756,11 +13756,12 @@ window.NG_SUB = {
   on: true,
   free: ['13'],                       /* the issues anybody may read */
   freeGames: ['robo'],                /* Shimi Runner stays open to everyone */
-  asReader: (function(){ try { return sessionStorage.getItem('ng_as_reader') === '1'; } catch(e){ return false; } })(),
+  /* Signing in as owner does NOT unlock the magazine. Levi sees exactly what a reader
+     sees, and turns Incognito on in the Radar when he wants the run of the place. */
+  incognito: (function(){ try { return sessionStorage.getItem('ng_incognito') === '1'; } catch(e){ return false; } })(),
   is: function(){
     try {
-      if (this.asReader) return false;          /* owner is looking as a reader */
-      if (window.NG_IS_OWNER && window.NG_IS_OWNER()) return true;
+      if (this.incognito && window.NG_IS_OWNER && window.NG_IS_OWNER()) return true;
       if (localStorage.getItem('ng_sub') === '1') return true;
       var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || null;
       return !!(u && (u.sub === true || u.subscriber === true));
@@ -13927,7 +13928,7 @@ window.NG_SUB = {
 <div id="ng-vault" role="dialog" aria-modal="true"><div class="vb">
   <h2>Magazine vault</h2>
   <p class="s">Move issues out of the website and into the database, and decide who may read them.</p>
-  <div class="row" style="margin-bottom:14px"><b>See the site as a normal reader</b>
+  <div class="row" style="margin-bottom:14px"><b>Incognito \u2014 open every issue and game</b>
     <button type="button" id="vault-asreader">Off</button></div>
   <nav><button type="button" data-v="issues" class="on">Issues</button>
        <button type="button" data-v="subs">Subscribers</button>
@@ -14112,14 +14113,14 @@ window.NG_SUB = {
   });
   var ar = document.getElementById('vault-asreader');
   function arDraw(){
-    var on = window.NG_SUB && window.NG_SUB.asReader;
-    ar.textContent = on ? 'On — locks are showing' : 'Off';
+    var on = window.NG_SUB && window.NG_SUB.incognito;
+    ar.textContent = on ? 'On — nothing is locked for you' : 'Off — you see the locks';
     ar.className = on ? '' : 'off';
   }
   ar.addEventListener('click', function(){
-    var on = !(window.NG_SUB && window.NG_SUB.asReader);
-    try { sessionStorage.setItem('ng_as_reader', on ? '1' : '0'); } catch(e){}
-    if (window.NG_SUB) window.NG_SUB.asReader = on;
+    var on = !(window.NG_SUB && window.NG_SUB.incognito);
+    try { sessionStorage.setItem('ng_incognito', on ? '1' : '0'); } catch(e){}
+    if (window.NG_SUB) window.NG_SUB.incognito = on;
     arDraw();
     if (window.NG_SUB && window.NG_SUB.refreshGames) window.NG_SUB.refreshGames();
   });
