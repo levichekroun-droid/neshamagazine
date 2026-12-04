@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796347747';
+window.NG_BUILD = '1796348134';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -7036,7 +7036,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 </div>
 <div id="ng-wall" class="ng-wall" hidden>
   <div class="ngw-box">
-    <div class="ngw-art"><img id="ngw-cover" alt=""><div class="ngw-perks"><h3>Join NeshamaGazine, it's free!</h3><ul><li><b>Every issue:</b> real stories, spies, heroes and history</li><li><b>Behind-the-scenes videos</b> on NeshamaTV</li><li><b>Spin the wheel</b> for a surprise issue</li><li><b>Play the games:</b> Shimi Runner, Claw Master and more</li><li><b>Be the first to know</b> when a new issue drops</li></ul></div></div>
+    <div class="ngw-art"><img id="ngw-cover" alt=""><div class="ngw-perks"><h3>Join NeshamaGazine</h3><ul><li><b>Issue 13 free:</b> real stories, spies, heroes and history</li><li><b>Play Claw Master</b> free with your account</li><li><b>Spin the wheel</b> for a surprise issue</li><li><b>Subscribers get everything:</b> every issue and every game</li><li><b>Be the first to know</b> when a new issue drops</li></ul></div></div>
     <div class="ngw-main">
     <button type="button" class="ngw-x" id="ngw-x" aria-label="Close" hidden>&times;</button>
     <img class="ngw-logo" alt="NeshamaGazine">
@@ -7387,8 +7387,8 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     document.querySelectorAll('.ngw-pw input').forEach(function(i){ i.type = 'password'; }); document.querySelectorAll('.ngw-eye').forEach(function(b){ b.classList.remove('on'); });
     wMode = m === 'login' ? 'login' : 'signup'; var su = wMode === 'signup';
     document.querySelectorAll('.ngw-tabs button').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-m') === wMode); });
-    $('ngw-h').textContent = su ? 'Read NeshamaGazine for FREE' : 'Log in to NeshamaGazine';
-    $('ngw-sub').textContent = su ? 'You just need an account to read all the magazines.' : 'Welcome back.';
+    $('ngw-h').textContent = su ? 'Start reading NeshamaGazine' : 'Log in to NeshamaGazine';
+    $('ngw-sub').textContent = su ? 'Make an account to read Issue 13 free. Subscribers get every issue.' : 'Welcome back.';
     $('ngw-name').hidden = !su; $('ngw-pass2').hidden = !su; $('ngw-pw2').hidden = !su;
     $('ngw-pass').placeholder = su ? 'Make a password (8 or more characters)' : 'Your password';
     $('ngw-pass').autocomplete = su ? 'new-password' : 'current-password';
@@ -13714,7 +13714,8 @@ window.addEventListener('keydown', function(e){
 #ng-sub .done{text-align:center;padding:14px 0}
 #ng-sub .done b{display:block;font:800 1.5rem/1.2 Georgia,serif;margin-bottom:8px}
 #ng-sub .crew{display:block;margin:14px auto 0;height:118px}
-[data-g].ng-locked{position:relative;filter:grayscale(.55) brightness(.78)}
+[data-g].ng-locked,.arch.ng-locked{position:relative;filter:grayscale(.55) brightness(.78)}
+.arch.ng-locked{cursor:pointer}
 .ng-lockpill{position:absolute;top:9px;right:9px;z-index:3;background:#12294a;color:#e3bd72;
   border:1.5px solid #e3bd72;border-radius:999px;padding:4px 11px;
   font:800 .62rem/1 Figtree,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
@@ -13788,15 +13789,49 @@ window.NG_SUB = {
   window.NG_SUB.show = show;
 
   /* which issue is this? read it off the card the link belongs to */
+  function numOf(el){
+    if (!el) return null;
+    var n = el.getAttribute('data-num') || el.getAttribute('data-short');
+    if (n && /^\d{1,2}$/.test(String(n).trim())) return String(parseInt(n,10));
+    var t = (el.getAttribute('title') || el.getAttribute('aria-label') || el.textContent || '');
+    var m = t.match(/\b(\d{1,2})\b/);
+    return m ? String(parseInt(m[1],10)) : null;
+  }
   function issueNo(link){
     try {
       var el = document.querySelector('[data-link="' + String(link).replace(/"/g,'') + '"]');
-      if (!el) return null;
-      var t = (el.getAttribute('title') || el.getAttribute('aria-label') || el.textContent || '');
-      var m = t.match(/\b(\d{1,2})\b/);
-      return m ? m[1] : null;
+      return numOf(el);
     } catch(e){ return null; }
   }
+  function freeIssue(no){
+    if (!no) return false;
+    for (var i=0;i<window.NG_SUB.free.length;i++){
+      if (String(parseInt(window.NG_SUB.free[i],10)) === String(no)) return true;
+    }
+    return false;
+  }
+  /* paint the shelf so you can SEE which issues are locked */
+  function shelf(){
+    try {
+      var open = !window.NG_SUB.on || window.NG_SUB.is();
+      [].forEach.call(document.querySelectorAll('.arch, [data-flip]'), function(c){
+        if (!c.getAttribute) return;
+        if (c.hasAttribute('data-g') || c.classList.contains('cd-card') || c.classList.contains('gl-tile')) return;
+        var no = numOf(c);
+        var lock = !open && !freeIssue(no);
+        c.classList.toggle('ng-locked', lock);
+        var pill = c.querySelector(':scope > .ng-lockpill');
+        if (lock && !pill){
+          var sp = document.createElement('span');
+          sp.className = 'ng-lockpill'; sp.textContent = 'Subscribers';
+          if (getComputedStyle(c).position === 'static') c.style.position = 'relative';
+          c.appendChild(sp);
+        } else if (!lock && pill){ pill.remove(); }
+      });
+    } catch(e){}
+  }
+  shelf(); setTimeout(shelf,1200); setTimeout(shelf,3000);
+  window.NG_SUB.refreshIssues = shelf;
   /* every way into an issue goes through this one door */
   function guard(){
     var orig = window.NG_OPEN_ISSUE;
@@ -13804,7 +13839,7 @@ window.NG_SUB = {
     var wrapped = function(link){
       if (window.NG_SUB.on && !window.NG_SUB.is()){
         var no = issueNo(link);
-        if (!no || window.NG_SUB.free.indexOf(no) === -1){ show('issue'); return true; }
+        if (!freeIssue(no)){ show('issue'); return true; }
       }
       return orig.apply(this, arguments);
     };
@@ -14123,6 +14158,7 @@ window.NG_SUB = {
     if (window.NG_SUB) window.NG_SUB.incognito = on;
     arDraw();
     if (window.NG_SUB && window.NG_SUB.refreshGames) window.NG_SUB.refreshGames();
+      if (window.NG_SUB && window.NG_SUB.refreshIssues) window.NG_SUB.refreshIssues();
   });
   arDraw();
   document.getElementById('vault-close').addEventListener('click', close);
@@ -14164,6 +14200,7 @@ window.NG_SUB = {
       if (window.NG_SUB) window.NG_SUB.incognito = on;
       paint();
       if (window.NG_SUB && window.NG_SUB.refreshGames) window.NG_SUB.refreshGames();
+      if (window.NG_SUB && window.NG_SUB.refreshIssues) window.NG_SUB.refreshIssues();
     });
     bar.querySelector('#rd-vault').addEventListener('click', function(){
       if (window.NG_VAULT_OPEN) window.NG_VAULT_OPEN();
