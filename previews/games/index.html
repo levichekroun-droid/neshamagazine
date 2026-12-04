@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796385497';
+window.NG_BUILD = '1796386600';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -11608,6 +11608,16 @@ window.NG_BOOM = function(){
   var SHIMI = new Image(), SHIMI_OK = false;
   SHIMI.onload = function(){ SHIMI_OK = true; };
   SHIMI.src = (window.NG_ASSET ? window.NG_ASSET('characters/shimi.png') : '/characters/shimi.png');
+  var MIMI = new Image(), MIMI_OK = false;
+  MIMI.onload = function(){ MIMI_OK = true; };
+  MIMI.src = (window.NG_ASSET ? window.NG_ASSET('characters/mimi.png') : '/characters/mimi.png');
+  /* you pick who runs: Shimi or Mimi */
+  var HERO = 'shimi';
+  try { if (localStorage.getItem('ng_rr_hero') === 'mimi') HERO = 'mimi'; } catch(e){}
+  function heroImg(){ return HERO === 'mimi' ? (MIMI_OK ? MIMI : null) : (SHIMI_OK ? SHIMI : null); }
+  function heroName(){ return HERO === 'mimi' ? 'MIMI' : 'SHIMI'; }
+  function setHero(who){ HERO = who; try { localStorage.setItem('ng_rr_hero', who); } catch(e){} }
+  window.NG_RUNNER_HERO = function(w){ if (w) setHero(w === 'mimi' ? 'mimi' : 'shimi'); return HERO; };
 
   // ---------- setup ----------
   var cv = stage.querySelector('canvas'), g = cv.getContext('2d'), W = 800, H = 380, GROUND = 300, RX = 130, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -11966,12 +11976,13 @@ window.NG_BOOM = function(){
     var X = -24, T = -33, Hh = 66;
     if (S && S.phase > 0) g.globalAlpha = .35; else if (S && S.inv > 0 && Math.floor(time * 16) % 2) g.globalAlpha = .45;
     if (S && S.gliding > 0){ g.fillStyle = '#fbf1e1'; g.strokeStyle = NAV; g.lineWidth = 2; g.beginPath(); g.moveTo(X - 30, T + 26); g.lineTo(X + 24, T + 10); g.lineTo(X + 78, T + 26); g.lineTo(X + 24, T + 34); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(X + 24, T + 10); g.lineTo(X + 24, T + 34); g.stroke(); }
-    // Shimi runs the belt: his drawing, nothing redrawn
-    if (SHIMI_OK){
-      var ih = 94, iw = ih * SHIMI.naturalWidth / SHIMI.naturalHeight;
+    // Shimi or Mimi runs the belt: their drawing, nothing redrawn
+    var HI = heroImg();
+    if (HI){
+      var ih = 94, iw = ih * HI.naturalWidth / HI.naturalHeight;
       var bob = on ? -2 : 0, lean = low ? 0 : (on ? -3 : 3);
       g.save(); g.translate(X + 24, T + Hh); g.rotate(lean * Math.PI / 180);
-      g.drawImage(SHIMI, -iw / 2, -ih + bob, iw, ih);
+      g.drawImage(HI, -iw / 2, -ih + bob, iw, ih);
       g.restore();
     } else {
       g.fillStyle = '#20262e'; rr(X + 1, T + Hh - 13, 46, 13, 6); g.fill();
@@ -12055,9 +12066,10 @@ window.NG_BOOM = function(){
   function logo(cx, cy, size){
     g.save(); g.translate(cx, cy); g.rotate(-.03);
     g.font = size + 'px ' + FONT; g.textAlign = 'center'; g.lineJoin = 'round';
-    g.lineWidth = size * .32; g.strokeStyle = NAV; g.strokeText('SHIMI RUNNER', 0, 0);
-    g.lineWidth = size * .14; g.strokeStyle = GOLD; g.strokeText('SHIMI RUNNER', 0, 0);
-    var lg = g.createLinearGradient(0, -size, 0, 0); lg.addColorStop(0, '#fffaf0'); lg.addColorStop(1, BEI); g.fillStyle = lg; g.fillText('SHIMI RUNNER', 0, 0);
+    var NM = heroName() + ' RUNNER';
+    g.lineWidth = size * .32; g.strokeStyle = NAV; g.strokeText(NM, 0, 0);
+    g.lineWidth = size * .14; g.strokeStyle = GOLD; g.strokeText(NM, 0, 0);
+    var lg = g.createLinearGradient(0, -size, 0, 0); lg.addColorStop(0, '#fffaf0'); lg.addColorStop(1, BEI); g.fillStyle = lg; g.fillText(NM, 0, 0);
     g.restore(); txt('A NESHAMAGAZINE GAME', cx, cy + size * .62, Math.round(size * .3), GOLD);
   }
   function hud(){
@@ -12094,9 +12106,10 @@ window.NG_BOOM = function(){
     back1();
     var cx = W / 2; logo(cx, H * .27, Math.min(72, W * .09));
     robo(Math.max(40, cx - 300), GROUND, Math.sin(time * 2) * .05, false); robo(Math.min(W - 90, cx + 252), GROUND, -Math.sin(time * 2) * .05, false);
-    var bw = 200, by = H * .5;
+    var bw = 200, by = H * .44;
     button(cx - bw / 2, by, bw, 50, 'PLAY', function(){ go(startLv); }, { gold: true, size: 26 });
     button(cx - bw / 2, by + 62, bw, 40, 'GARAGE', function(){ mode = 'garage'; }, { size: 20 });
+    button(cx - bw / 2, by + 108, bw, 36, 'RUNNER: ' + heroName(), function(){ setHero(HERO === 'mimi' ? 'shimi' : 'mimi'); }, { size: 17 });
     if (SAVE.maxLv > 1){ txt('START AT LEVEL ' + startLv, cx, by - 18, 18, BEI); button(cx - bw / 2 - 52, by - 46, 40, 34, '<', function(){ startLv = Math.max(1, startLv - 1); }, { size: 20 }); button(cx + bw / 2 + 12, by - 46, 40, 34, '>', function(){ startLv = Math.min(SAVE.maxLv, startLv + 1); }, { size: 20 }); }
     txt('BEST ' + SAVE.best + '     COINS ' + SAVE.bank, cx, H - 26, 16, BEI);
     if (gifted()){ var opened = ls('ng_rr_gift') === '1';
@@ -12605,8 +12618,28 @@ window.NG_BOOM = function(){
   })(MT);
 
   // ---------- shared: Robo drawn for the new games ----------
+  /* the spy is Mimi in her spy coat, and the office worker is Shimi: their drawings, nothing redrawn */
+  var SPY_MIMI = new Image(), SPY_OK = false;
+  SPY_MIMI.onload = function(){ SPY_OK = true; };
+  SPY_MIMI.src = (window.NG_ASSET ? window.NG_ASSET('characters/spy-mimi.png') : '/characters/spy-mimi.png');
+  var WORK_SHIMI = new Image(), WORK_OK = false;
+  WORK_SHIMI.onload = function(){ WORK_OK = true; };
+  WORK_SHIMI.src = (window.NG_ASSET ? window.NG_ASSET('characters/shimi.png') : '/characters/shimi.png');
   function bot(x, by, sc, o){   // x = middle, by = feet
-    o = o || {}; g.save(); g.translate(x, by); g.scale(sc * (o.flip ? -1 : 1), sc);
+    o = o || {};
+    var PIC = o.spy ? (SPY_OK ? SPY_MIMI : null) : (WORK_OK ? WORK_SHIMI : null);
+    if (PIC){
+      var ih = 104 * sc, iw = ih * PIC.naturalWidth / PIC.naturalHeight;
+      var bb = o.walk ? Math.abs(Math.sin(o.walk * 12)) * 3 : 0;
+      var ln = o.walk ? Math.sin(o.walk * 12) * 4 : 0;
+      g.save(); g.translate(x, by - bb); g.scale(o.flip ? -1 : 1, 1); g.rotate(ln * Math.PI / 180);
+      if (o.alarm && Math.floor((o.t || 0) * 10) % 2) g.globalAlpha = .6;
+      g.drawImage(PIC, -iw / 2, -ih, iw, ih);
+      g.restore();
+      if (o.alarm){ g.fillStyle = '#e4493c'; g.beginPath(); g.arc(x, by - ih - 10, 5, 0, 7); g.fill(); }
+      return;
+    }
+    g.save(); g.translate(x, by); g.scale(sc * (o.flip ? -1 : 1), sc);
     var bob = o.walk ? Math.abs(Math.sin(o.walk * 12)) * 3 : 0; g.translate(0, -bob);
     g.fillStyle = '#20262e'; D.rr(-23, -12, 46, 12, 6); g.fill(); g.fillStyle = '#5b6678'; [-13, 0, 13].forEach(function(w){ g.beginPath(); g.arc(w + (o.walk ? (o.walk * 40) % 3 : 0), -6, 3.2, 0, 7); g.fill(); });
     var hg = g.createLinearGradient(0, -64, 0, -12); hg.addColorStop(0, '#d7dde6'); hg.addColorStop(1, '#8a96a8'); g.fillStyle = hg; D.rr(-24, -64, 48, 52, 9); g.fill(); g.strokeStyle = NAV; g.lineWidth = 3; g.stroke();
@@ -13803,9 +13836,13 @@ window.addEventListener('keydown', function(e){
 .sr-tag.sr-free{background:#e3bd72;color:#12294a;border:1.5px solid #12294a}
 [data-g].ng-locked,.arch.ng-locked{position:relative}
 .arch.ng-locked{cursor:pointer}
-.ng-crown{position:absolute;top:-13px;left:50%;transform:translateX(-50%);z-index:6;width:clamp(42px,34%,70px);
-  height:auto;display:block;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(18,41,74,.45))}
-[data-g].ng-locked .ng-crown{top:-11px;width:clamp(38px,26%,58px)}
+img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
+  position:absolute!important;top:0!important;left:50%!important;transform:translate(-50%,-64%)!important;z-index:6!important;
+  width:38%!important;max-width:78px!important;min-width:40px!important;height:auto!important;aspect-ratio:1226/1225;
+  object-fit:contain!important;display:block!important;pointer-events:none!important;border-radius:0!important;
+  box-shadow:none!important;filter:drop-shadow(0 3px 5px rgba(18,41,74,.4))}
+[data-g] img.ng-crown{width:26%!important;max-width:62px!important}
+.arch.ng-locked,[data-g].ng-locked{overflow:visible!important}
 .ng-lockpill{position:absolute;top:9px;right:9px;z-index:3;background:#12294a;color:#e3bd72;
   border:1.5px solid #e3bd72;border-radius:999px;padding:4px 11px;
   font:800 .62rem/1 Figtree,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
@@ -13900,7 +13937,7 @@ window.NG_SUB = {
     }
     return false;
   }
-  var CROWN = '<svg class="ng-crown" viewBox="0 0 120 86" aria-hidden="true" focusable="false"><path d="M10 70h100l6-48-27 20L60 12 31 42 4 22z" fill="#e3bd72"/><path d="M10 70h100l6-48-27 20L60 12 31 42 4 22z" fill="none" stroke="#12294a" stroke-width="5" stroke-linejoin="round"/><rect x="8" y="70" width="104" height="13" rx="5" fill="#c99a45" stroke="#12294a" stroke-width="5"/><circle cx="60" cy="46" r="7" fill="#12294a"/><circle cx="26" cy="52" r="5" fill="#12294a"/><circle cx="94" cy="52" r="5" fill="#12294a"/></svg>';
+  var CROWN = '<img class="ng-crown" alt="" aria-hidden="true" decoding="async" src="' + ((window.NG_ASSET && window.NG_ASSET('characters/crown.png')) || '/characters/crown.png') + '">';
   /* paint the shelf so you can SEE which issues are locked */
   function shelf(){
     try {
