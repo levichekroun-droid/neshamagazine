@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796388185';
+window.NG_BUILD = '1796819740';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -11213,8 +11213,20 @@ window.NG_BOOM = function(){
     <p class="ch-count" id="ch-count"></p></div>
 </div>
 <script>
-/* ===== Chanukah mode: menorah, treats on the belt, jokes, snow, music ===== */
+/* ===== Chanukah mode: menorah, treats on the belt, jokes, snow, music =====
+   Switched off. Set CHANUKAH_ON to true to bring the whole thing back; nothing
+   below has been deleted. ===== */
 (function(){
+  var CHANUKAH_ON = false;
+  if (!CHANUKAH_ON){
+    try {
+      var b = document.getElementById('ch-band'); if (b) b.remove();
+      var c = document.getElementById('ch-card'); if (c) c.remove();
+      var g = document.getElementById('ch-sign'); if (g) g.remove();
+    } catch(e){}
+    window.NG_CHANUKAH_NIGHT = 0;
+    return;
+  }
   // ---- when is it Chanukah? (first candle at sunset) ----
   var STARTS = ['2026-12-04T16:00:00', '2027-12-24T16:15:00', '2028-12-12T16:15:00'];
   function night(){
