@@ -41,8 +41,8 @@ li a b{flex:0 0 auto;font:800 .62rem/1 inherit;letter-spacing:.14em;text-transfo
   <p class="s" id="lead">Everything we are building, before it goes on the website. Only you can open this.</p>
 
   <form id="gate">
-    <label>Your email<input id="em" type="email" autocomplete="username" required></label>
-    <label>Your code<input id="pw" type="password" autocomplete="current-password" maxlength="64" required></label>
+    <label>Your email<input id="em" type="email" autocomplete="off" required></label>
+    <label>Your code<input id="pw" type="password" autocomplete="off" maxlength="64" required></label>
     <button type="submit" id="go">Open</button>
     <div class="msg" id="msg"></div>
   </form>
@@ -136,7 +136,7 @@ li a b{flex:0 0 auto;font:800 .62rem/1 inherit;letter-spacing:.14em;text-transfo
     var b=document.getElementById('go');
     msg.textContent=''; b.disabled=true; b.textContent='Checking…';
     signIn(document.getElementById('em').value.trim().toLowerCase(),
-           document.getElementById('pw').value)
+           document.getElementById('pw').value.trim())
       .then(function(auth){
         if(!isOwner(auth)) throw new Error('NOTOWNER');
         try{ sessionStorage.setItem('ng_pv_tok',auth.token);
@@ -147,7 +147,7 @@ li a b{flex:0 0 auto;font:800 .62rem/1 inherit;letter-spacing:.14em;text-transfo
         var m=String(err&&err.message||'');
         msg.textContent = m==='NOTOWNER' ? 'That account is not an owner account.'
           : /EMAIL_NOT_FOUND|INVALID_EMAIL/.test(m) ? 'No account with that email.'
-          : /INVALID_PASSWORD|INVALID_LOGIN/.test(m) ? 'That code is not right.'
+          : /INVALID_PASSWORD|INVALID_LOGIN/.test(m) ? 'Google did not accept that code. It is the same code as the owner panel.'
           : /TOO_MANY/.test(m) ? 'Too many tries. Wait a minute and try again.'
           : 'Could not sign in. Check the email and the code.';
       })
