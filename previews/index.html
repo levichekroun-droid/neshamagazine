@@ -31,7 +31,10 @@ li a{display:flex;align-items:center;gap:12px;padding:15px 17px;border-radius:11
   text-decoration:none;font:800 1rem/1.2 inherit}
 li a:hover{border-color:var(--lgold);background:rgba(227,189,114,.1)}
 li a em{flex:1;font:500 .82rem/1.35 inherit;font-style:normal;opacity:.66}
+li a b{flex:0 0 auto;font:800 .62rem/1 inherit;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--navy);background:var(--lgold);padding:5px 8px;border-radius:5px}
 .out{margin-top:20px;background:transparent;color:var(--beige);border:1px solid var(--line)}
+.hint{margin-top:16px;font:500 .78rem/1.5 inherit;opacity:.55}
 </style></head><body>
 <div class="card">
   <h1><span>NeshamaGazine</span>Previews</h1>
@@ -46,6 +49,7 @@ li a em{flex:1;font:500 .82rem/1.35 inherit;font-style:normal;opacity:.66}
 
   <div id="list" hidden>
     <ul id="items"></ul>
+    <p class="hint" id="hint" hidden></p>
     <button type="button" class="out" id="out">Sign out</button>
   </div>
 </div>
@@ -55,7 +59,31 @@ li a em{flex:1;font:500 .82rem/1.35 inherit;font-style:normal;opacity:.66}
   var KEY='AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', PROJ='neshamagazine';
   var DB='https://firestore.googleapis.com/v1/projects/'+PROJ+'/databases/(default)/documents';
   var gate=document.getElementById('gate'), list=document.getElementById('list'),
-      msg=document.getElementById('msg'), items=document.getElementById('items');
+      msg=document.getElementById('msg'), items=document.getElementById('items'),
+      hint=document.getElementById('hint');
+
+  /* The two owner accounts, by Google account id and by address. Google checks the
+     code; this only decides who is allowed past it. Not email-verified on purpose. */
+  var OWNER_IDS = ['Scr5fSOFtkRB5lFXxBdARjSE8hK2','crmFuNYvXNcNjxnrPq4w93VIJs53'];
+  var OWNER_MAIL = ['levichekroun@ulyop.com','alizahgeiger@gmail.com','alizachekroun@gmail.com'];
+  function isOwner(a){
+    return OWNER_IDS.indexOf(a.uid) > -1 ||
+           OWNER_MAIL.indexOf(String(a.email||'').toLowerCase()) > -1;
+  }
+
+  /* Previews that ship with the site. These open on claude.ai and only Levi's
+     account can read them there, so the links are no use to anyone else. */
+  var BUILT_IN = [
+    { title:'Comic page redesign', tag:'New',
+      note:'The whole site as a comic page. Panels, halftone, the claw and the belt.',
+      url:'https://claude.ai/artifact/AKvt4HANtEcguasq8rucoX' },
+    { title:'Front page redesign',
+      note:'The newspaper version. Lead story, side panels, bento arcade.',
+      url:'https://claude.ai/artifact/RyEKWcK94HXGUbfx1sLmuL' },
+    { title:'Quieter home page',
+      note:'The first try. Just a calmer front page, nothing else changed.',
+      url:'https://claude.ai/artifact/CcnZUgHTPKaLEwwMhFS1D5' }
+  ];
 
   function esc(t){var d=document.createElement('div');d.textContent=String(t==null?'':t);return d.innerHTML;}
 
@@ -64,49 +92,77 @@ li a em{flex:1;font:500 .82rem/1.35 inherit;font-style:normal;opacity:.66}
       {method:'POST',headers:{'Content-Type':'application/json'},
        body:JSON.stringify({email:em,password:pw,returnSecureToken:true})})
       .then(function(r){return r.json().then(function(j){
-        if(!r.ok) throw new Error((j.error&&j.error.message)||'Sign-in failed');
-        return j.idToken;});});
+        if(!r.ok) throw new Error('SIGNIN:'+((j.error&&j.error.message)||'failed'));
+        return { token:j.idToken, uid:j.localId, email:j.email };});});
   }
-  /* The list itself lives in the database and only the owner may read it,
-     so there is nothing in this page for anyone else to find. */
-  function load(tok){
+
+  /* Extra previews may also be kept in the database. If the rules do not let us
+     read that collection we carry on with the built-in ones instead of locking
+     the owner out, which is what used to happen here. */
+  function extras(tok){
     return fetch(DB+'/previews?key='+KEY,{headers:{Authorization:'Bearer '+tok},cache:'no-store'})
       .then(function(r){return r.json().then(function(j){
-        if(!r.ok) throw new Error((j.error&&j.error.message)||'Could not read the list');
+        if(!r.ok) return null;
         return (j.documents||[]).map(function(d){
           var f=d.fields||{};
           return { title:(f.title||{}).stringValue||d.name.split('/').pop(),
                    note:(f.note||{}).stringValue||'',
                    url:(f.url||{}).stringValue||'#' };
-        });});});
+        });});})
+      .catch(function(){ return null; });
   }
-  function show(rows){
+
+  function show(rows, dbOk){
     gate.hidden=true; list.hidden=false;
     document.getElementById('lead').textContent='Everything we are building, before it goes on the website.';
-    if(!rows.length){ items.innerHTML='<li><a href="#"><b>Nothing here yet</b>'+
-      '<em>Add previews from the owner panel and they show up here.</em></a></li>'; return; }
     items.innerHTML=rows.map(function(r){
       return '<li><a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+
-        esc(r.title)+'<em>'+esc(r.note)+'</em></a></li>'; }).join('');
+        esc(r.title)+'<em>'+esc(r.note)+'</em>'+(r.tag?'<b>'+esc(r.tag)+'</b>':'')+'</a></li>'; }).join('');
+    if(!dbOk){
+      hint.hidden=false;
+      hint.textContent='Showing the previews that ship with the site. To keep extra ones in the '+
+        'database, add a rule for the previews collection in Firestore.';
+    }
   }
+
+  function openUp(auth){
+    return extras(auth.token).then(function(rows){
+      show(BUILT_IN.concat(rows||[]), rows!==null);
+    });
+  }
+
   gate.addEventListener('submit',function(e){
     e.preventDefault();
     var b=document.getElementById('go');
     msg.textContent=''; b.disabled=true; b.textContent='Checking…';
     signIn(document.getElementById('em').value.trim().toLowerCase(),
            document.getElementById('pw').value)
-      .then(function(tok){ sessionStorage.setItem('ng_pv_tok',tok); return load(tok); })
-      .then(show)
+      .then(function(auth){
+        if(!isOwner(auth)) throw new Error('NOTOWNER');
+        try{ sessionStorage.setItem('ng_pv_tok',auth.token);
+             sessionStorage.setItem('ng_pv_who',auth.uid+'|'+(auth.email||'')); }catch(err){}
+        return openUp(auth);
+      })
       .catch(function(err){
-        msg.textContent = /PERMISSION|permission/.test(err.message)
-          ? 'That account is not allowed in here.' : 'Wrong email or code.';
+        var m=String(err&&err.message||'');
+        msg.textContent = m==='NOTOWNER' ? 'That account is not an owner account.'
+          : /EMAIL_NOT_FOUND|INVALID_EMAIL/.test(m) ? 'No account with that email.'
+          : /INVALID_PASSWORD|INVALID_LOGIN/.test(m) ? 'That code is not right.'
+          : /TOO_MANY/.test(m) ? 'Too many tries. Wait a minute and try again.'
+          : 'Could not sign in. Check the email and the code.';
       })
       .then(function(){ b.disabled=false; b.textContent='Open'; });
   });
+
   document.getElementById('out').addEventListener('click',function(){
-    sessionStorage.removeItem('ng_pv_tok'); location.reload();
+    try{ sessionStorage.removeItem('ng_pv_tok'); sessionStorage.removeItem('ng_pv_who'); }catch(e){}
+    location.reload();
   });
-  var t=sessionStorage.getItem('ng_pv_tok');
-  if(t) load(t).then(show).catch(function(){ sessionStorage.removeItem('ng_pv_tok'); });
+
+  /* already signed in this session */
+  try{
+    var t=sessionStorage.getItem('ng_pv_tok'), who=(sessionStorage.getItem('ng_pv_who')||'').split('|');
+    if(t && isOwner({uid:who[0],email:who[1]})) openUp({token:t});
+  }catch(e){}
 })();
 </script></body></html>
