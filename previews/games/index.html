@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796950328';
+window.NG_BUILD = '1796950885';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -4510,19 +4510,29 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
       } catch(e){ resolve({ ok:false, msg:'' }); }
     });
   }
+  // Web3Forms puts every field it is given into the email, so pass the extras through too.
+  function addMore(u, body){
+    var m = (u && u.more) || {}, skip = { shul:1, city:1, contact:1, msg:1 };
+    Object.keys(m).forEach(function(k){
+      if (skip[k] || m[k] == null || m[k] === '' || (k in body)) return;
+      body[k] = String(m[k]);
+    });
+    return body;
+  }
   // Sends an email to Levi. Tries 3 ways. Resolves to {ok, msg}
   function sendEmail(what, u){
     if (WEB3FORMS_KEY.indexOf('PASTE_') !== 0) {
       return fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
+        /* anything extra the caller put in "more" is added below, so nothing is quietly dropped */
+        body: JSON.stringify(addMore(u, {
           access_key: WEB3FORMS_KEY, from_name: 'NeshamaGazine',
           subject: ({ 'Turn on notifications': ' Notification list', 'New sign-up': ' New sign-up', 'Someone logged in': 'Log in', 'Wants to sponsor': ' Wants to sponsor' }[what] || what) + ': ' + (u.name || u.email),
           name: u.name || '(no name)', email: u.email,
           business: (u.extra || {}).business, how_they_found_us: (u.extra || {}).how_they_found_us, why_sponsor: (u.extra || {}).why_sponsor,
           shul_or_chabad_house: (u.more || {}).shul, city: (u.more || {}).city, how_to_reach_them: (u.more || {}).contact, their_message: (u.more || {}).msg
-        })
+        }))
       }).then(function(r){
         return r.json().catch(function(){ return {}; }).then(function(d){
           if (d && (d.success === true || d.success === 'true')) return { ok:true };
@@ -13972,6 +13982,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
   <div class="done" id="sbf-done" hidden>
     <b>You are on the list.</b>
     <p class="lead">Levi emails you a link to pay as soon as card payment is switched on. Nothing has been charged.</p>
+    <p class="lead" id="sbf-note" style="opacity:.75"></p>
     <div class="acts" style="justify-content:center"><button type="button" class="ghost" id="sbf-close2">Close</button></div>
   </div>
 </div></div>
@@ -14157,16 +14168,46 @@ window.NG_SUB = {
       form.hidden = true; done.hidden = false;
       go.disabled = false; go.textContent = 'Put me on the list';
     }
-    try {
-      if (window.NG && NG.sendEmail){
-        NG.sendEmail('NeshamaGazine subscription list: ' + rec.parent, {
-          name: rec.parent, email: rec.email,
-          more: { child: rec.child, wants: 'Website subscription $49.99 a year',
-                  when: new Date().toLocaleString() }
-        });
+    /* Written down in two places: Levi's email, and the database behind the Radar.
+       Email can fail quietly, the database does not, so a request is never lost. */
+    function record(){
+      try {
+        var K = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', P = 'neshamagazine';
+        var id = rec.email.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 120);
+        var w = { update:{ name: 'projects/' + P + '/databases/(default)/documents/visitors/' + id,
+            fields:{ email:{ stringValue: rec.email }, name:{ stringValue: rec.parent },
+              wantSub:{ booleanValue: true }, child:{ stringValue: rec.child },
+              wants:{ stringValue: 'Website subscription $49.99 a year' },
+              how:{ stringValue: 'asked to subscribe' },
+              wantSubAt:{ timestampValue: new Date().toISOString() },
+              lastSeen:{ timestampValue: new Date().toISOString() } } },
+          updateMask:{ fieldPaths:['email','name','wantSub','child','wants','how','wantSubAt','lastSeen'] } };
+        return fetch('https://firestore.googleapis.com/v1/projects/' + P + '/databases/(default)/documents:commit?key=' + K,
+          { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) })
+          .then(function(r){ return !!(r && r.ok); }, function(){ return false; });
+      } catch(e){ return Promise.resolve(false); }
+    }
+    function mail(tries){
+      if (!(window.NG && NG.sendEmail)) return Promise.resolve(false);
+      function again(){ return new Promise(function(z){ setTimeout(z, 1500); }).then(function(){ return mail(tries - 1); }); }
+      return NG.sendEmail('NeshamaGazine subscription list', {
+        name: rec.parent, email: rec.email,
+        more: { child: rec.child, wants: 'Website subscription $49.99 a year',
+                when: new Date().toLocaleString() }
+      }).then(function(r){ return (r && r.ok) ? true : (tries > 0 ? again() : false); },
+               function(){ return tries > 0 ? again() : false; });
+    }
+    Promise.all([record(), mail(2)]).then(function(r){
+      var got = r[0] || r[1], note;
+      if (!got){
+        go.disabled = false; go.textContent = 'Put me on the list';
+        setErr(f.pmail, 'That did not go through. Check your internet and press it again.');
+        return;
       }
-    } catch(e){}
-    setTimeout(finish, 650);
+      finish();
+      note = document.getElementById('sbf-note');
+      if (note) note.textContent = 'Levi has your request.';
+    }, function(){ finish(); });
   });
 })();
 </script>
