@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796952569';
+window.NG_BUILD = '1796953030';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -14569,8 +14569,9 @@ window.NG_SUB = {
    No password anywhere. TPL is the EmailJS template id: until it is filled in,
    the button does not appear and nothing on the sign-in changes. ---------- */
 (function(){
-  var PUB = 'Rx0eirUCwTvkK7CWd', SVC = 'service_bxqaqrf', TPL = 'PASTE_TEMPLATE_ID_HERE';
-  var LIVE = TPL.indexOf('PASTE_') !== 0;
+  var PUB = 'Rx0eirUCwTvkK7CWd', SVC = 'service_bxqaqrf', TPL = '';
+  /* The EmailJS template id lives in /emailjs.json, not in here, so switching it on
+     later is a one-file push instead of a whole rebuild of the site. */
   var FB = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', PROJ = 'neshamagazine';
   var MINS = 10, TRIES = 5;
   function $(id){ return document.getElementById(id); }
@@ -14588,8 +14589,6 @@ window.NG_SUB = {
       }
     }
   } catch(e){}
-
-  if (!LIVE) return;   /* no template id yet: leave the sign-in exactly as it was */
 
   function digits(){
     var n;
@@ -14620,6 +14619,7 @@ window.NG_SUB = {
 
   var box, step = 'email', email = '', busy = false;
   function build(){
+    if (!TPL) return;   /* no template id yet: the sign-in stays exactly as it was */
     var main = document.querySelector('#ng-wall .ngw-main'); if (!main || $('ngc')) return;
     box = document.createElement('div'); box.id = 'ngc';
     box.innerHTML =
@@ -14717,9 +14717,20 @@ window.NG_SUB = {
     if (window.NG_WALL) NG_WALL();
     if (window.NG && NG.toast) NG.toast('You are in. Welcome to NeshamaGazine!');
   }
-  build();
-  document.addEventListener('DOMContentLoaded', build);
-  setTimeout(build, 1200);
+  function boot(){
+    fetch('/emailjs.json?t=' + Date.now(), { cache:'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if (!j || !j.template) return;      /* not switched on yet */
+        TPL = String(j.template);
+        if (j.service) SVC = String(j.service);
+        if (j.key) PUB = String(j.key);
+        build();
+        document.addEventListener('DOMContentLoaded', build);
+        setTimeout(build, 1200);
+      }, function(){});
+  }
+  boot();
 })();
 </script>
 </body>
