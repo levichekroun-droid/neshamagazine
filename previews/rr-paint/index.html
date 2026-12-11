@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797012422';
+window.NG_BUILD = '1797013252';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3441,7 +3441,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
          sweep below kept turning them back into a guest, and the screen flickered. */
       if (window.NG_READER && window.NG_READER.verified){
         if (pass()) clearPass();
-        if (window.NG_WALL) NG_WALL();
+        if (!w.__onpurpose && window.NG_WALL) NG_WALL();
         var xv = $('ngw-x'); if (xv) xv.hidden = true;
         var tv = $('ngw-peek'); if (tv) tv.hidden = true;
         return;
@@ -7441,6 +7441,10 @@ html.ngc-on #ngw-form,html.ngc-on #ngw-verify,html.ngc-on .ngw-tabs{display:none
     var w = $('ng-wall'); if (!w) return;
     var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER;
     var need = !u && !isOwner() && !(frozen && !isOwner()) && !soon;
+    /* A wall the reader opened on purpose stays open until they finish or log out.
+       Without this it closed itself the moment anyone was signed in, which read as
+       the screen glitching away mid-typing. */
+    if (w.__onpurpose){ w.hidden = false; document.documentElement.classList.add('ng-walled'); return; }
     if (w.classList.contains('force') && !u){ w.hidden = false; return; }
     w.hidden = !need; document.documentElement.classList.toggle('ng-walled', need);
     if (need && !w.__shown){ w.__shown = true; setTimeout(function(){ ($('ngw-name').hidden ? $('ngw-email') : $('ngw-name')).focus(); }, 300); }
@@ -7644,7 +7648,7 @@ html.ngc-on #ngw-form,html.ngc-on #ngw-verify,html.ngc-on .ngw-tabs{display:none
     $('ngw-x').addEventListener('click', function(){ var w = $('ng-wall'); w.classList.remove('force'); $('ngw-x').hidden = true; window.NG_AUTH_AFTER = null; wall(); });
   }
   // open the account screen from anywhere (Log in / Sign up buttons, sponsor, notifications, coming soon)
-  window.NG_SHOW_WALL = function(m){ var w = $('ng-wall'); setWMode(m); showVerify(false); w.hidden = false; document.documentElement.classList.add('ng-walled');
+  window.NG_SHOW_WALL = function(m){ var w = $('ng-wall'); w.__onpurpose = 1; setWMode(m); showVerify(false); w.hidden = false; document.documentElement.classList.add('ng-walled');
     if (soon || (frozen && !isOwner())){ w.classList.add('force'); $('ngw-x').hidden = false; }
     setTimeout(function(){ (m === 'login' ? $('ngw-email') : $('ngw-name')).focus(); }, 200); };
   window.NG_WALL = function(){ wall(); };
@@ -14717,6 +14721,7 @@ window.NG_SUB = {
     if (nm.length < 2){ say('ngc-m3', 'Please put a first name.'); return; }
     ls('ng_reader_v', JSON.stringify({ name: nm, email: email, at: Date.now() }));
     try { localStorage.removeItem('ng_openhouse_until'); } catch(e){}
+    var wl = document.getElementById('ng-wall'); if (wl) wl.__onpurpose = 0;
     window.NG_READER = { name: nm, email: email, verified: true };
     window.NG_ENTER_HOW = 'code';
     record(nm, email);
@@ -14724,8 +14729,32 @@ window.NG_SUB = {
     try { document.dispatchEvent(new Event('ng:login')); } catch(e){}
     close();
     if (window.NG_WALL) NG_WALL();
+    navSync();
     if (window.NG && NG.toast) NG.toast('You are in. Welcome to NeshamaGazine!');
   }
+  /* The nav only ever looked at Google accounts, so after a code sign-in it still said
+     "Log in". Pressing it opened the wall, and the ten-second sweep shut it again mid-typing. */
+  function navSync(){
+    var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER;
+    var li = $('nav-login'), su = $('nav-signup'), lo = $('nav-logout');
+    if (li) li.hidden = !!u;
+    if (su) su.hidden = !!u;
+    if (lo) lo.hidden = !u;
+  }
+  setInterval(navSync, 1500);
+  document.addEventListener('ng:login', function(){ setTimeout(navSync, 60); });
+  navSync();
+
+  /* Log out has to clear a code reader too, or there is no way back to the sign-in screen. */
+  document.addEventListener('click', function(e){
+    var hit = e.target && e.target.closest && e.target.closest('#nav-logout');
+    if (!hit) return;
+    try { localStorage.removeItem('ng_reader_v'); } catch(err){}
+    if (window.NG_READER && window.NG_READER.verified) window.NG_READER = null;
+    var w = document.getElementById('ng-wall'); if (w) w.__onpurpose = 0;
+    setTimeout(function(){ if (window.NG_WALL) NG_WALL(); navSync(); }, 80);
+  }, true);
+
   function boot(){
     fetch('/emailjs.json?t=' + Date.now(), { cache:'no-store' })
       .then(function(r){ return r.ok ? r.json() : null; })
