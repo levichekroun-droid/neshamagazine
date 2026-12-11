@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796953030';
+window.NG_BUILD = '1796956822';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3437,9 +3437,18 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     function apply(fresh){
       var w = $('ng-wall'); if (!w) return;
       var real = window.NG && NG.getUser && NG.getUser();
+      /* Someone who typed their code is in for good. Without this, the ten-second
+         sweep below kept turning them back into a guest, and the screen flickered. */
+      if (window.NG_READER && window.NG_READER.verified){
+        if (pass()) clearPass();
+        if (window.NG_WALL) NG_WALL();
+        var xv = $('ngw-x'); if (xv) xv.hidden = true;
+        var tv = $('ngw-peek'); if (tv) tv.hidden = true;
+        return;
+      }
       if (!ON){ if (pass()) clearPass(); if (window.NG_READER && window.NG_READER.guest) window.NG_READER = null; if (window.NG_WALL) NG_WALL();
         var x0 = $('ngw-x'); if (x0) x0.hidden = true; var t0 = $('ngw-peek'); if (t0) t0.hidden = true; return; }
-      if (!real && !pass() && known() && !welcomed){ welcomed = true; setUntil(Date.now() + (mine() ? 3650 * 24 * 3600000 : MINS)); fresh = true; }   // they have been here before: no sign-in screen, straight in
+      if (!real && !pass() && mine() && !welcomed){ welcomed = true; setUntil(Date.now() + 3650 * 24 * 3600000); fresh = true; }   // Levi's own computer only: straight in
       if (pass() && !real){
         if (!window.NG_READER || !window.NG_READER.guest){ var c = gcode();
           window.NG_READER = { name: 'Guest-' + c, email: gmail(c), guest: true, code: c };
@@ -14621,13 +14630,13 @@ window.NG_SUB = {
   function build(){
     if (!TPL) return;   /* no template id yet: the sign-in stays exactly as it was */
     var main = document.querySelector('#ng-wall .ngw-main'); if (!main || $('ngc')) return;
+    var gog = $('ngw-google'); if (gog) gog.hidden = true;
     box = document.createElement('div'); box.id = 'ngc';
     box.innerHTML =
-      '<div data-s="email"><h2>Make your account</h2>' +
-      '<p class="s">Put in your email and we send you a 6-digit code. No password to remember.</p>' +
+      '<div data-s="email"><h2>Put in your email</h2>' +
+      '<p class="s">We send you a code. No password, nothing to sign up for.</p>' +
       '<input id="ngc-mail" type="email" placeholder="Your email (or your parent\u2019s)" autocomplete="email" inputmode="email">' +
       '<button type="button" class="btn" id="ngc-send">Send me the code</button>' +
-      '<button type="button" class="lnk" id="ngc-back1">Use a password instead</button>' +
       '<p class="msg" id="ngc-m1" role="status"></p></div>' +
       '<div data-s="code" hidden><h2>Type your code</h2>' +
       '<p class="s">We sent it to <span class="at" id="ngc-at"></span>. It works for ' + MINS + ' minutes.</p>' +
@@ -14642,20 +14651,15 @@ window.NG_SUB = {
       '<button type="button" class="btn" id="ngc-done">Start reading</button>' +
       '<p class="msg" id="ngc-m3" role="status"></p></div>';
     main.appendChild(box);
-    var start = document.createElement('button');
-    start.type = 'button'; start.id = 'ngc-start'; start.textContent = 'Email me a code instead';
-    var form = $('ngw-form'), g = $('ngw-google');
-    if (form && g) form.insertBefore(start, g);
-    start.addEventListener('click', function(){ open('email'); });
     $('ngc-send').addEventListener('click', sendCode);
     $('ngc-again').addEventListener('click', sendCode);
     $('ngc-check').addEventListener('click', check);
     $('ngc-done').addEventListener('click', done);
-    $('ngc-back1').addEventListener('click', close);
     $('ngc-back2').addEventListener('click', function(){ open('email'); });
     $('ngc-mail').addEventListener('keydown', function(e){ if (e.key === 'Enter') sendCode(); });
     $('ngc-code').addEventListener('keydown', function(e){ if (e.key === 'Enter') check(); });
     $('ngc-code').addEventListener('input', function(){ this.value = this.value.replace(/\D/g, '').slice(0, 6); });
+    open('email');   /* the email box IS the wall now */
   }
   function open(which){
     step = which;
@@ -14708,6 +14712,7 @@ window.NG_SUB = {
     var nm = $('ngc-name').value.trim();
     if (nm.length < 2){ say('ngc-m3', 'Please put a first name.'); return; }
     ls('ng_reader_v', JSON.stringify({ name: nm, email: email, at: Date.now() }));
+    try { localStorage.removeItem('ng_openhouse_until'); } catch(e){}
     window.NG_READER = { name: nm, email: email, verified: true };
     window.NG_ENTER_HOW = 'code';
     record(nm, email);
