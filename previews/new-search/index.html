@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797013252';
+window.NG_BUILD = '1797013650';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -7143,6 +7143,19 @@ html.ngc-on #ngw-form,html.ngc-on #ngw-verify,html.ngc-on .ngw-tabs{display:none
 #ngc-start{width:100%;margin:0 0 10px;border:0;border-radius:4px;background:#12294a;color:#f5e4cc;
   font:700 .95rem Figtree,system-ui,sans-serif;padding:11px 0;cursor:var(--ng-cur-p,pointer)}
 #ngc-start[hidden]{display:none!important}
+#ngc .avs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:4px 0 6px}
+#ngc .avs button{border:3px solid transparent;background:none;padding:2px;border-radius:50%;
+  cursor:var(--ng-cur-p,pointer);transition:transform .18s ease,border-color .18s ease}
+#ngc .avs button img{width:100%;aspect-ratio:1/1;display:block;border-radius:50%}
+#ngc .avs button:hover{transform:translateY(-3px);border-color:rgba(18,41,74,.35)}
+#ngc .avs button.on{border-color:#12294a}
+#ngc .avs b{display:block;margin-top:3px;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;color:#5c5446;text-align:center}
+#ng-av{display:none;padding:0 0 0 2px;background:none;border:0;cursor:var(--ng-cur-p,pointer);
+  align-items:center;vertical-align:middle}
+#ng-av.on{display:inline-flex}
+#ng-av img{width:30px;height:30px;border-radius:50%;display:block}
+#ng-av:hover img{outline:2px solid rgba(18,41,74,.4);outline-offset:1px}
 
 @media (max-width:420px){.ngw-main{padding:18px 17px 16px!important}.ngw-box img.ng-char{height:60px!important}}
 
@@ -14601,7 +14614,7 @@ window.NG_SUB = {
     if (saved){
       var r = JSON.parse(saved);
       if (r && r.email && !window.NG_READER && !(window.NG && NG.getUser && NG.getUser())){
-        window.NG_READER = { name: r.name || r.email.split('@')[0], email: r.email, verified: true };
+        window.NG_READER = { name: r.name || r.email.split('@')[0], email: r.email, verified: true, face: r.face || '' };
         if (!window.NG_ENTER_HOW) window.NG_ENTER_HOW = 'code';
       }
     }
@@ -14620,21 +14633,27 @@ window.NG_SUB = {
         template_params:{ to_email: email, code: code, name: email.split('@')[0] } })
     }).then(function(r){ return r.ok; }, function(){ return false; });
   }
-  function record(name, email){
+  function record(name, email, face){
     try {
       var id = email.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 120);
       var w = { update:{ name: 'projects/' + PROJ + '/databases/(default)/documents/visitors/' + id,
           fields:{ email:{ stringValue: email }, name:{ stringValue: name },
             how:{ stringValue: 'code' }, verified:{ booleanValue: true },
+            face:{ stringValue: face || '' },
             lastSeen:{ timestampValue: new Date().toISOString() } } },
-        updateMask:{ fieldPaths:['email','name','how','verified','lastSeen'] },
+        updateMask:{ fieldPaths:['email','name','how','verified','face','lastSeen'] },
         updateTransforms:[{ fieldPath:'visits', increment:{ integerValue:'1' } }] };
       fetch('https://firestore.googleapis.com/v1/projects/' + PROJ + '/databases/(default)/documents:commit?key=' + FB,
         { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) }).catch(function(){});
     } catch(e){}
   }
 
-  var box, step = 'email', email = '', busy = false;
+  var box, step = 'email', email = '', busy = false, myName = '';
+  var FACES = [
+    ['shimi', 'Shimi'], ['mimi', 'Mimi'], ['shimi-claw', 'Builder Shimi'],
+    ['spy-shimi', 'Spy Shimi'], ['spy-mimi', 'Spy Mimi']
+  ];
+  function facePath(k){ return '/characters/av/' + k + '.png'; }
   function build(){
     if (!TPL) return;   /* no template id yet: the sign-in stays exactly as it was */
     var main = document.querySelector('#ng-wall .ngw-main'); if (!main || $('ngc')) return;
@@ -14656,9 +14675,23 @@ window.NG_SUB = {
       '<div data-s="name" hidden><h2>One last thing</h2>' +
       '<p class="s">What should we call you?</p>' +
       '<input id="ngc-name" placeholder="First name" autocomplete="given-name">' +
-      '<button type="button" class="btn" id="ngc-done">Start reading</button>' +
-      '<p class="msg" id="ngc-m3" role="status"></p></div>';
+      '<button type="button" class="btn" id="ngc-done">Next</button>' +
+      '<p class="msg" id="ngc-m3" role="status"></p></div>' +
+      '<div data-s="pic" hidden><h2>Pick your character</h2>' +
+      '<p class="s">This is you on NeshamaGazine. You can change it whenever you like.</p>' +
+      '<div class="avs" id="ngc-avs"></div>' +
+      '<p class="msg" id="ngc-m4" role="status"></p></div>';
     main.appendChild(box);
+    var avs = $('ngc-avs');
+    FACES.forEach(function(f){
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.dataset.face = f[0]; btn.setAttribute('aria-label', f[1]);
+      var im = document.createElement('img'); im.src = facePath(f[0]); im.alt = f[1]; im.loading = 'lazy';
+      var lb = document.createElement('b'); lb.textContent = f[1];
+      btn.appendChild(im); btn.appendChild(lb);
+      btn.addEventListener('click', function(){ chose(f[0]); });
+      avs.appendChild(btn);
+    });
     $('ngc-send').addEventListener('click', sendCode);
     $('ngc-again').addEventListener('click', sendCode);
     $('ngc-check').addEventListener('click', check);
@@ -14719,12 +14752,25 @@ window.NG_SUB = {
   function done(){
     var nm = $('ngc-name').value.trim();
     if (nm.length < 2){ say('ngc-m3', 'Please put a first name.'); return; }
-    ls('ng_reader_v', JSON.stringify({ name: nm, email: email, at: Date.now() }));
+    myName = nm;
+    open('pic');
+  }
+  function chose(face){
+    var saved = null; try { saved = JSON.parse(ls('ng_reader_v') || 'null'); } catch(e){}
+    var nm = myName || (saved && saved.name) || 'Reader';
+    var em = email || (saved && saved.email) || '';
+    if (!em) return;
+    [].forEach.call($('ngc-avs').children, function(b){ b.classList.toggle('on', b.dataset.face === face); });
+    finishUp(nm, em, face);
+  }
+  function finishUp(nm, email, face){
+    ls('ng_reader_v', JSON.stringify({ name: nm, email: email, face: face, at: Date.now() }));
     try { localStorage.removeItem('ng_openhouse_until'); } catch(e){}
     var wl = document.getElementById('ng-wall'); if (wl) wl.__onpurpose = 0;
-    window.NG_READER = { name: nm, email: email, verified: true };
+    window.NG_READER = { name: nm, email: email, verified: true, face: face };
     window.NG_ENTER_HOW = 'code';
-    record(nm, email);
+    record(nm, email, face);
+    avatarSync();
     try { if (window.NG && NG.sendEmail) NG.sendEmail('New sign-up', { name: nm, email: email, more:{ how: 'email code' } }); } catch(e){}
     try { document.dispatchEvent(new Event('ng:login')); } catch(e){}
     close();
@@ -14741,6 +14787,32 @@ window.NG_SUB = {
     if (su) su.hidden = !!u;
     if (lo) lo.hidden = !u;
   }
+  /* the chosen character, shown next to Log out */
+  function avatarSync(){
+    var lo = $('nav-logout'); if (!lo || !lo.parentNode) return;
+    var av = $('ng-av');
+    if (!av){
+      av = document.createElement('button');
+      av.type = 'button'; av.id = 'ng-av'; av.title = 'Change your character';
+      av.setAttribute('aria-label', 'Change your character');
+      av.appendChild(document.createElement('img'));
+      av.addEventListener('click', function(e){
+        e.preventDefault();
+        if (!box) return;
+        var w = document.getElementById('ng-wall'); if (!w) return;
+        w.__onpurpose = 1; w.hidden = false;
+        document.documentElement.classList.add('ng-walled');
+        var cur = (window.NG_READER && window.NG_READER.face) || '';
+        [].forEach.call($('ngc-avs').children, function(b){ b.classList.toggle('on', b.dataset.face === cur); });
+        open('pic');
+      });
+      lo.parentNode.insertBefore(av, lo);
+    }
+    var face = (window.NG_READER && window.NG_READER.face) || '';
+    av.classList.toggle('on', !!face);
+    if (face) av.firstChild.src = facePath(face);
+  }
+  setInterval(avatarSync, 1600);
   setInterval(navSync, 1500);
   document.addEventListener('ng:login', function(){ setTimeout(navSync, 60); });
   navSync();
@@ -14751,6 +14823,7 @@ window.NG_SUB = {
     if (!hit) return;
     try { localStorage.removeItem('ng_reader_v'); } catch(err){}
     if (window.NG_READER && window.NG_READER.verified) window.NG_READER = null;
+    var avb = document.getElementById('ng-av'); if (avb) avb.classList.remove('on');
     var w = document.getElementById('ng-wall'); if (w) w.__onpurpose = 0;
     setTimeout(function(){ if (window.NG_WALL) NG_WALL(); navSync(); }, 80);
   }, true);
