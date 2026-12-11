@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796819740';
+window.NG_BUILD = '1796950328';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3407,7 +3407,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   /* The X on the sign-in screen: a visitor can always press it and look around for 30 minutes, then the sign-in screen comes back and they can press it again.
      Every guest device gets its own number (Guest-4F2A) so it shows up in the Radar and can be blocked there. */
   (function(){
-    var ON = false;   // <-- the X button. false = everybody must sign in. true = the X is back.
+    var ON = true;   // <-- the X button. false = everybody must sign in. true = the X is back.
     var MINS = 30 * 60000, K = 'ng_openhouse_until', GK = 'ng_guest';
     function gcode(){ var c = ''; try { c = localStorage.getItem(GK) || ''; } catch(e){ c = window.__gc || ''; }
       if (!/^[0-9A-F]{4}$/.test(c)){ c = ('000' + Math.floor(Math.random() * 65536).toString(16).toUpperCase()).slice(-4); try { localStorage.setItem(GK, c); } catch(e){ window.__gc = c; } }
@@ -7076,6 +7076,48 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     <button type="button" class="cs2-ob" id="cs-peek" hidden>Hide it just for me</button>
   </div>
 </div>
+<style id="ng-calm">
+/* A smaller sign-in. One column, no poster panel, nothing to read. */
+.ngw-box{width:min(354px,100%)!important;display:block!important;padding:0!important;border:0!important;
+  border-radius:12px!important;background:#fffdf8!important;text-align:left!important;
+  box-shadow:0 16px 46px rgba(0,0,0,.34)!important;max-height:calc(100vh - 26px);overflow:auto}
+.ngw-art{display:none!important}
+.ngw-main{padding:20px 22px 18px!important}
+.ngw-logo{height:28px!important;margin:0 0 12px!important}
+.ngw-box h2{font-size:1.16rem!important;margin:0 0 3px!important}
+.ngw-main #ngw-form > p,#ngw-sub{margin:0 0 13px!important;font-size:.87rem!important;line-height:1.4}
+.ngw-tabs{margin:0 0 13px!important}
+.ngw-tabs button{font-size:.88rem!important;padding:7px 2px!important;margin-right:18px!important}
+.ngw-google{height:40px!important;font-size:14px!important;gap:9px!important}
+.ngw-or{margin:11px 0!important;font-size:.78rem!important}
+.ngw-box input:not([type=checkbox]){margin:0 0 8px!important;padding:9px 11px!important;font-size:.94rem!important}
+.ngw-box .btn{font-size:.97rem!important;padding:11px 0!important;margin-top:2px}
+.ngw-small,.ngw-box .ngw-msg{font-size:.82rem!important}
+/* the X: easy to find, easy to press */
+.ngw-x{top:6px!important;right:8px!important;width:38px;height:38px;border-radius:50%;
+  font-size:24px!important;color:#5c5446!important;display:grid;place-items:center}
+.ngw-x:hover{background:#f2ead9;color:#12294a!important}
+.ngw-x[hidden]{display:none!important}
+#ngw-peek{font-size:.8rem!important}
+.ngw-box .ng-duo{margin-top:8px!important}
+.ngw-box img.ng-char{height:72px!important;width:auto!important}
+.ngw-pw input{padding-right:40px!important}
+@media (max-width:420px){.ngw-main{padding:18px 17px 16px!important}.ngw-box img.ng-char{height:60px!important}}
+
+/* The belt keeps its buttons, loses the control room. */
+#belt-panel .bp-plate,#belt-panel .bp-lights,#belt-panel .bp-label,#belt-panel .bp-gauge{display:none!important}
+#belt-panel{background:none!important;border:0!important;box-shadow:none!important;
+  padding:4px 0 0!important;gap:9px!important;justify-content:flex-end!important;min-height:0!important}
+#belt-power,#belt-speed{width:38px!important;height:38px!important;min-width:0!important;padding:0!important;
+  border-radius:50%!important;background:transparent!important;border:2px solid rgba(18,41,74,.3)!important;
+  color:#12294a!important;font-size:0!important;display:grid!important;place-items:center!important;
+  box-shadow:none!important;letter-spacing:0!important}
+#belt-power:hover,#belt-speed:hover{background:rgba(18,41,74,.08)!important;border-color:rgba(18,41,74,.55)!important}
+#belt-power .bp-icon{font-size:16px!important;line-height:1}
+#bp-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#belt-speed .bp-bolt{display:block!important;width:0;height:0;border-left:9px solid currentColor;
+  border-top:6px solid transparent;border-bottom:6px solid transparent;background:none!important;margin-left:2px}
+</style>
 <div id="ng-wall" class="ng-wall" hidden>
   <div class="ngw-box">
     <div class="ngw-art"><img id="ngw-cover" alt=""><div class="ngw-perks"><h3>Join NeshamaGazine</h3><ul><li><b>Issue 13 free:</b> real stories, spies, heroes and history</li><li><b>Play Shimi Runner</b> free with your account</li><li><b>Spin the wheel</b> for a surprise issue</li><li><b>Subscribers get everything:</b> every issue and every game</li><li><b>Be the first to know</b> when a new issue drops</li></ul></div></div>
@@ -14432,6 +14474,48 @@ window.NG_SUB = {
   if (!tab()){ var n = 0, iv = setInterval(function(){ if (tab() || ++n > 60) clearInterval(iv); }, 300); }
   setTimeout(tab, 1500); setTimeout(tab, 4000);
   if (location.hash === '#subscribe') setTimeout(open, 700);
+})();
+</script>
+<script id="ng-seen">
+/* Everyone who comes to the website gets written down, even if they never sign in and never
+   press the X. One line per device in the Radar, so the real traffic is visible.
+   Signed-in people are handled by logPerson, guests by NG_GUEST_LOG: this is only for the rest. */
+(function(){
+  var KEY = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', PROJ = 'neshamagazine';
+  var URL = 'https://firestore.googleapis.com/v1/projects/' + PROJ + '/databases/(default)/documents:commit?key=' + KEY;
+  function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); return v; } catch(e){ return ''; } }
+  function did(){ var d = ls('ng_did'); if (!d){ d = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); ls('ng_did', d); } return d; }
+  function owner(){ try { return localStorage.getItem('ng_owner_dev') === '1'; } catch(e){ return false; } }
+  var done = false;
+  function seen(){
+    if (done || owner()) return;
+    var u = window.NG && NG.getUser && NG.getUser();
+    if (u && u.email) return;                                   /* signed in: already on the Radar */
+    if (window.NG_READER && window.NG_READER.guest) return;     /* pressed the X: NG_GUEST_LOG has them */
+    done = true;
+    var d = did(), id = 'dev-' + d;
+    var dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'phone' : 'computer';
+    var fresh = false;
+    try { fresh = sessionStorage.getItem('ng_seen_s') !== '1'; if (fresh) sessionStorage.setItem('ng_seen_s', '1'); } catch(e){ fresh = true; }
+    var first = ls('ng_seen_first'); if (!first) first = ls('ng_seen_first', new Date().toISOString());
+    var w = { update:{ name: 'projects/' + PROJ + '/databases/(default)/documents/visitors/' + id,
+        fields:{ email:{ stringValue: id + '@anon.neshamagazine.com' },
+          name:{ stringValue: 'Visitor ' + d.slice(0, 4).toUpperCase() },
+          dev:{ stringValue: dev }, did:{ stringValue: d }, how:{ stringValue: 'looked' },
+          firstSeen:{ timestampValue: first }, lastSeen:{ timestampValue: new Date().toISOString() } } },
+      updateMask:{ fieldPaths:['email', 'name', 'dev', 'did', 'how', 'firstSeen', 'lastSeen'] } };
+    if (fresh) w.updateTransforms = [{ fieldPath:'visits', increment:{ integerValue:'1' } }];
+    fetch(URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) }).catch(function(){});
+  }
+  window.NG_SEEN = seen;
+  setTimeout(seen, 4500);   /* let the sign-in and the guest pass settle first */
+  /* the belt's two knobs still need names, now that their words are hidden */
+  function label(){
+    var a = document.getElementById('belt-power'), b = document.getElementById('belt-speed');
+    if (a && !a.getAttribute('aria-label')) a.setAttribute('aria-label', 'Start or stop the belt');
+    if (b && !b.getAttribute('aria-label')) b.setAttribute('aria-label', 'Belt speed');
+  }
+  label(); document.addEventListener('DOMContentLoaded', label); setTimeout(label, 1800);
 })();
 </script>
 </body>
