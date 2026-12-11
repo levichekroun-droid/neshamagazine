@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1796956822';
+window.NG_BUILD = '1797012422';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3407,7 +3407,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   /* The X on the sign-in screen: a visitor can always press it and look around for 30 minutes, then the sign-in screen comes back and they can press it again.
      Every guest device gets its own number (Guest-4F2A) so it shows up in the Radar and can be blocked there. */
   (function(){
-    var ON = true;   // <-- the X button. false = everybody must sign in. true = the X is back.
+    var ON = false;   // <-- the X button. false = everybody must sign in. true = the X is back.
     var MINS = 30 * 60000, K = 'ng_openhouse_until', GK = 'ng_guest';
     function gcode(){ var c = ''; try { c = localStorage.getItem(GK) || ''; } catch(e){ c = window.__gc || ''; }
       if (!/^[0-9A-F]{4}$/.test(c)){ c = ('000' + Math.floor(Math.random() * 65536).toString(16).toUpperCase()).slice(-4); try { localStorage.setItem(GK, c); } catch(e){ window.__gc = c; } }
@@ -8049,7 +8049,7 @@ html.ngc-on #ngw-form,html.ngc-on #ngw-verify,html.ngc-on .ngw-tabs{display:none
     try { var parts = new Intl.DateTimeFormat('en-u-ca-hebrew', { day:'numeric', month:'long' }).formatToParts(d), o = {};
       parts.forEach(function(p){ o[p.type] = p.value; }); return { m: o.month, d: +o.day }; } catch(e){ return null; }
   }
-  function today(){
+  function pickYT(){
     var h = heb(new Date()); if (!h) return 'none';
     var m = h.m, d = h.d;
     if ((m === 'Elul' && d >= 29) || (m === 'Tishri' && d <= 2)) return 'rosh';
@@ -8064,6 +8064,10 @@ html.ngc-on #ngw-form,html.ngc-on #ngw-verify,html.ngc-on .ngw-tabs{display:none
     if (m === 'Sivan' && d >= 5 && d <= 7) return 'shavuos';
     return 'none';
   }
+  /* Levi asked for the Chanukah band off. Take chanukah out of this list to bring it back,
+     and every other Yom Tov still gets its own theme as before. */
+  var SKIP = { chanukah: 1 };
+  function today(){ var t = pickYT(); return SKIP[t] ? 'none' : t; }
   function kislevLen(tevetDay){ var back = new Date(); back.setDate(back.getDate() - tevetDay); var k = heb(back); return k && k.d === 30 ? 30 : 29; }
   function candles(){
     var h = heb(new Date()); if (!h) return 8;
