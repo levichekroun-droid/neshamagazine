@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797013650';
+window.NG_BUILD = '1797117969';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -13973,6 +13973,31 @@ window.addEventListener('keydown', function(e){
   border:1.5px solid rgba(245,228,204,.22);background:rgba(10,23,41,.6);color:#f5e4cc;
   font:600 .98rem/1.2 inherit;letter-spacing:0;text-transform:none}
 #ng-sub input:focus,#ng-sub select:focus{outline:0;border-color:#e3bd72}
+#ng-sub-lead:empty{display:none}
+#ng-sub .sbp-list{border-top:1px solid rgba(245,228,204,.18);margin:14px 0 20px}
+#ng-sub .sbp-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;cursor:pointer;
+  background:none;border:0;border-bottom:1px solid rgba(245,228,204,.18);border-radius:0;
+  padding:15px 2px;color:#f5e4cc;font:inherit;letter-spacing:0;text-transform:none}
+#ng-sub .sbp-row:hover{background:rgba(245,228,204,.04)}
+#ng-sub .sbp-row .dot{flex:0 0 auto;width:19px;height:19px;border-radius:50%;
+  border:2px solid rgba(245,228,204,.4);position:relative}
+#ng-sub .sbp-row.on .dot{border-color:#f5e4cc}
+#ng-sub .sbp-row.on .dot:after{content:"";position:absolute;inset:3px;border-radius:50%;background:#f5e4cc}
+#ng-sub .sbp-row .who{flex:1 1 auto;min-width:0}
+#ng-sub .sbp-row .who b{display:block;font:700 1.02rem/1.25 inherit}
+#ng-sub .sbp-row .amt{flex:0 0 auto;font:700 1.08rem/1.2 inherit;white-space:nowrap}
+#ng-sub .sbp-row .amt em{font-style:normal;font-weight:400;font-size:.78rem;
+  color:rgba(245,228,204,.55);margin-left:1px}
+#ng-sub .sbp-cta{display:block;width:100%;background:#f5e4cc;color:#12294a;border:0;border-radius:6px;
+  padding:14px 0;font:700 1rem/1 inherit;letter-spacing:0;text-transform:none;cursor:pointer}
+#ng-sub .sbp-cta:hover{background:#fff}
+#ng-sub .sbp-fine{margin:13px 0 0;font:400 .78rem/1.5 inherit;color:rgba(245,228,204,.55)}
+#ng-sub .sbp-not{display:block;margin:16px auto 0;background:none;border:0;cursor:pointer;
+  color:rgba(245,228,204,.6);font:500 .86rem/1 inherit;letter-spacing:0;text-transform:none;
+  text-decoration:underline;text-underline-offset:3px}
+#ng-sub .sbp-not:hover{color:#f5e4cc}
+#ng-sub .sbp-big{display:block;font:700 1.25rem/1.25 Georgia,serif;color:#f5e4cc;margin:0 0 8px}
+#ng-sub #sbp-soon .lead{margin-bottom:18px}
 #ng-sub .err{display:block;margin-top:6px;font:700 .74rem/1.35 inherit;color:#ff9c8e;
   letter-spacing:0;text-transform:none}
 #ng-sub .row2{display:grid;gap:0 14px;grid-template-columns:1fr 1fr}
@@ -14003,12 +14028,36 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
 </style>
 <div id="ng-sub" role="dialog" aria-modal="true" aria-labelledby="ng-sub-h"><div class="sb">
   <h2 id="ng-sub-h">This issue is only for subscribers</h2>
-  <p class="lead" id="ng-sub-lead">Want to be a subscriber? Put your information in below.</p>
-  <div class="price"><b>$49.99</b><span>a year &middot; a new issue every month</span></div>
-  <div class="note">Card payment is not switched on yet. Put your name down and the moment it is,
-    Levi emails you a link to pay the $49.99 and everything unlocks. Nothing is charged now.
-    <b>A parent should fill this in, or help you fill it in.</b></div>
-  <form id="ng-sub-form" novalidate>
+  <p class="lead" id="ng-sub-lead">Every issue, every game, on your phone and your computer.</p>
+
+  <div id="sbp">
+    <div class="sbp-list" role="radiogroup" aria-label="Choose a plan">
+      <button type="button" class="sbp-row on" role="radio" aria-checked="true" data-plan="year">
+        <span class="dot"></span>
+        <span class="who"><b>Yearly</b></span>
+        <span class="amt">$49.99<em>/year</em></span>
+      </button>
+      <button type="button" class="sbp-row" role="radio" aria-checked="false" data-plan="month">
+        <span class="dot"></span>
+        <span class="who"><b>Monthly</b></span>
+        <span class="amt">$4.99<em>/month</em></span>
+      </button>
+    </div>
+    <button type="button" class="sbp-cta" id="sbp-go">Continue</button>
+    <p class="sbp-fine">Cancel any time.</p>
+    <button type="button" class="sbp-not" id="sbp-not">Not now</button>
+  </div>
+
+  <div id="sbp-soon" hidden>
+    <b class="sbp-big">Not yet</b>
+    <p class="lead">Card payment is not switched on. You are down for
+      <strong id="sbp-which">yearly</strong>.</p>
+    <div class="acts" style="justify-content:center">
+      <button type="button" class="ghost" id="sbp-back">Close</button>
+    </div>
+  </div>
+
+  <form id="ng-sub-form" novalidate hidden>
     <div class="row2">
       <label>Parent's name<input id="sbf-pname" autocomplete="name" required><i class="err" hidden></i></label>
       <label>Parent's email<input id="sbf-pmail" type="email" autocomplete="email" required><i class="err" hidden></i></label>
@@ -14026,6 +14075,95 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
     <div class="acts" style="justify-content:center"><button type="button" class="ghost" id="sbf-close2">Close</button></div>
   </div>
 </div></div>
+<script id="ng-sub-plans">
+/* ---- Two prices, and where the buttons go --------------------------------
+   The Stripe addresses live in /plans.json, not in here, so switching real
+   payment on is a one-file push instead of rebuilding the whole site.
+   While they are blank, choosing a plan writes the reader down and says
+   "almost there" instead of pretending to take money. ------------------- */
+(function(){
+  var LINKS = { month:'', year:'' };
+  var FB = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', PROJ = 'neshamagazine';
+  function $(id){ return document.getElementById(id); }
+
+  fetch('/plans.json?t=' + Date.now(), { cache:'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){ if (j){ LINKS.month = String(j.month || ''); LINKS.year = String(j.year || ''); } }, function(){});
+
+  function who(){
+    var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || null;
+    return u && u.email ? u : null;
+  }
+  function noteDown(plan){
+    var u = who(); if (!u) return;
+    try {
+      var id = String(u.email).toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 120);
+      var w = { update:{ name: 'projects/' + PROJ + '/databases/(default)/documents/visitors/' + id,
+          fields:{ email:{ stringValue: u.email }, name:{ stringValue: u.name || '' },
+            wantSub:{ booleanValue: true }, wantPlan:{ stringValue: plan },
+            wants:{ stringValue: plan === 'month' ? 'Monthly $4.99' : 'Yearly $49.99' },
+            how:{ stringValue: 'picked a plan' },
+            wantSubAt:{ timestampValue: new Date().toISOString() },
+            lastSeen:{ timestampValue: new Date().toISOString() } } },
+        updateMask:{ fieldPaths:['email','name','wantSub','wantPlan','wants','how','wantSubAt','lastSeen'] } };
+      fetch('https://firestore.googleapis.com/v1/projects/' + PROJ + '/databases/(default)/documents:commit?key=' + FB,
+        { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) }).catch(function(){});
+      if (window.NG && NG.sendEmail) NG.sendEmail('Someone picked a plan', {
+        name: u.name || '(no name)', email: u.email,
+        more:{ plan: plan === 'month' ? 'Monthly $4.99' : 'Yearly $49.99', when: new Date().toLocaleString() } });
+    } catch(e){}
+  }
+
+  function choose(plan){
+    var url = LINKS[plan];
+    noteDown(plan);
+    if (url && /^https:\/\//.test(url)){ window.location.href = url; return; }
+    var which = $('sbp-which'); if (which) which.textContent = plan === 'month' ? 'monthly' : 'yearly';
+    var box = $('sbp'), soon = $('sbp-soon');
+    if (box) box.hidden = true;
+    if (soon) soon.hidden = false;
+  }
+
+  var picked = 'year';
+  function hook(){
+    var box = $('sbp'); if (!box || box.__done) return;
+    box.__done = 1;
+    var rows = box.querySelectorAll('.sbp-row');
+    [].forEach.call(rows, function(b){
+      b.addEventListener('click', function(){
+        picked = b.getAttribute('data-plan');
+        [].forEach.call(rows, function(r){
+          var on = r === b;
+          r.classList.toggle('on', on);
+          r.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+      });
+    });
+    var go = $('sbp-go');
+    if (go) go.addEventListener('click', function(){ choose(picked); });
+    var not = $('sbp-not'), back = $('sbp-back'), shut = $('sbf-close');
+    if (not && shut) not.addEventListener('click', function(){ shut.click(); });
+    if (back && shut) back.addEventListener('click', function(){ shut.click(); });
+  }
+  hook();
+  document.addEventListener('DOMContentLoaded', hook);
+  setTimeout(hook, 1200);
+
+  /* every time the screen opens again, start it back on the two prices */
+  var orig = null;
+  setTimeout(function(){
+    if (!window.NG_SUB || !NG_SUB.show || orig) return;
+    orig = NG_SUB.show;
+    NG_SUB.show = function(){
+      var box = $('sbp'), soon = $('sbp-soon');
+      if (box) box.hidden = false;
+      if (soon) soon.hidden = true;
+      hook();
+      return orig.apply(this, arguments);
+    };
+  }, 1500);
+})();
+</script>
 <script id="ng-sub-js">
 /* ---- who may read what ---------------------------------------------------- */
 window.NG_SUB = {
@@ -14052,9 +14190,7 @@ window.NG_SUB = {
     var H = { game:  'This game is only for subscribers',
               issue: 'This issue is only for subscribers',
               tab:   'Subscribe to NeshamaGazine' };
-    var L = { game:  'Shimi & Mimi Runner is free for everyone. Want to play the rest? Put your information in below.',
-              issue: 'Want to be a subscriber? Put your information in below.',
-              tab:   'Every issue and every game on the website, unlocked. Want to be a subscriber? Put your information in below.' };
+    var L = { game: '', issue: '', tab: '' };
     document.getElementById('ng-sub-h').textContent = H[what] || H.issue;
     document.getElementById('ng-sub-lead').textContent = L[what] || L.issue;
     box.classList.add('on');
