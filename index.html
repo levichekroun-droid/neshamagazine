@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797176311';
+window.NG_BUILD = '1797199198';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -8973,7 +8973,7 @@ document.getElementById('cp').addEventListener('click',function(){
     for (var k = 0; k < N; k++){ var c = src[k % src.length].cloneNode(true); c.style.cssText = 'position:absolute;left:0;top:0;margin:0;will-change:transform;transition:none'; c._row = -1; items.push(c); }
     if (full) head = frac * L + (N - 1) * sp;
     place();
-    setTimeout(function(){ var hh = items.length ? items[0].offsetHeight : ch; if (hh) tracks.forEach(function(t){ t.style.height = hh + 'px'; }); }, 0);   // the boxes sit right on the belt
+    setTimeout(function(){ var hh = items.length ? items[0].offsetHeight : ch; if (hh) tracks.forEach(function(t){ t.style.setProperty('height', hh + 'px', 'important'); }); }, 0);   // the boxes sit right on the belt
   }
   function place(){
     for (var k = 0; k < items.length; k++){
@@ -8986,8 +8986,15 @@ document.getElementById('cp').addEventListener('click',function(){
     tracks.forEach(function(t, i){ if (!t._tread) t._tread = t.parentNode.querySelector('.belt-tread'); if (t._tread) t._tread.style.transform = 'translate3d(' + (((DIR[i] > 0 ? head : -head) % 40) - 40) + 'px,0,0)'; });
   }
   build();
-  var rt = null; function rebuild(){ clearTimeout(rt); rt = setTimeout(build, 120); }
-  window.addEventListener('resize', rebuild);
+  var rt = null, lastW = window.innerWidth;
+  function rebuild(){ clearTimeout(rt); rt = setTimeout(build, 120); }
+  /* On a phone, scrolling slides the address bar in and out, and the browser
+     calls that a resize. Rebuilding the belt then made everything jump. Only a
+     real change of width is a reason to rebuild. */
+  window.addEventListener('resize', function(){
+    if (Math.abs(window.innerWidth - lastW) < 2) return;
+    lastW = window.innerWidth; rebuild();
+  });
   new MutationObserver(rebuild).observe(document.documentElement, { attributes:true, attributeFilter:['data-view'] });
   full = true; head = (N - 1) * sp; place();   // the belts are full of boxes from the start
   if (reduce) return;
@@ -15499,5 +15506,23 @@ window.NG_SUB = {
   }, 1800);
 })();
 </script>
+<style id="ng-phone-fit">
+/* ===== phones: whole magazine covers, readable, and a belt you can see ===== */
+@media (max-width:620px){
+  html .tape .arch,html[data-view="phone"] .tape .arch{width:min(46vw,190px)!important;border-width:3px!important}
+  html .tape .arch img,html[data-view="phone"] .tape .arch img{height:auto!important;aspect-ratio:1/1.294;
+    object-fit:cover!important;background:none!important}
+  .track{gap:12px!important}
+  .tape .belt{background:linear-gradient(180deg,#5e6a7c 0 34px,#e3e8ee 34px 38px,#a9b2be 38px 50px,#6c7685 50px 60px,#48515e 60px)!important}
+  .tape .belt-tread{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,0) 35%,rgba(0,0,0,.25)),
+    repeating-linear-gradient(90deg,#3d4654 0 26px,#8b96a5 26px 29px,#3d4654 29px 40px)!important}
+  .belt-panel{gap:8px!important;padding:8px 10px!important}
+  .belt-panel .bp-speed{padding:9px 12px!important;font-size:.85rem!important}
+  #notify-banner{left:10px!important;right:10px!important;bottom:10px!important;padding:12px 14px!important}
+  #notify-banner p{display:none}
+  .nf2-trk{overflow-x:auto!important;scroll-snap-type:x mandatory;padding-left:12px}
+  .nf2-cv{scroll-snap-align:start}
+}
+</style>
 </body>
 </html>
