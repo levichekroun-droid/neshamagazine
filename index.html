@@ -14042,6 +14042,11 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
         <span class="who"><b>Monthly</b></span>
         <span class="amt">$4.99<em>/month</em></span>
       </button>
+      <button type="button" class="sbp-row" role="radio" aria-checked="false" data-plan="one">
+        <span class="dot"></span>
+        <span class="who"><b>One issue</b></span>
+        <span class="amt">$4.99<em>/issue</em></span>
+      </button>
     </div>
     <button type="button" class="sbp-cta" id="sbp-go">Continue</button>
     <p class="sbp-fine">Cancel any time.</p>
@@ -14082,13 +14087,14 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
    While they are blank, choosing a plan writes the reader down and says
    "almost there" instead of pretending to take money. ------------------- */
 (function(){
-  var LINKS = { month:'', year:'' };
+  var LINKS = { month:'', year:'', one:'' };
+  function label(plan){ return plan === 'month' ? 'Monthly $4.99' : plan === 'one' ? 'One issue $4.99' : 'Yearly $49.99'; }
   var FB = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', PROJ = 'neshamagazine';
   function $(id){ return document.getElementById(id); }
 
   fetch('/plans.json?t=' + Date.now(), { cache:'no-store' })
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(j){ if (j){ LINKS.month = String(j.month || ''); LINKS.year = String(j.year || ''); } }, function(){});
+    .then(function(j){ if (j){ LINKS.month = String(j.month || ''); LINKS.year = String(j.year || ''); LINKS.one = String(j.one || ''); } }, function(){});
 
   function who(){
     var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || null;
@@ -14101,7 +14107,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
       var w = { update:{ name: 'projects/' + PROJ + '/databases/(default)/documents/visitors/' + id,
           fields:{ email:{ stringValue: u.email }, name:{ stringValue: u.name || '' },
             wantSub:{ booleanValue: true }, wantPlan:{ stringValue: plan },
-            wants:{ stringValue: plan === 'month' ? 'Monthly $4.99' : 'Yearly $49.99' },
+            wants:{ stringValue: label(plan) },
             how:{ stringValue: 'picked a plan' },
             wantSubAt:{ timestampValue: new Date().toISOString() },
             lastSeen:{ timestampValue: new Date().toISOString() } } },
@@ -14110,7 +14116,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
         { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) }).catch(function(){});
       if (window.NG && NG.sendEmail) NG.sendEmail('Someone picked a plan', {
         name: u.name || '(no name)', email: u.email,
-        more:{ plan: plan === 'month' ? 'Monthly $4.99' : 'Yearly $49.99', when: new Date().toLocaleString() } });
+        more:{ plan: label(plan), when: new Date().toLocaleString() } });
     } catch(e){}
   }
 
@@ -14118,7 +14124,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
     var url = LINKS[plan];
     noteDown(plan);
     if (url && /^https:\/\//.test(url)){ window.location.href = url; return; }
-    var which = $('sbp-which'); if (which) which.textContent = plan === 'month' ? 'monthly' : 'yearly';
+    var which = $('sbp-which'); if (which) which.textContent = plan === 'month' ? 'monthly' : plan === 'one' ? 'one issue' : 'yearly';
     var box = $('sbp'), soon = $('sbp-soon');
     if (box) box.hidden = true;
     if (soon) soon.hidden = false;
