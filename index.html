@@ -7266,7 +7266,7 @@ html.ngc-on #ngw-form,html.ngc-on #ngw-verify,html.ngc-on .ngw-tabs{display:none
   function readStatus(){
     return api('GET', DB + '/site/status').then(function(j){
       var f = j && j.fields || {}; frozen = !!(f.frozen && f.frozen.booleanValue); fmsg = f.msg && f.msg.stringValue || '';
-      var fAt = f.at && f.at.timestampValue ? Date.parse(f.at.timestampValue) : 0; if (frozen && fAt < Date.parse('2026-11-11T00:45:21Z')) frozen = false;   // a freeze left on from before this reset no longer counts
+      var fAt = f.at && f.at.timestampValue ? Date.parse(f.at.timestampValue) : 0; if (frozen && fAt < Date.parse('2026-12-13T13:25:00Z')) frozen = false;   // a freeze left on from before this reset no longer counts (Dec 13: Sagi asked to open the site)
       soon = !!(f.soon && f.soon.booleanValue); smsg = f.soonMsg && f.soonMsg.stringValue || ''; theme = f.theme && f.theme.stringValue || 'none'; statusKnown = true; show(); freezeUI();
       if (!window.NG_YT_LOCAL && window.NG_YT_APPLY) NG_YT_APPLY('auto');
     }).catch(function(){ statusKnown = true; wall(); });
@@ -11668,7 +11668,7 @@ window.NG_BOOM = function(){
 </script>
 <!-- ===== OWNER SECRET DOOR (works on every fixing screen) ===== -->
 <script>
-/* Owner secret door: on the fixing screen, hold the gears 3 seconds (or type "neshama") and log in with your owner email + code */
+/* Owner secret door: on the fixing screen, hold the gears 3 seconds, tap them 3 times fast (phones), or type "neshama" and log in with your owner email + code */
 (function(){
   var ov = document.getElementById('ng-frozen'); if (!ov) return;
   var box = ov.querySelector('.ngf-box') || ov, door = document.createElement('form');
@@ -11680,6 +11680,8 @@ window.NG_BOOM = function(){
   function down(e){ if (!gears) return; e.preventDefault(); gears.classList.add('ngf-hold'); clearTimeout(t); t = setTimeout(function(){ gears.classList.remove('ngf-hold'); openDoor(); }, 3000); }
   function up(){ clearTimeout(t); if (gears) gears.classList.remove('ngf-hold'); }
   [gears, ov.querySelector('.fz-kick')].forEach(function(el){ if (!el) return; el.style.touchAction = 'none'; el.addEventListener('pointerdown', function(e){ e.preventDefault(); clearTimeout(t); if (gears) gears.classList.add('ngf-hold'); t = setTimeout(function(){ up(); openDoor(); }, 3000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev){ el.addEventListener(ev, up); }); el.addEventListener('contextmenu', function(e){ e.preventDefault(); }); });
+  /* on a phone: tap the gears 3 times fast */
+  var taps = []; if (gears) gears.addEventListener('pointerup', function(){ var n = Date.now(); taps = taps.filter(function(x){ return n - x < 1500; }); taps.push(n); if (taps.length >= 3){ taps = []; up(); openDoor(); } });
   var typed = '';
   document.addEventListener('keydown', function(e){ if (ov.hidden || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; typed = (typed + (e.key || '')).slice(-7).toLowerCase(); if (typed === 'neshama') openDoor(); }, true);
   door.addEventListener('submit', function(e){

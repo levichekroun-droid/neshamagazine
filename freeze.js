@@ -62,12 +62,20 @@
       '<a class="h" href="/">Back to NeshamaGazine</a>';
     document.body.appendChild(w);
 
-    /* the owner's way in: hold the gears for 3 seconds */
+    /* the owner's way in: hold the gears for 3 seconds, or tap them 3 times fast */
     var hold = null, g = document.getElementById('ng-fz-gears');
     function start() { hold = setTimeout(letOwnerIn, 3000); }
     function stop() { if (hold) { clearTimeout(hold); hold = null; } }
     ['pointerdown'].forEach(function (e) { g.addEventListener(e, start); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (e) { g.addEventListener(e, stop); });
+    /* on a phone: tap the gears 3 times fast */
+    g.style.touchAction = 'none'; g.style.webkitUserSelect = 'none'; g.style.userSelect = 'none';
+    g.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    var taps = [];
+    g.addEventListener('pointerup', function () {
+      var n = Date.now(); taps = taps.filter(function (x) { return n - x < 1500; }); taps.push(n);
+      if (taps.length >= 3) { taps = []; stop(); letOwnerIn(); }
+    });
     return w;
   }
 
@@ -123,6 +131,9 @@
         if (!j) return null;
         var f = j.fields || {};
         var on = !!(f.frozen && f.frozen.booleanValue);
+        /* a freeze left on from before Dec 13 no longer counts (Sagi asked to open the site) */
+        var at = f.at && f.at.timestampValue ? Date.parse(f.at.timestampValue) : 0;
+        if (on && at < Date.parse('2026-12-13T13:25:00Z')) on = false;
         /* "theme" carries which parts are frozen: freeze:a,b,c — no list means the whole site */
         var theme = (f.theme && f.theme.stringValue) || '';
         var parts = /^freeze:/.test(theme) ? theme.slice(7).split(',').filter(Boolean) : ['all'];
