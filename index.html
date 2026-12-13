@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797171590';
+window.NG_BUILD = '1797172238';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -14021,55 +14021,45 @@ window.addEventListener('keydown', function(e){
 #ng-sub .done b{display:block;font:800 1.5rem/1.2 Georgia,serif;margin-bottom:8px}
 #ng-sub .crew{display:block;margin:14px auto 0;height:118px}
 /* the moving NeshamaGazine member card */
-#ng-sub .ngcard-wrap{perspective:900px;margin:4px auto 18px;max-width:340px}
-#ng-sub .ngcard{position:relative;width:100%;aspect-ratio:1.586/1;border-radius:16px;cursor:pointer;
-  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);
-  animation:ngcFloat 5s ease-in-out infinite}
-#ng-sub .ngcard.flip{animation:none}
-#ng-sub .ngcard-face{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;
-  -webkit-backface-visibility:hidden;border:1.5px solid #e3bd72;color:#f5e4cc;padding:16px 18px;box-sizing:border-box;
-  background:radial-gradient(120% 140% at 0% 0%,#1d3f6e 0%,#12294a 45%,#0a1729 100%);
-  box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05)}
-#ng-sub .ngcard-back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;text-align:center}
-#ng-sub .ngcard-shine{position:absolute;inset:-40%;pointer-events:none;mix-blend-mode:screen;opacity:.55;
-  background:linear-gradient(115deg,transparent 35%,rgba(227,189,114,.55) 45%,rgba(255,255,255,.35) 50%,rgba(120,200,255,.35) 55%,transparent 65%);
-  animation:ngcShine 4.5s linear infinite}
-#ng-sub .ngcard .brand{font:800 1.02rem/1 Georgia,serif;letter-spacing:.06em;color:#e3bd72}
-#ng-sub .ngcard .tag{float:right;font:800 .6rem/1 Figtree,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+#ng-sub .ngcard-wrap{perspective:1100px;margin:4px auto 18px;max-width:340px}
+#ng-sub .ngcard{position:relative;width:100%;aspect-ratio:1.586/1;border-radius:14px;cursor:pointer;
+  transform-style:preserve-3d;will-change:transform;touch-action:manipulation;--gx:50%;--gy:32%}
+#ng-sub .ngcard-face{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;color:#f5e4cc;padding:15px 17px;box-sizing:border-box;
+  background:linear-gradient(145deg,#1d3f6e 0%,#12294a 46%,#0a1729 100%);
+  box-shadow:0 22px 46px -14px rgba(0,0,0,.62),inset 0 0 0 1px rgba(227,189,114,.45)}
+#ng-sub .ngcard-back{transform:rotateY(180deg);padding:0}
+/* the light slides across the card the way it does on a real one */
+#ng-sub .ngcard-shine{position:absolute;inset:0;pointer-events:none;border-radius:14px;
+  background:radial-gradient(60% 75% at var(--gx) var(--gy),rgba(255,255,255,.26),rgba(227,189,114,.13) 42%,transparent 72%)}
+#ng-sub .ngcard .brand{font:800 1rem/1 Georgia,serif;letter-spacing:.06em;color:#e3bd72}
+#ng-sub .ngcard .tag{float:right;font:800 .58rem/1 Figtree,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
   padding:5px 8px;border-radius:999px;border:1px solid rgba(227,189,114,.6);color:#e3bd72}
-#ng-sub .ngcard .chip{width:42px;height:31px;border-radius:7px;margin:18px 0 0;
-  background:linear-gradient(135deg,#f3d79a,#c99a45 55%,#f1cf86);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+#ng-sub .ngcard .chip{width:42px;height:31px;border-radius:6px;margin:16px 0 0;
+  background:linear-gradient(135deg,#f6dda6,#c99a45 55%,#f1cf86);box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
 #ng-sub .ngcard .chip:after{content:"";display:block;margin:7px 8px;height:15px;border-radius:3px;
   border:1px solid rgba(18,41,74,.35);border-left:0;border-right:0}
-#ng-sub .ngcard .nm{position:absolute;left:18px;bottom:36px;right:90px;font:800 1.12rem/1.15 Figtree,system-ui,sans-serif;
+#ng-sub .ngcard .nm{position:absolute;left:17px;bottom:34px;right:96px;font:800 1.1rem/1.15 Figtree,system-ui,sans-serif;
   letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   text-shadow:0 1px 0 rgba(0,0,0,.4)}
-#ng-sub .ngcard .since{position:absolute;left:18px;bottom:16px;font:700 .62rem/1 Figtree,system-ui,sans-serif;
-  letter-spacing:.16em;text-transform:uppercase;color:rgba(245,228,204,.6)}
-#ng-sub .ngcard .bat{position:absolute;right:18px;bottom:16px;display:flex;align-items:center;gap:6px;
-  font:800 .58rem/1 Figtree,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,228,204,.55)}
-#ng-sub .ngcard .bat i{position:relative;width:30px;height:15px;border:2px solid currentColor;border-radius:4px;box-sizing:border-box}
-#ng-sub .ngcard .bat i:after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:5px;border-radius:0 2px 2px 0;background:currentColor}
-#ng-sub .ngcard .bat i b{position:absolute;left:1px;top:1px;bottom:1px;width:0;border-radius:2px;background:#6fd18f;transition:width .6s ease}
-#ng-sub .ngcard.charging .bat{color:#6fd18f}
-#ng-sub .ngcard.charging .bat i b{width:calc(100% - 2px);animation:ngcCharge 1.6s ease-in-out infinite}
-#ng-sub .ngcard-back .big{font:800 1.05rem/1.3 Georgia,serif;color:#e3bd72;margin:0 0 10px}
-#ng-sub .ngcard-back .list{font:700 .8rem/1.7 Figtree,system-ui,sans-serif;letter-spacing:.04em}
+#ng-sub .ngcard .since{position:absolute;left:17px;bottom:15px;font:700 .6rem/1 Figtree,system-ui,sans-serif;
+  letter-spacing:.16em;text-transform:uppercase;color:rgba(245,228,204,.58)}
+#ng-sub .ngcard .thru{position:absolute;right:17px;bottom:13px;text-align:right;
+  font:700 .54rem/1.3 Figtree,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,228,204,.55)}
+#ng-sub .ngcard .thru b{display:block;font-size:.78rem;letter-spacing:.1em;color:#f5e4cc}
+/* the back, built like the back of a real card */
+#ng-sub .ngcard-back .mag{height:38px;margin-top:17px;background:linear-gradient(#0b1a30,#050c16)}
+#ng-sub .ngcard-back .sig{margin:14px 17px 0;height:29px;border-radius:3px;background:#efe1ca;
+  display:flex;align-items:center;padding:0 10px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+#ng-sub .ngcard-back .sig span{font:italic 700 .95rem/1 Georgia,serif;color:#12294a;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ng-sub .ngcard-back .no{margin:9px 17px 0;font:700 .62rem/1 ui-monospace,Menlo,Consolas,monospace;
+  letter-spacing:.2em;color:rgba(245,228,204,.72)}
+#ng-sub .ngcard-back .fine{position:absolute;left:17px;right:17px;bottom:11px;margin:0;
+  font:600 .53rem/1.45 Figtree,system-ui,sans-serif;letter-spacing:.03em;color:rgba(245,228,204,.46)}
 #ng-sub .ngcard-hint{display:block;text-align:center;margin:8px 0 0;font:600 .72rem/1 inherit;color:rgba(245,228,204,.45)}
-@keyframes ngcFloat{0%,100%{transform:rotateX(6deg) rotateY(-10deg) translateY(0)}50%{transform:rotateX(-4deg) rotateY(10deg) translateY(-6px)}}
-@keyframes ngcShine{0%{transform:translateX(-35%)}100%{transform:translateX(35%)}}
-@keyframes ngcCharge{0%,100%{opacity:.75}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){#ng-sub .ngcard{animation:none}#ng-sub .ngcard-shine{animation:none}}
-/* the Recharging Station switch */
-#ng-sub .rc{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:12px 14px;border-radius:10px;
-  background:rgba(245,228,204,.05);border:1px solid rgba(245,228,204,.16);cursor:pointer;text-align:left;
-  color:#f5e4cc;font:inherit;letter-spacing:0;text-transform:none}
-#ng-sub .rc .sw{flex:0 0 auto;width:44px;height:26px;border-radius:999px;background:rgba(245,228,204,.22);position:relative;transition:background .25s}
-#ng-sub .rc .sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#f5e4cc;transition:left .25s}
-#ng-sub .rc.on .sw{background:#3e9e5f}
-#ng-sub .rc.on .sw:after{left:21px}
-#ng-sub .rc b{display:block;font:800 .95rem/1.2 inherit}
-#ng-sub .rc small{display:block;margin-top:3px;font:500 .8rem/1.4 inherit;opacity:.72}
+@media (prefers-reduced-motion:reduce){#ng-sub .ngcard{transition:transform .3s ease}}
 .sr-tag{display:inline-block;margin:3px 0 1px;padding:3px 9px;border-radius:999px;font:800 .64rem/1.25 Figtree,system-ui,sans-serif;
   letter-spacing:.07em;text-transform:uppercase;font-style:normal}
 .sr-tag.sr-lock{background:#12294a;color:#e3bd72;border:1.5px solid #e3bd72}
@@ -14101,12 +14091,14 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
           <div class="chip"></div>
           <div class="nm" id="ngcard-name">Your name</div>
           <div class="since" id="ngcard-since">Member since 2026</div>
-          <div class="bat" title="Recharging Station"><i><b></b></i><span id="ngcard-bat">Off</span></div>
+          <div class="thru">Good thru<b id="ngcard-thru">12/27</b></div>
         </div>
         <div class="ngcard-face ngcard-back">
           <div class="ngcard-shine"></div>
-          <p class="big">Every issue. Every game.</p>
-          <p class="list">Comics &middot; Jokes &middot; Riddles<br>Games &middot; Videos &middot; Torah</p>
+          <div class="mag"></div>
+          <div class="sig"><span id="ngcard-sig">Your name</span></div>
+          <div class="no" id="ngcard-no">NG 0000 0000</div>
+          <p class="fine">NeshamaGazine &middot; neshamagazine.com<br>This card belongs to the reader named on it.</p>
         </div>
       </div>
       <span class="ngcard-hint">Tap the card to flip it</span>
@@ -14123,10 +14115,6 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
         <span class="amt">$4.99<em>/month</em></span>
       </button>
     </div>
-    <button type="button" class="rc" id="sbp-rc" role="switch" aria-checked="false">
-      <span class="sw"></span>
-      <span><b>Recharging Station</b><small id="sbp-rc-t">Off — you pay once. When it runs out it stops, and you come back and pay again yourself.</small></span>
-    </button>
     <button type="button" class="sbp-cta" id="sbp-go">Continue</button>
     <p class="sbp-fine" id="sbp-fine">You put your name, email and card on the next page. Nothing else.</p>
     <button type="button" class="sbp-not" id="sbp-not">Not now</button>
@@ -14166,17 +14154,22 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
    While they are blank, choosing a plan writes the reader down and says
    "almost there" instead of pretending to take money. ------------------- */
 (function(){
-  var LINKS = { month:'', year:'', one:'', month_once:'', year_once:'' };
-  var recharge = false;   /* the Recharging Station: on = renews by itself, off = pay once */
-  window.NG_SUB_RECHARGE = function(v){ if (v !== undefined) recharge = !!v; return recharge; };
-  function label(plan){ var b = plan === 'month' ? 'Monthly $4.99' : 'Yearly $49.99';
-    return b + (recharge ? ' (Recharging Station on)' : ' (pay once)'); }
+  var LINKS = { month:'', year:'', month_once:'', year_once:'' };
+  /* Nothing renews by itself. You buy a month or a year, and when it runs out
+     the site locks you again and you come back and buy it. So the link we send
+     people to is always the pay-once one. */
+  function label(plan){ return plan === 'month' ? 'Monthly $4.99' : 'Yearly $49.99'; }
+  function until(plan){
+    var d = new Date();
+    if (plan === 'month') d.setMonth(d.getMonth() + 1); else d.setFullYear(d.getFullYear() + 1);
+    return d.toISOString();
+  }
   var FB = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', PROJ = 'neshamagazine';
   function $(id){ return document.getElementById(id); }
 
   fetch('/plans.json?t=' + Date.now(), { cache:'no-store' })
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(j){ if (j){ LINKS.month = String(j.month || ''); LINKS.year = String(j.year || ''); LINKS.one = String(j.one || ''); LINKS.month_once = String(j.month_once || ''); LINKS.year_once = String(j.year_once || ''); } }, function(){});
+    .then(function(j){ if (j){ LINKS.month = String(j.month || ''); LINKS.year = String(j.year || ''); LINKS.month_once = String(j.month_once || ''); LINKS.year_once = String(j.year_once || ''); } }, function(){});
 
   function who(){
     var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || null;
@@ -14190,11 +14183,10 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
           fields:{ email:{ stringValue: u.email }, name:{ stringValue: u.name || '' },
             wantSub:{ booleanValue: true }, wantPlan:{ stringValue: plan },
             wants:{ stringValue: label(plan) },
-            subAuto:{ booleanValue: plan !== 'one' && recharge },
             how:{ stringValue: 'went to pay' },
             wantSubAt:{ timestampValue: new Date().toISOString() },
             lastSeen:{ timestampValue: new Date().toISOString() } } },
-        updateMask:{ fieldPaths:['email','name','wantSub','wantPlan','wants','subAuto','how','wantSubAt','lastSeen'] } };
+        updateMask:{ fieldPaths:['email','name','wantSub','wantPlan','wants','how','wantSubAt','lastSeen'] } };
       fetch('https://firestore.googleapis.com/v1/projects/' + PROJ + '/databases/(default)/documents:commit?key=' + FB,
         { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) }).catch(function(){});
       /* No email here. Pressing Continue only sends them to Square; they have not paid yet.
@@ -14224,9 +14216,11 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
               wantSub:{ booleanValue: true }, wantPlan:{ stringValue: plan },
               wants:{ stringValue: label(plan) },
               paid:{ booleanValue: true }, paidAt:{ timestampValue: when },
+              paidUntil:{ timestampValue: until(plan) },
+              subscriber:{ booleanValue: true },
               how:{ stringValue: 'came back from Square' },
               lastSeen:{ timestampValue: when } } },
-          updateMask:{ fieldPaths:['email','name','wantSub','wantPlan','wants','paid','paidAt','how','lastSeen'] } };
+          updateMask:{ fieldPaths:['email','name','wantSub','wantPlan','wants','paid','paidAt','paidUntil','subscriber','how','lastSeen'] } };
         fetch('https://firestore.googleapis.com/v1/projects/' + PROJ + '/databases/(default)/documents:commit?key=' + FB,
           { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) }).catch(function(){});
       } catch(e){}
@@ -14234,15 +14228,18 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
         if (window.NG && NG.sendEmail) NG.sendEmail('Someone just paid', {
           name: u.name || '(no name)', email: u.email,
           more:{ plan: label(plan), when: new Date().toLocaleString(),
-                 check: 'Confirm it against the payment email from Square, then switch them on in the Radar.' } });
+                 runs_out: new Date(until(plan)).toLocaleDateString(),
+                 check: 'Square sends you its own payment email too. If this one came without that one, it is not a real payment.' } });
       } catch(e){}
-      try { if (window.NG && NG.toast) NG.toast('Thank you! Levi has your payment.'); } catch(e){}
+      try { localStorage.setItem('ng_sub', '1'); } catch(e){}
+      try { if (window.NG_READER) NG_READER.subscriber = true; } catch(e){}
+      try { if (window.NG && NG.toast) NG.toast('Thank you! You are in.'); } catch(e){}
     }
     setTimeout(fire, 900);
   })();
 
   function choose(plan){
-    var url = recharge ? LINKS[plan] : (LINKS[plan + '_once'] || LINKS[plan]);
+    var url = LINKS[plan + '_once'] || LINKS[plan];
     noteDown(plan);
     if (url && /^https:\/\//.test(url)){ window.location.href = url; return; }
     var which = $('sbp-which'); if (which) which.textContent = plan === 'month' ? 'monthly' : 'yearly';
@@ -14292,68 +14289,166 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
 })();
 </script>
 <script id="ng-sub-card">
-/* ---- The moving member card and the Recharging Station switch ------------
-   The card only shows the reader's name and plan. The real card number is
-   typed on Square's page, never here. ------------------------------------ */
+/* ---- The member card, and how it moves -----------------------------------
+   A bank app's card never snaps from one angle to the next. It chases your
+   finger and keeps drifting a moment after you stop, because it is heavy.
+   That is all a spring is: every frame the card closes a fraction of the gap
+   between where it is and where it should be. The fraction is the weight.
+   The card shows a name and a date. The real card number is typed on
+   Square's own page and never touches this site. ------------------------ */
 (function(){
   function $(id){ return document.getElementById(id); }
-  var NAMES = { year:'Yearly member', month:'Monthly member', one:'One issue' };
-  function who(){ var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || null; return u || null; }
+  var NAMES = { year:'Yearly member', month:'Monthly member' };
+  function who(){ return (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || null; }
   function plan(){ var r = document.querySelector('#sbp .sbp-row.on'); return r ? r.getAttribute('data-plan') : 'year'; }
-  function on(){ return window.NG_SUB_RECHARGE ? NG_SUB_RECHARGE() : false; }
+  var still = false;
+  try { still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
+
+  /* ---- the spring ------------------------------------------------------ */
+  var want = { rx:0, ry:0, rz:0, lift:0, flip:0 },
+      at   = { rx:0, ry:0, rz:0, lift:0, flip:0 },
+      flipped = false, held = false, raf = 0, t = 0;
+
+  function frame(){
+    var card = $('ngcard');
+    if (!card){ raf = 0; return; }
+    t += 1 / 60;
+    if (!held){
+      /* left alone, it breathes: a slow turn in every direction at once */
+      want.rx = Math.sin(t * 0.70) * 3.4;
+      want.ry = Math.sin(t * 0.52 + 1.1) * 6.0;
+      want.rz = Math.sin(t * 0.38) * 0.9;
+      want.lift = Math.sin(t * 0.52 + 1.1) * 2 + 2;
+    }
+    want.flip = flipped ? 180 : 0;
+    for (var k in at) at[k] += (want[k] - at[k]) * (k === 'flip' ? 0.13 : 0.10);
+    card.style.transform =
+      'translateY(' + (-at.lift).toFixed(2) + 'px)' +
+      ' rotateX(' + at.rx.toFixed(2) + 'deg)' +
+      ' rotateY(' + (at.ry + at.flip).toFixed(2) + 'deg)' +
+      ' rotateZ(' + at.rz.toFixed(2) + 'deg)';
+    raf = requestAnimationFrame(frame);
+  }
+  function run(){ if (!raf && !still) raf = requestAnimationFrame(frame); }
+  function stop(){ if (raf){ cancelAnimationFrame(raf); raf = 0; } }
+
+  function glare(card, x, y){
+    card.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+    card.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+  }
+  function move(e){
+    var card = $('ngcard'); if (!card) return;
+    var r = card.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    x = x < 0 ? 0 : x > 1 ? 1 : x;
+    y = y < 0 ? 0 : y > 1 ? 1 : y;
+    held = true;
+    want.rx = (0.5 - y) * 21;     /* tipping away from you and back */
+    want.ry = (x - 0.5) * 27;     /* turning left and right */
+    want.rz = (x - 0.5) * 5;      /* the small twist that sells it */
+    want.lift = 11;               /* and it rises towards your finger */
+    glare(card, x, y);
+    if (still){ card.style.transform = 'rotateY(' + (flipped ? 180 : 0) + 'deg)'; return; }
+    run();
+  }
+  function letgo(){
+    var card = $('ngcard'); if (!card) return;
+    held = false; glare(card, 0.5, 0.32);
+  }
+
+  /* ---- what it says ---------------------------------------------------- */
+  function two(n){ return n < 10 ? '0' + n : '' + n; }
+  function thru(p){
+    var d = new Date();
+    if (p === 'month') d.setMonth(d.getMonth() + 1); else d.setFullYear(d.getFullYear() + 1);
+    return two(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2);
+  }
+  /* the same reader always gets the same number, and it is only a label */
+  function number(em){
+    var h = 7, str = String(em || 'neshamagazine');
+    for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    return 'NG ' + ('000' + (h % 10000)).slice(-4) + ' ' + ('000' + ((h >>> 13) % 10000)).slice(-4);
+  }
   function draw(){
     var card = $('ngcard'); if (!card) return;
-    var u = who(), nm = u && u.name ? String(u.name) : 'Your name';
+    var u = who(), nm = u && u.name ? String(u.name) : 'Your name', p = plan();
     $('ngcard-name').textContent = nm;
-    var p = plan(), rc = $('sbp-rc'), one = false;
+    $('ngcard-sig').textContent = nm;
     $('ngcard-plan').textContent = NAMES[p] || 'Member';
-    if (rc) rc.hidden = one;
-    var charging = !one && on();
-    card.classList.toggle('charging', charging);
-    $('ngcard-bat').textContent = charging ? 'Recharging on' : 'Recharging off';
-    var tx = $('sbp-rc-t');
-    if (tx) tx.textContent = charging
-      ? 'On \u2014 it pays itself. Every ' + (p === 'month' ? 'month' : 'year') + ' it charges your card again on its own, so you never lose your issues. Cancel any time.'
-      : 'Off \u2014 you pay once. When the ' + (p === 'month' ? 'month' : 'year') + ' runs out it stops, and you come back and pay again yourself.';
-    if (rc){ rc.classList.toggle('on', charging); rc.setAttribute('aria-checked', charging ? 'true' : 'false'); }
+    $('ngcard-thru').textContent = thru(p);
+    $('ngcard-no').textContent = number(u && u.email);
     try { $('ngcard-since').textContent = 'Member since ' + new Date().getFullYear(); } catch(e){}
   }
-  var flipped = false;
-  function tilt(e){
-    var card = $('ngcard'); if (!card || flipped) return;
-    var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    card.style.animation = 'none';
-    card.style.transform = 'rotateX(' + (-y * 18).toFixed(1) + 'deg) rotateY(' + (x * 22).toFixed(1) + 'deg)';
-  }
-  function untilt(){ var card = $('ngcard'); if (!card || flipped) return; card.style.transform = ''; card.style.animation = ''; }
+
   function hook(){
-    var card = $('ngcard'), rc = $('sbp-rc'); if (!card || card.__done) return;
+    var card = $('ngcard'); if (!card || card.__done) return;
     card.__done = 1;
-    card.addEventListener('pointermove', tilt);
-    card.addEventListener('pointerleave', untilt);
+    card.addEventListener('pointermove', move);
+    card.addEventListener('pointerdown', move);
+    card.addEventListener('pointerleave', letgo);
+    card.addEventListener('pointercancel', letgo);
     card.addEventListener('click', function(){
       flipped = !flipped;
-      card.classList.toggle('flip', flipped);
-      card.style.animation = flipped ? 'none' : '';
-      card.style.transform = flipped ? 'rotateY(180deg)' : '';
+      if (still) card.style.transform = 'rotateY(' + (flipped ? 180 : 0) + 'deg)';
+      else run();
     });
-    if (rc) rc.addEventListener('click', function(){ if (window.NG_SUB_RECHARGE) NG_SUB_RECHARGE(!on()); draw(); });
-    [].forEach.call(document.querySelectorAll('#sbp .sbp-row'), function(b){ b.addEventListener('click', function(){ setTimeout(draw, 0); }); });
-    draw();
+    [].forEach.call(document.querySelectorAll('#sbp .sbp-row'), function(b){
+      b.addEventListener('click', function(){ setTimeout(draw, 0); });
+    });
+    draw(); run();
   }
   hook(); document.addEventListener('DOMContentLoaded', hook); setTimeout(hook, 1200);
-  /* each time the screen opens, show the reader's own name on the card */
-  setInterval(function(){ var s = $('ng-sub'); if (s && s.classList.contains('on')) draw(); }, 1500);
+
+  /* the card only moves while the screen is actually open */
+  setInterval(function(){
+    var box = $('ng-sub'), open = !!(box && box.classList.contains('on'));
+    if (open){ draw(); run(); } else { stop(); flipped = false; }
+  }, 1200);
 })();
 </script>
 <script id="ng-owner-pay">
-/* ---- Owner panel: who picked a plan, and who is marked as paid ---------- */
+/* ---- Owner panel: who actually paid --------------------------------------
+   The top list is people whose payment came back from Square. The bottom one
+   is people who pressed Continue and never came back, which is not a payment
+   and is not treated as one. Block takes somebody off the site; the money
+   stays with Square, so a refund, if Levi ever wants to give one, is done
+   there and not here. ---------------------------------------------------- */
 (function(){
   function $(id){ return document.getElementById(id); }
   function esc(s){ var d = document.createElement('div'); d.textContent = String(s == null ? '' : s); return d.innerHTML; }
-  function when(ts){ try { return new Date(ts).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }); } catch(e){ return ''; } }
-  var PLAN = { year:'Yearly $49.99', month:'Monthly $4.99', one:'One issue $4.99' };
+  function day(ts){ try { return new Date(ts).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }); } catch(e){ return ''; } }
+  var PLAN = { year:'Yearly $49.99', month:'Monthly $4.99' };
   function db(){ return typeof NG_DB === 'function' ? NG_DB() : NG_DB; }
+  function until(plan){
+    var d = new Date();
+    if (plan === 'month') d.setMonth(d.getMonth() + 1); else d.setFullYear(d.getFullYear() + 1);
+    return d.toISOString();
+  }
+
+  function row(r){
+    var f = r.f, nm = (f.name || {}).stringValue || '(no name)', em = (f.email || {}).stringValue || '';
+    var plan = PLAN[(f.wantPlan || {}).stringValue] || (f.wants || {}).stringValue || '';
+    var out = (f.paidUntil || {}).timestampValue || '';
+    var over = out && new Date(out).getTime() < Date.now();
+    var blocked = (f.blocked || {}).booleanValue === true;
+    var bits = [];
+    if (plan) bits.push(esc(plan));
+    if (r.paidAt) bits.push('paid ' + esc(day(r.paidAt)));
+    if (out) bits.push(over ? 'ran out ' + esc(day(out)) : 'runs out ' + esc(day(out)));
+    if (blocked) bits.push('<b style="color:#d4756a">blocked</b>');
+    return '<li><b>' + esc(nm) + '</b> ' + esc(em) +
+      '<br><small>' + bits.join(' · ') + '</small> ' +
+      '<button type="button" class="op-try" data-block="' + esc(r.id) + '" data-on="' + (blocked ? '1' : '0') + '">' +
+      (blocked ? 'Let back in' : 'Block') + '</button></li>';
+  }
+  function waiting(r){
+    var f = r.f, nm = (f.name || {}).stringValue || '(no name)', em = (f.email || {}).stringValue || '';
+    var plan = (f.wantPlan || {}).stringValue || 'year';
+    return '<li><b>' + esc(nm) + '</b> ' + esc(em) +
+      '<br><small>' + esc(PLAN[plan] || '') + (r.at ? ' · pressed Continue ' + esc(day(r.at)) : '') + '</small> ' +
+      '<button type="button" class="op-try" data-markpaid="' + esc(r.id) + '" data-plan="' + esc(plan) + '">Mark as paid</button></li>';
+  }
+
   function load(){
     var ul = $('op-pay-list'), m = $('op-pay-msg'); if (!ul) return;
     if (!window.NG_API || !window.NG_DB){ m.textContent = 'Still loading. Try again in a second.'; return; }
@@ -14362,29 +14457,45 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
       .then(function(j){ all = all.concat((j && j.documents) || []); return (j && j.nextPageToken && all.length < 4000) ? next(j.nextPageToken) : all; }); };
     next().then(function(docs){
       var rows = docs.map(function(d){ var f = d.fields || {}; return { id: d.name.split('/').pop(), f: f,
-        at: (f.wantSubAt || {}).timestampValue || '' }; })
-        .filter(function(r){ return (r.f.wantSub || {}).booleanValue === true || (r.f.subscriber || {}).booleanValue === true; })
-        .sort(function(a, b){ return a.at < b.at ? 1 : -1; });
-      if (!rows.length){ ul.innerHTML = '<li class="op-tip">Nobody has picked a plan yet.</li>'; return; }
-      ul.innerHTML = rows.map(function(r){
-        var f = r.f, paid = (f.subscriber || {}).booleanValue === true;
-        var plan = PLAN[(f.wantPlan || {}).stringValue] || (f.wants || {}).stringValue || '';
-        var auto = (f.subAuto || {}).booleanValue === true;
-        return '<li><b>' + esc((f.name || {}).stringValue || '(no name)') + '</b> ' + esc((f.email || {}).stringValue || '') +
-          '<br><small>' + esc(plan) + (plan && (f.wantPlan || {}).stringValue !== 'one' ? (auto ? ' · Recharging Station on' : ' · pays once') : '') +
-          (r.at ? ' · picked ' + esc(when(r.at)) : '') + '</small> ' +
-          '<button type="button" class="op-try" data-paid="' + esc(r.id) + '" data-on="' + (paid ? '1' : '0') + '">' + (paid ? 'Paid ✓' : 'Mark as paid') + '</button></li>';
-      }).join('');
+        at: (f.wantSubAt || {}).timestampValue || '',
+        paidAt: (f.paidAt || {}).timestampValue || '' }; });
+      var paid = rows.filter(function(r){ return (r.f.paid || {}).booleanValue === true || (r.f.subscriber || {}).booleanValue === true; })
+                     .sort(function(a, b){ return a.paidAt < b.paidAt ? 1 : -1; });
+      var wait = rows.filter(function(r){ return (r.f.wantSub || {}).booleanValue === true
+                      && (r.f.paid || {}).booleanValue !== true && (r.f.subscriber || {}).booleanValue !== true; })
+                     .sort(function(a, b){ return a.at < b.at ? 1 : -1; });
+      var h = '';
+      h += paid.length ? paid.map(row).join('')
+                       : '<li class="op-tip">Nobody has paid yet.</li>';
+      if (wait.length){
+        h += '<li class="op-tip" style="margin-top:12px">Pressed Continue, nothing came back from Square. This is not a payment — only mark one as paid if Square emailed you about it.</li>';
+        h += wait.map(waiting).join('');
+      }
+      ul.innerHTML = h;
     }).catch(function(e){ ul.innerHTML = ''; m.textContent = 'Could not read the list: ' + (e && e.message || 'error'); });
   }
+
   document.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('[data-paid]'); if (!b) return;
-    var id = b.getAttribute('data-paid'), now = b.getAttribute('data-on') === '1';
-    b.disabled = true;
-    NG_API('PATCH', db() + '/visitors/' + id + '?updateMask.fieldPaths=subscriber', { fields:{ subscriber:{ booleanValue: !now } } }, true)
-      .then(function(){ b.disabled = false; b.setAttribute('data-on', now ? '0' : '1'); b.textContent = now ? 'Mark as paid' : 'Paid ✓'; })
-      .catch(function(e2){ b.disabled = false; var m = $('op-pay-msg'); if (m) m.textContent = 'Could not change that: ' + (e2 && e2.message || 'error'); });
+    var t = e.target.closest && e.target.closest('[data-block],[data-markpaid]'); if (!t) return;
+    var m = $('op-pay-msg');
+    if (t.hasAttribute('data-block')){
+      var id = t.getAttribute('data-block'), on = t.getAttribute('data-on') === '1';
+      t.disabled = true;
+      NG_API('PATCH', db() + '/visitors/' + id + '?updateMask.fieldPaths=blocked', { fields:{ blocked:{ booleanValue: !on } } }, true)
+        .then(function(){ t.disabled = false; t.setAttribute('data-on', on ? '0' : '1'); t.textContent = on ? 'Block' : 'Let back in'; })
+        .catch(function(e2){ t.disabled = false; if (m) m.textContent = 'Could not change that: ' + (e2 && e2.message || 'error'); });
+      return;
+    }
+    var id2 = t.getAttribute('data-markpaid'), plan = t.getAttribute('data-plan') || 'year', now = new Date().toISOString();
+    t.disabled = true;
+    NG_API('PATCH', db() + '/visitors/' + id2 +
+      '?updateMask.fieldPaths=paid&updateMask.fieldPaths=paidAt&updateMask.fieldPaths=paidUntil&updateMask.fieldPaths=subscriber',
+      { fields:{ paid:{ booleanValue: true }, paidAt:{ timestampValue: now },
+                 paidUntil:{ timestampValue: until(plan) }, subscriber:{ booleanValue: true } } }, true)
+      .then(function(){ load(); })
+      .catch(function(e2){ t.disabled = false; if (m) m.textContent = 'Could not mark that: ' + (e2 && e2.message || 'error'); });
   });
+
   function hook(){
     var sec = $('op-pay-sec'), btn = $('op-pay-load'); if (!sec || sec.__done) return; sec.__done = 1;
     sec.addEventListener('toggle', function(){ if (sec.open) load(); });
@@ -15240,6 +15351,80 @@ window.NG_SUB = {
       }, function(){});
   }
   boot();
+})();
+</script>
+<script id="ng-paid-check">
+/* ---- is this reader still paid up? ---------------------------------------
+   The card is charged on Square. What this site knows is one row in
+   visitors/<their email>: paid, the day it runs out, and whether Levi has
+   blocked them. We read that row on every visit instead of believing the
+   browser, because the browser is the one thing a reader can change. ---- */
+(function(){
+  var FB = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', PROJ = 'neshamagazine';
+  function key(em){ return String(em).toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 120); }
+  function who(){
+    var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || null;
+    return u && u.email ? u : null;
+  }
+  function out(on){ try { if (on) localStorage.setItem('ng_sub', '1'); else localStorage.removeItem('ng_sub'); } catch(e){} }
+
+  function blockScreen(){
+    if (document.getElementById('ng-blocked')) return;
+    var d = document.createElement('div');
+    d.id = 'ng-blocked';
+    d.setAttribute('style', 'position:fixed;inset:0;z-index:2147483000;background:#12294a;color:#f5e4cc;' +
+      'display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;' +
+      'font:600 1rem/1.6 Figtree,system-ui,sans-serif');
+    d.innerHTML = '<div style="max-width:380px"><div style="font:800 1.4rem/1.3 Georgia,serif;color:#e3bd72;margin-bottom:10px">' +
+      'This account is blocked</div><p style="margin:0">You cannot read NeshamaGazine with this email. ' +
+      'If you think that is a mistake, write to NeshamaGazine and say so.</p></div>';
+    document.body.appendChild(d);
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  var asked = '';
+  function check(){
+    var u = who(); if (!u || asked === u.email) return;
+    asked = u.email;
+    fetch('https://firestore.googleapis.com/v1/projects/' + PROJ +
+          '/databases/(default)/documents/visitors/' + key(u.email) + '?key=' + FB, { cache:'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        var f = (j && j.fields) || {};
+        var blocked = (f.blocked || {}).booleanValue === true;
+        var paid    = (f.paid || {}).booleanValue === true || (f.subscriber || {}).booleanValue === true;
+        var till    = (f.paidUntil || {}).timestampValue || '';
+        var over    = !!till && new Date(till).getTime() < Date.now();
+        var live    = paid && !over && !blocked;
+        window.NG_PAID = { paid: paid, until: till, over: over, blocked: blocked, live: live };
+        try { u.subscriber = live; u.sub = live; } catch(e){}
+        out(live);
+        if (blocked) blockScreen();
+      }, function(){});
+  }
+  check();
+  document.addEventListener('DOMContentLoaded', check);
+  setInterval(check, 4000);
+
+  /* when it has run out, the subscribe screen says so instead of selling it cold */
+  setTimeout(function(){
+    if (!window.NG_SUB || !NG_SUB.show || NG_SUB.__ran) return;
+    NG_SUB.__ran = 1;
+    var was = NG_SUB.show;
+    NG_SUB.show = function(){
+      var r = was.apply(this, arguments);
+      try {
+        if (window.NG_PAID && NG_PAID.paid && NG_PAID.over){
+          var h = document.getElementById('ng-sub-h');
+          var l = document.getElementById('ng-sub-lead');
+          if (h) h.textContent = 'Your subscription ran out';
+          if (l) l.textContent = 'It ended on ' + new Date(NG_PAID.until).toLocaleDateString() +
+            '. Buy it again below and everything opens back up.';
+        }
+      } catch(e){}
+      return r;
+    };
+  }, 1800);
 })();
 </script>
 </body>
