@@ -14816,6 +14816,12 @@ window.NG_SUB = {
       '<button type="button" class="lnk" id="ngc-again">Send it again</button>' +
       '<button type="button" class="lnk" id="ngc-back2">Use a different email</button>' +
       '<p class="msg" id="ngc-m2" role="status"></p></div>' +
+      '<div data-s="owner" hidden><h2>Type the owner code</h2>' +
+      '<p class="s">This is the owner\u2019s email, so no code gets sent. Type the owner code for <span class="at" id="ngc-oat"></span>.</p>' +
+      '<input id="ngc-own" type="password" autocomplete="current-password" placeholder="Owner code">' +
+      '<button type="button" class="btn" id="ngc-ownok">Log in</button>' +
+      '<button type="button" class="lnk" id="ngc-back3">Use a different email</button>' +
+      '<p class="msg" id="ngc-m5" role="status"></p></div>' +
       '<div data-s="name" hidden><h2>One last thing</h2>' +
       '<p class="s">What should we call you?</p>' +
       '<input id="ngc-name" placeholder="First name" autocomplete="given-name">' +
@@ -14841,6 +14847,9 @@ window.NG_SUB = {
     $('ngc-check').addEventListener('click', check);
     $('ngc-done').addEventListener('click', done);
     $('ngc-back2').addEventListener('click', function(){ open('email'); });
+    $('ngc-back3').addEventListener('click', function(){ $('ngc-own').value = ''; say('ngc-m5', ''); open('email'); });
+    $('ngc-ownok').addEventListener('click', ownerIn);
+    $('ngc-own').addEventListener('keydown', function(e){ if (e.key === 'Enter') ownerIn(); });
     $('ngc-mail').addEventListener('keydown', function(e){ if (e.key === 'Enter') sendCode(); });
     $('ngc-code').addEventListener('keydown', function(e){ if (e.key === 'Enter') check(); });
     $('ngc-code').addEventListener('input', function(){ this.value = this.value.replace(/\D/g, '').slice(0, 6); });
@@ -14858,10 +14867,32 @@ window.NG_SUB = {
   function say(id, text, ok){
     var m = $(id); if (!m) return; m.textContent = text; m.className = 'msg' + (ok ? ' ok' : '');
   }
+  function isOwnerMail(em){ var L = window.NG_OWNER_EMAILS || []; return L.indexOf(String(em || '').trim().toLowerCase()) > -1; }
+  function ownerIn(){
+    if (busy) return;
+    var pw = $('ngc-own').value;
+    if (!pw){ say('ngc-m5', 'Type the owner code.'); return; }
+    if (!window.NG_OWNER_CHECK){ say('ngc-m5', 'One second, still loading.'); return; }
+    busy = true; say('ngc-m5', 'Checking\u2026', true);
+    NG_OWNER_CHECK(email, pw).then(function(r){
+      busy = false;
+      if (r !== 'owner'){ $('ngc-own').value = ''; say('ngc-m5', r === 'locked' ? 'Too many wrong tries. Locked for 15 minutes.' : 'That is not the owner code.'); return; }
+      $('ngc-own').value = ''; say('ngc-m5', '');
+      try { if (window.NG && NG.setUser) NG.setUser({ name: 'Levi Chekroun', email: email, uid: 'owner', via: 'owner' }); } catch(e){}
+      var wl = document.getElementById('ng-wall'); if (wl){ wl.__onpurpose = 0; wl.classList.remove('force'); }
+      close(); open('email'); close();
+      if (window.NG_WALL) NG_WALL();
+      navSync();
+      if (window.NG_CEO_CHOICE) NG_CEO_CHOICE();
+      if (window.NG && NG.toast) NG.toast('Welcome back, Levi!');
+    });
+  }
   function sendCode(){
     if (busy) return;
     var em = (step === 'email' ? $('ngc-mail').value : email).trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){ say('ngc-m1', 'That email does not look right.'); return; }
+    /* the owner's email: no code is emailed, the owner types the owner code instead */
+    if (isOwnerMail(em)){ email = em; $('ngc-oat').textContent = em; $('ngc-own').value = ''; say('ngc-m5', ''); open('owner'); return; }
     busy = true;
     var id = step === 'email' ? 'ngc-m1' : 'ngc-m2';
     say(id, 'Sending\u2026', true);
