@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797117969';
+window.NG_BUILD = '1797171517';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -6177,6 +6177,15 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     <p class="op-msg" id="oc-msg"></p>
   </details>
 
+  <details class="op-sec" id="op-pay-sec"><summary> Who's paying</summary>
+    <p class="op-tip">Everyone who picked a plan on the site. Square shows who actually paid: check there, then press Paid so they get every issue.</p>
+    <a class="op-try" id="op-pay-sq" href="https://app.squareup.com/dashboard/subscriptions-list" target="_blank" rel="noopener">Open Square subscriptions</a>
+    <a class="op-try" href="https://app.squareup.com/dashboard/sales/transactions" target="_blank" rel="noopener">Open Square payments</a>
+    <button type="button" class="op-try" id="op-pay-load">Refresh the list</button>
+    <ul class="op-pending" id="op-pay-list"></ul>
+    <p class="op-msg" id="op-pay-msg"></p>
+  </details>
+
   <details class="op-sec" hidden style="display:none"><summary> Meet the Team</summary>
     <label>Progress bar: <b id="ot-val">60%</b><input id="ot-range" type="range" min="0" max="100" step="5"></label>
     <label class="op-switch"><input id="ot-done" type="checkbox"> The page is finished (show the full team, no "under construction")</label>
@@ -7266,7 +7275,7 @@ html.ngc-on #ngw-form,html.ngc-on #ngw-verify,html.ngc-on .ngw-tabs{display:none
   function readStatus(){
     return api('GET', DB + '/site/status').then(function(j){
       var f = j && j.fields || {}; frozen = !!(f.frozen && f.frozen.booleanValue); fmsg = f.msg && f.msg.stringValue || '';
-      var fAt = f.at && f.at.timestampValue ? Date.parse(f.at.timestampValue) : 0; if (frozen && fAt < Date.parse('2026-11-11T00:45:21Z')) frozen = false;   // a freeze left on from before this reset no longer counts
+      var fAt = f.at && f.at.timestampValue ? Date.parse(f.at.timestampValue) : 0; if (frozen && fAt < Date.parse('2026-12-13T13:25:00Z')) frozen = false;   // a freeze left on from before this reset no longer counts (Dec 13: Sagi asked to open the site)
       soon = !!(f.soon && f.soon.booleanValue); smsg = f.soonMsg && f.soonMsg.stringValue || ''; theme = f.theme && f.theme.stringValue || 'none'; statusKnown = true; show(); freezeUI();
       if (!window.NG_YT_LOCAL && window.NG_YT_APPLY) NG_YT_APPLY('auto');
     }).catch(function(){ statusKnown = true; wall(); });
@@ -11668,7 +11677,7 @@ window.NG_BOOM = function(){
 </script>
 <!-- ===== OWNER SECRET DOOR (works on every fixing screen) ===== -->
 <script>
-/* Owner secret door: on the fixing screen, hold the gears 3 seconds (or type "neshama") and log in with your owner email + code */
+/* Owner secret door: on the fixing screen, hold the gears 3 seconds, tap them 3 times fast (phones), or type "neshama" and log in with your owner email + code */
 (function(){
   var ov = document.getElementById('ng-frozen'); if (!ov) return;
   var box = ov.querySelector('.ngf-box') || ov, door = document.createElement('form');
@@ -11680,6 +11689,8 @@ window.NG_BOOM = function(){
   function down(e){ if (!gears) return; e.preventDefault(); gears.classList.add('ngf-hold'); clearTimeout(t); t = setTimeout(function(){ gears.classList.remove('ngf-hold'); openDoor(); }, 3000); }
   function up(){ clearTimeout(t); if (gears) gears.classList.remove('ngf-hold'); }
   [gears, ov.querySelector('.fz-kick')].forEach(function(el){ if (!el) return; el.style.touchAction = 'none'; el.addEventListener('pointerdown', function(e){ e.preventDefault(); clearTimeout(t); if (gears) gears.classList.add('ngf-hold'); t = setTimeout(function(){ up(); openDoor(); }, 3000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev){ el.addEventListener(ev, up); }); el.addEventListener('contextmenu', function(e){ e.preventDefault(); }); });
+  /* on a phone: tap the gears 3 times fast */
+  var taps = []; if (gears) gears.addEventListener('pointerup', function(){ var n = Date.now(); taps = taps.filter(function(x){ return n - x < 1500; }); taps.push(n); if (taps.length >= 3){ taps = []; up(); openDoor(); } });
   var typed = '';
   document.addEventListener('keydown', function(e){ if (ov.hidden || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; typed = (typed + (e.key || '')).slice(-7).toLowerCase(); if (typed === 'neshama') openDoor(); }, true);
   door.addEventListener('submit', function(e){
@@ -14009,6 +14020,56 @@ window.addEventListener('keydown', function(e){
 #ng-sub .done{text-align:center;padding:14px 0}
 #ng-sub .done b{display:block;font:800 1.5rem/1.2 Georgia,serif;margin-bottom:8px}
 #ng-sub .crew{display:block;margin:14px auto 0;height:118px}
+/* the moving NeshamaGazine member card */
+#ng-sub .ngcard-wrap{perspective:900px;margin:4px auto 18px;max-width:340px}
+#ng-sub .ngcard{position:relative;width:100%;aspect-ratio:1.586/1;border-radius:16px;cursor:pointer;
+  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  animation:ngcFloat 5s ease-in-out infinite}
+#ng-sub .ngcard.flip{animation:none}
+#ng-sub .ngcard-face{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;border:1.5px solid #e3bd72;color:#f5e4cc;padding:16px 18px;box-sizing:border-box;
+  background:radial-gradient(120% 140% at 0% 0%,#1d3f6e 0%,#12294a 45%,#0a1729 100%);
+  box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05)}
+#ng-sub .ngcard-back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;text-align:center}
+#ng-sub .ngcard-shine{position:absolute;inset:-40%;pointer-events:none;mix-blend-mode:screen;opacity:.55;
+  background:linear-gradient(115deg,transparent 35%,rgba(227,189,114,.55) 45%,rgba(255,255,255,.35) 50%,rgba(120,200,255,.35) 55%,transparent 65%);
+  animation:ngcShine 4.5s linear infinite}
+#ng-sub .ngcard .brand{font:800 1.02rem/1 Georgia,serif;letter-spacing:.06em;color:#e3bd72}
+#ng-sub .ngcard .tag{float:right;font:800 .6rem/1 Figtree,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  padding:5px 8px;border-radius:999px;border:1px solid rgba(227,189,114,.6);color:#e3bd72}
+#ng-sub .ngcard .chip{width:42px;height:31px;border-radius:7px;margin:18px 0 0;
+  background:linear-gradient(135deg,#f3d79a,#c99a45 55%,#f1cf86);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+#ng-sub .ngcard .chip:after{content:"";display:block;margin:7px 8px;height:15px;border-radius:3px;
+  border:1px solid rgba(18,41,74,.35);border-left:0;border-right:0}
+#ng-sub .ngcard .nm{position:absolute;left:18px;bottom:36px;right:90px;font:800 1.12rem/1.15 Figtree,system-ui,sans-serif;
+  letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 1px 0 rgba(0,0,0,.4)}
+#ng-sub .ngcard .since{position:absolute;left:18px;bottom:16px;font:700 .62rem/1 Figtree,system-ui,sans-serif;
+  letter-spacing:.16em;text-transform:uppercase;color:rgba(245,228,204,.6)}
+#ng-sub .ngcard .bat{position:absolute;right:18px;bottom:16px;display:flex;align-items:center;gap:6px;
+  font:800 .58rem/1 Figtree,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,228,204,.55)}
+#ng-sub .ngcard .bat i{position:relative;width:30px;height:15px;border:2px solid currentColor;border-radius:4px;box-sizing:border-box}
+#ng-sub .ngcard .bat i:after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:5px;border-radius:0 2px 2px 0;background:currentColor}
+#ng-sub .ngcard .bat i b{position:absolute;left:1px;top:1px;bottom:1px;width:0;border-radius:2px;background:#6fd18f;transition:width .6s ease}
+#ng-sub .ngcard.charging .bat{color:#6fd18f}
+#ng-sub .ngcard.charging .bat i b{width:calc(100% - 2px);animation:ngcCharge 1.6s ease-in-out infinite}
+#ng-sub .ngcard-back .big{font:800 1.05rem/1.3 Georgia,serif;color:#e3bd72;margin:0 0 10px}
+#ng-sub .ngcard-back .list{font:700 .8rem/1.7 Figtree,system-ui,sans-serif;letter-spacing:.04em}
+#ng-sub .ngcard-hint{display:block;text-align:center;margin:8px 0 0;font:600 .72rem/1 inherit;color:rgba(245,228,204,.45)}
+@keyframes ngcFloat{0%,100%{transform:rotateX(6deg) rotateY(-10deg) translateY(0)}50%{transform:rotateX(-4deg) rotateY(10deg) translateY(-6px)}}
+@keyframes ngcShine{0%{transform:translateX(-35%)}100%{transform:translateX(35%)}}
+@keyframes ngcCharge{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#ng-sub .ngcard{animation:none}#ng-sub .ngcard-shine{animation:none}}
+/* the Recharging Station switch */
+#ng-sub .rc{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:12px 14px;border-radius:10px;
+  background:rgba(245,228,204,.05);border:1px solid rgba(245,228,204,.16);cursor:pointer;text-align:left;
+  color:#f5e4cc;font:inherit;letter-spacing:0;text-transform:none}
+#ng-sub .rc .sw{flex:0 0 auto;width:44px;height:26px;border-radius:999px;background:rgba(245,228,204,.22);position:relative;transition:background .25s}
+#ng-sub .rc .sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#f5e4cc;transition:left .25s}
+#ng-sub .rc.on .sw{background:#3e9e5f}
+#ng-sub .rc.on .sw:after{left:21px}
+#ng-sub .rc b{display:block;font:800 .95rem/1.2 inherit}
+#ng-sub .rc small{display:block;margin-top:3px;font:500 .8rem/1.4 inherit;opacity:.72}
 .sr-tag{display:inline-block;margin:3px 0 1px;padding:3px 9px;border-radius:999px;font:800 .64rem/1.25 Figtree,system-ui,sans-serif;
   letter-spacing:.07em;text-transform:uppercase;font-style:normal}
 .sr-tag.sr-lock{background:#12294a;color:#e3bd72;border:1.5px solid #e3bd72}
@@ -14028,9 +14089,28 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
 </style>
 <div id="ng-sub" role="dialog" aria-modal="true" aria-labelledby="ng-sub-h"><div class="sb">
   <h2 id="ng-sub-h">This issue is only for subscribers</h2>
-  <p class="lead" id="ng-sub-lead">Every issue, every game, on your phone and your computer.</p>
+  <p class="lead" id="ng-sub-lead">Comics, jokes, riddles, games and videos, plus Torah that's as fun as the comics. On your phone and your computer.</p>
 
   <div id="sbp">
+    <div class="ngcard-wrap">
+      <div class="ngcard" id="ngcard" role="img" aria-label="Your NeshamaGazine member card">
+        <div class="ngcard-face">
+          <div class="ngcard-shine"></div>
+          <span class="tag" id="ngcard-plan">Yearly member</span>
+          <div class="brand">NESHAMAGAZINE</div>
+          <div class="chip"></div>
+          <div class="nm" id="ngcard-name">Your name</div>
+          <div class="since" id="ngcard-since">Member since 2026</div>
+          <div class="bat" title="Recharging Station"><i><b></b></i><span id="ngcard-bat">Off</span></div>
+        </div>
+        <div class="ngcard-face ngcard-back">
+          <div class="ngcard-shine"></div>
+          <p class="big">Every issue. Every game.</p>
+          <p class="list">Comics &middot; Jokes &middot; Riddles<br>Games &middot; Videos &middot; Torah</p>
+        </div>
+      </div>
+      <span class="ngcard-hint">Tap the card to flip it</span>
+    </div>
     <div class="sbp-list" role="radiogroup" aria-label="Choose a plan">
       <button type="button" class="sbp-row on" role="radio" aria-checked="true" data-plan="year">
         <span class="dot"></span>
@@ -14043,8 +14123,12 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
         <span class="amt">$4.99<em>/month</em></span>
       </button>
     </div>
+    <button type="button" class="rc" id="sbp-rc" role="switch" aria-checked="false">
+      <span class="sw"></span>
+      <span><b>Recharging Station</b><small id="sbp-rc-t">Off — you pay once. When it runs out it stops, and you come back and pay again yourself.</small></span>
+    </button>
     <button type="button" class="sbp-cta" id="sbp-go">Continue</button>
-    <p class="sbp-fine">Cancel any time.</p>
+    <p class="sbp-fine" id="sbp-fine">You put your name, email and card on the next page. Nothing else.</p>
     <button type="button" class="sbp-not" id="sbp-not">Not now</button>
   </div>
 
@@ -14082,13 +14166,17 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
    While they are blank, choosing a plan writes the reader down and says
    "almost there" instead of pretending to take money. ------------------- */
 (function(){
-  var LINKS = { month:'', year:'' };
+  var LINKS = { month:'', year:'', one:'', month_once:'', year_once:'' };
+  var recharge = false;   /* the Recharging Station: on = renews by itself, off = pay once */
+  window.NG_SUB_RECHARGE = function(v){ if (v !== undefined) recharge = !!v; return recharge; };
+  function label(plan){ var b = plan === 'month' ? 'Monthly $4.99' : 'Yearly $49.99';
+    return b + (recharge ? ' (Recharging Station on)' : ' (pay once)'); }
   var FB = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', PROJ = 'neshamagazine';
   function $(id){ return document.getElementById(id); }
 
   fetch('/plans.json?t=' + Date.now(), { cache:'no-store' })
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(j){ if (j){ LINKS.month = String(j.month || ''); LINKS.year = String(j.year || ''); } }, function(){});
+    .then(function(j){ if (j){ LINKS.month = String(j.month || ''); LINKS.year = String(j.year || ''); LINKS.one = String(j.one || ''); LINKS.month_once = String(j.month_once || ''); LINKS.year_once = String(j.year_once || ''); } }, function(){});
 
   function who(){
     var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || null;
@@ -14101,21 +14189,60 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
       var w = { update:{ name: 'projects/' + PROJ + '/databases/(default)/documents/visitors/' + id,
           fields:{ email:{ stringValue: u.email }, name:{ stringValue: u.name || '' },
             wantSub:{ booleanValue: true }, wantPlan:{ stringValue: plan },
-            wants:{ stringValue: plan === 'month' ? 'Monthly $4.99' : 'Yearly $49.99' },
-            how:{ stringValue: 'picked a plan' },
+            wants:{ stringValue: label(plan) },
+            subAuto:{ booleanValue: plan !== 'one' && recharge },
+            how:{ stringValue: 'went to pay' },
             wantSubAt:{ timestampValue: new Date().toISOString() },
             lastSeen:{ timestampValue: new Date().toISOString() } } },
-        updateMask:{ fieldPaths:['email','name','wantSub','wantPlan','wants','how','wantSubAt','lastSeen'] } };
+        updateMask:{ fieldPaths:['email','name','wantSub','wantPlan','wants','subAuto','how','wantSubAt','lastSeen'] } };
       fetch('https://firestore.googleapis.com/v1/projects/' + PROJ + '/databases/(default)/documents:commit?key=' + FB,
         { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) }).catch(function(){});
-      if (window.NG && NG.sendEmail) NG.sendEmail('Someone picked a plan', {
-        name: u.name || '(no name)', email: u.email,
-        more:{ plan: plan === 'month' ? 'Monthly $4.99' : 'Yearly $49.99', when: new Date().toLocaleString() } });
+      /* No email here. Pressing Continue only sends them to Square; they have not paid yet.
+         The email goes out when they come back from Square, below. */
     } catch(e){}
   }
 
+  /* ---- they came back from Square -------------------------------------
+     Square sends them to neshamagazine.com/?paid=year once the payment goes
+     through, and that is the moment Levi hears about it. ---------------- */
+  (function(){
+    var m = /[?&]paid=(year|month)\b/.exec(location.search);
+    if (!m) return;
+    var plan = m[1];
+    try {
+      var c = new URL(location.href); c.searchParams.delete('paid');
+      if (history.replaceState) history.replaceState(null, '', c.pathname + c.search + c.hash);
+    } catch(e){}
+    function fire(){
+      var u = who();
+      if (!u){ setTimeout(fire, 1200); return; }
+      var when = new Date().toISOString();
+      try {
+        var id = String(u.email).toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 120);
+        var w = { update:{ name: 'projects/' + PROJ + '/databases/(default)/documents/visitors/' + id,
+            fields:{ email:{ stringValue: u.email }, name:{ stringValue: u.name || '' },
+              wantSub:{ booleanValue: true }, wantPlan:{ stringValue: plan },
+              wants:{ stringValue: label(plan) },
+              paid:{ booleanValue: true }, paidAt:{ timestampValue: when },
+              how:{ stringValue: 'came back from Square' },
+              lastSeen:{ timestampValue: when } } },
+          updateMask:{ fieldPaths:['email','name','wantSub','wantPlan','wants','paid','paidAt','how','lastSeen'] } };
+        fetch('https://firestore.googleapis.com/v1/projects/' + PROJ + '/databases/(default)/documents:commit?key=' + FB,
+          { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) }).catch(function(){});
+      } catch(e){}
+      try {
+        if (window.NG && NG.sendEmail) NG.sendEmail('Someone just paid', {
+          name: u.name || '(no name)', email: u.email,
+          more:{ plan: label(plan), when: new Date().toLocaleString(),
+                 check: 'Confirm it against the payment email from Square, then switch them on in the Radar.' } });
+      } catch(e){}
+      try { if (window.NG && NG.toast) NG.toast('Thank you! Levi has your payment.'); } catch(e){}
+    }
+    setTimeout(fire, 900);
+  })();
+
   function choose(plan){
-    var url = LINKS[plan];
+    var url = recharge ? LINKS[plan] : (LINKS[plan + '_once'] || LINKS[plan]);
     noteDown(plan);
     if (url && /^https:\/\//.test(url)){ window.location.href = url; return; }
     var which = $('sbp-which'); if (which) which.textContent = plan === 'month' ? 'monthly' : 'yearly';
@@ -14164,6 +14291,110 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
   }, 1500);
 })();
 </script>
+<script id="ng-sub-card">
+/* ---- The moving member card and the Recharging Station switch ------------
+   The card only shows the reader's name and plan. The real card number is
+   typed on Square's page, never here. ------------------------------------ */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  var NAMES = { year:'Yearly member', month:'Monthly member', one:'One issue' };
+  function who(){ var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || null; return u || null; }
+  function plan(){ var r = document.querySelector('#sbp .sbp-row.on'); return r ? r.getAttribute('data-plan') : 'year'; }
+  function on(){ return window.NG_SUB_RECHARGE ? NG_SUB_RECHARGE() : false; }
+  function draw(){
+    var card = $('ngcard'); if (!card) return;
+    var u = who(), nm = u && u.name ? String(u.name) : 'Your name';
+    $('ngcard-name').textContent = nm;
+    var p = plan(), rc = $('sbp-rc'), one = false;
+    $('ngcard-plan').textContent = NAMES[p] || 'Member';
+    if (rc) rc.hidden = one;
+    var charging = !one && on();
+    card.classList.toggle('charging', charging);
+    $('ngcard-bat').textContent = charging ? 'Recharging on' : 'Recharging off';
+    var tx = $('sbp-rc-t');
+    if (tx) tx.textContent = charging
+      ? 'On \u2014 it pays itself. Every ' + (p === 'month' ? 'month' : 'year') + ' it charges your card again on its own, so you never lose your issues. Cancel any time.'
+      : 'Off \u2014 you pay once. When the ' + (p === 'month' ? 'month' : 'year') + ' runs out it stops, and you come back and pay again yourself.';
+    if (rc){ rc.classList.toggle('on', charging); rc.setAttribute('aria-checked', charging ? 'true' : 'false'); }
+    try { $('ngcard-since').textContent = 'Member since ' + new Date().getFullYear(); } catch(e){}
+  }
+  var flipped = false;
+  function tilt(e){
+    var card = $('ngcard'); if (!card || flipped) return;
+    var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    card.style.animation = 'none';
+    card.style.transform = 'rotateX(' + (-y * 18).toFixed(1) + 'deg) rotateY(' + (x * 22).toFixed(1) + 'deg)';
+  }
+  function untilt(){ var card = $('ngcard'); if (!card || flipped) return; card.style.transform = ''; card.style.animation = ''; }
+  function hook(){
+    var card = $('ngcard'), rc = $('sbp-rc'); if (!card || card.__done) return;
+    card.__done = 1;
+    card.addEventListener('pointermove', tilt);
+    card.addEventListener('pointerleave', untilt);
+    card.addEventListener('click', function(){
+      flipped = !flipped;
+      card.classList.toggle('flip', flipped);
+      card.style.animation = flipped ? 'none' : '';
+      card.style.transform = flipped ? 'rotateY(180deg)' : '';
+    });
+    if (rc) rc.addEventListener('click', function(){ if (window.NG_SUB_RECHARGE) NG_SUB_RECHARGE(!on()); draw(); });
+    [].forEach.call(document.querySelectorAll('#sbp .sbp-row'), function(b){ b.addEventListener('click', function(){ setTimeout(draw, 0); }); });
+    draw();
+  }
+  hook(); document.addEventListener('DOMContentLoaded', hook); setTimeout(hook, 1200);
+  /* each time the screen opens, show the reader's own name on the card */
+  setInterval(function(){ var s = $('ng-sub'); if (s && s.classList.contains('on')) draw(); }, 1500);
+})();
+</script>
+<script id="ng-owner-pay">
+/* ---- Owner panel: who picked a plan, and who is marked as paid ---------- */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ var d = document.createElement('div'); d.textContent = String(s == null ? '' : s); return d.innerHTML; }
+  function when(ts){ try { return new Date(ts).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }); } catch(e){ return ''; } }
+  var PLAN = { year:'Yearly $49.99', month:'Monthly $4.99', one:'One issue $4.99' };
+  function db(){ return typeof NG_DB === 'function' ? NG_DB() : NG_DB; }
+  function load(){
+    var ul = $('op-pay-list'), m = $('op-pay-msg'); if (!ul) return;
+    if (!window.NG_API || !window.NG_DB){ m.textContent = 'Still loading. Try again in a second.'; return; }
+    ul.innerHTML = '<li class="op-tip">Loading…</li>'; m.textContent = '';
+    var all = [], next = function(pt){ return NG_API('GET', db() + '/visitors?pageSize=300' + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''), null, true)
+      .then(function(j){ all = all.concat((j && j.documents) || []); return (j && j.nextPageToken && all.length < 4000) ? next(j.nextPageToken) : all; }); };
+    next().then(function(docs){
+      var rows = docs.map(function(d){ var f = d.fields || {}; return { id: d.name.split('/').pop(), f: f,
+        at: (f.wantSubAt || {}).timestampValue || '' }; })
+        .filter(function(r){ return (r.f.wantSub || {}).booleanValue === true || (r.f.subscriber || {}).booleanValue === true; })
+        .sort(function(a, b){ return a.at < b.at ? 1 : -1; });
+      if (!rows.length){ ul.innerHTML = '<li class="op-tip">Nobody has picked a plan yet.</li>'; return; }
+      ul.innerHTML = rows.map(function(r){
+        var f = r.f, paid = (f.subscriber || {}).booleanValue === true;
+        var plan = PLAN[(f.wantPlan || {}).stringValue] || (f.wants || {}).stringValue || '';
+        var auto = (f.subAuto || {}).booleanValue === true;
+        return '<li><b>' + esc((f.name || {}).stringValue || '(no name)') + '</b> ' + esc((f.email || {}).stringValue || '') +
+          '<br><small>' + esc(plan) + (plan && (f.wantPlan || {}).stringValue !== 'one' ? (auto ? ' · Recharging Station on' : ' · pays once') : '') +
+          (r.at ? ' · picked ' + esc(when(r.at)) : '') + '</small> ' +
+          '<button type="button" class="op-try" data-paid="' + esc(r.id) + '" data-on="' + (paid ? '1' : '0') + '">' + (paid ? 'Paid ✓' : 'Mark as paid') + '</button></li>';
+      }).join('');
+    }).catch(function(e){ ul.innerHTML = ''; m.textContent = 'Could not read the list: ' + (e && e.message || 'error'); });
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-paid]'); if (!b) return;
+    var id = b.getAttribute('data-paid'), now = b.getAttribute('data-on') === '1';
+    b.disabled = true;
+    NG_API('PATCH', db() + '/visitors/' + id + '?updateMask.fieldPaths=subscriber', { fields:{ subscriber:{ booleanValue: !now } } }, true)
+      .then(function(){ b.disabled = false; b.setAttribute('data-on', now ? '0' : '1'); b.textContent = now ? 'Mark as paid' : 'Paid ✓'; })
+      .catch(function(e2){ b.disabled = false; var m = $('op-pay-msg'); if (m) m.textContent = 'Could not change that: ' + (e2 && e2.message || 'error'); });
+  });
+  function hook(){
+    var sec = $('op-pay-sec'), btn = $('op-pay-load'); if (!sec || sec.__done) return; sec.__done = 1;
+    sec.addEventListener('toggle', function(){ if (sec.open) load(); });
+    if (btn) btn.addEventListener('click', load);
+  }
+  hook(); document.addEventListener('DOMContentLoaded', hook); setTimeout(hook, 1500);
+})();
+</script>
+
+
 <script id="ng-sub-js">
 /* ---- who may read what ---------------------------------------------------- */
 window.NG_SUB = {
@@ -14808,6 +15039,12 @@ window.NG_SUB = {
       '<button type="button" class="lnk" id="ngc-again">Send it again</button>' +
       '<button type="button" class="lnk" id="ngc-back2">Use a different email</button>' +
       '<p class="msg" id="ngc-m2" role="status"></p></div>' +
+      '<div data-s="owner" hidden><h2>Type the owner code</h2>' +
+      '<p class="s">This is the owner\u2019s email, so no code gets sent. Type the owner code for <span class="at" id="ngc-oat"></span>.</p>' +
+      '<input id="ngc-own" type="password" autocomplete="current-password" placeholder="Owner code">' +
+      '<button type="button" class="btn" id="ngc-ownok">Log in</button>' +
+      '<button type="button" class="lnk" id="ngc-back3">Use a different email</button>' +
+      '<p class="msg" id="ngc-m5" role="status"></p></div>' +
       '<div data-s="name" hidden><h2>One last thing</h2>' +
       '<p class="s">What should we call you?</p>' +
       '<input id="ngc-name" placeholder="First name" autocomplete="given-name">' +
@@ -14833,6 +15070,9 @@ window.NG_SUB = {
     $('ngc-check').addEventListener('click', check);
     $('ngc-done').addEventListener('click', done);
     $('ngc-back2').addEventListener('click', function(){ open('email'); });
+    $('ngc-back3').addEventListener('click', function(){ $('ngc-own').value = ''; say('ngc-m5', ''); open('email'); });
+    $('ngc-ownok').addEventListener('click', ownerIn);
+    $('ngc-own').addEventListener('keydown', function(e){ if (e.key === 'Enter') ownerIn(); });
     $('ngc-mail').addEventListener('keydown', function(e){ if (e.key === 'Enter') sendCode(); });
     $('ngc-code').addEventListener('keydown', function(e){ if (e.key === 'Enter') check(); });
     $('ngc-code').addEventListener('input', function(){ this.value = this.value.replace(/\D/g, '').slice(0, 6); });
@@ -14850,10 +15090,32 @@ window.NG_SUB = {
   function say(id, text, ok){
     var m = $(id); if (!m) return; m.textContent = text; m.className = 'msg' + (ok ? ' ok' : '');
   }
+  function isOwnerMail(em){ var L = window.NG_OWNER_EMAILS || []; return L.indexOf(String(em || '').trim().toLowerCase()) > -1; }
+  function ownerIn(){
+    if (busy) return;
+    var pw = $('ngc-own').value;
+    if (!pw){ say('ngc-m5', 'Type the owner code.'); return; }
+    if (!window.NG_OWNER_CHECK){ say('ngc-m5', 'One second, still loading.'); return; }
+    busy = true; say('ngc-m5', 'Checking\u2026', true);
+    NG_OWNER_CHECK(email, pw).then(function(r){
+      busy = false;
+      if (r !== 'owner'){ $('ngc-own').value = ''; say('ngc-m5', r === 'locked' ? 'Too many wrong tries. Locked for 15 minutes.' : 'That is not the owner code.'); return; }
+      $('ngc-own').value = ''; say('ngc-m5', '');
+      try { if (window.NG && NG.setUser) NG.setUser({ name: 'Levi Chekroun', email: email, uid: 'owner', via: 'owner' }); } catch(e){}
+      var wl = document.getElementById('ng-wall'); if (wl){ wl.__onpurpose = 0; wl.classList.remove('force'); }
+      close(); open('email'); close();
+      if (window.NG_WALL) NG_WALL();
+      navSync();
+      if (window.NG_CEO_CHOICE) NG_CEO_CHOICE();
+      if (window.NG && NG.toast) NG.toast('Welcome back, Levi!');
+    });
+  }
   function sendCode(){
     if (busy) return;
     var em = (step === 'email' ? $('ngc-mail').value : email).trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){ say('ngc-m1', 'That email does not look right.'); return; }
+    /* the owner's email: no code is emailed, the owner types the owner code instead */
+    if (isOwnerMail(em)){ email = em; $('ngc-oat').textContent = em; $('ngc-own').value = ''; say('ngc-m5', ''); open('owner'); return; }
     busy = true;
     var id = step === 'email' ? 'ngc-m1' : 'ngc-m2';
     say(id, 'Sending\u2026', true);

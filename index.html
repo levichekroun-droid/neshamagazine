@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797117969';
+window.NG_BUILD = '1797171517';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -14130,7 +14130,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
     </div>
     <button type="button" class="rc" id="sbp-rc" role="switch" aria-checked="false">
       <span class="sw"></span>
-      <span><b>Recharging Station</b><small id="sbp-rc-t">Off: you pay once. When it runs out, nothing charges again.</small></span>
+      <span><b>Recharging Station</b><small id="sbp-rc-t">Off — you pay once. When it runs out it stops, and you come back and pay again yourself.</small></span>
     </button>
     <button type="button" class="sbp-cta" id="sbp-go">Continue</button>
     <p class="sbp-fine" id="sbp-fine">You put your name, email and card on the next page. Nothing else.</p>
@@ -14174,8 +14174,8 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
   var LINKS = { month:'', year:'', one:'', month_once:'', year_once:'' };
   var recharge = false;   /* the Recharging Station: on = renews by itself, off = pay once */
   window.NG_SUB_RECHARGE = function(v){ if (v !== undefined) recharge = !!v; return recharge; };
-  function label(plan){ var b = plan === 'month' ? 'Monthly $4.99' : plan === 'one' ? 'One issue $4.99' : 'Yearly $49.99';
-    return plan === 'one' ? b : b + (recharge ? ' (Recharging Station on)' : ' (pay once)'); }
+  function label(plan){ var b = plan === 'month' ? 'Monthly $4.99' : 'Yearly $49.99';
+    return b + (recharge ? ' (Recharging Station on)' : ' (pay once)'); }
   var FB = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', PROJ = 'neshamagazine';
   function $(id){ return document.getElementById(id); }
 
@@ -14196,20 +14196,58 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
             wantSub:{ booleanValue: true }, wantPlan:{ stringValue: plan },
             wants:{ stringValue: label(plan) },
             subAuto:{ booleanValue: plan !== 'one' && recharge },
-            how:{ stringValue: 'picked a plan' },
+            how:{ stringValue: 'went to pay' },
             wantSubAt:{ timestampValue: new Date().toISOString() },
             lastSeen:{ timestampValue: new Date().toISOString() } } },
         updateMask:{ fieldPaths:['email','name','wantSub','wantPlan','wants','subAuto','how','wantSubAt','lastSeen'] } };
       fetch('https://firestore.googleapis.com/v1/projects/' + PROJ + '/databases/(default)/documents:commit?key=' + FB,
         { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) }).catch(function(){});
-      if (window.NG && NG.sendEmail) NG.sendEmail('Someone picked a plan', {
-        name: u.name || '(no name)', email: u.email,
-        more:{ plan: label(plan), when: new Date().toLocaleString() } });
+      /* No email here. Pressing Continue only sends them to Square; they have not paid yet.
+         The email goes out when they come back from Square, below. */
     } catch(e){}
   }
 
+  /* ---- they came back from Square -------------------------------------
+     Square sends them to neshamagazine.com/?paid=year once the payment goes
+     through, and that is the moment Levi hears about it. ---------------- */
+  (function(){
+    var m = /[?&]paid=(year|month)\b/.exec(location.search);
+    if (!m) return;
+    var plan = m[1];
+    try {
+      var c = new URL(location.href); c.searchParams.delete('paid');
+      if (history.replaceState) history.replaceState(null, '', c.pathname + c.search + c.hash);
+    } catch(e){}
+    function fire(){
+      var u = who();
+      if (!u){ setTimeout(fire, 1200); return; }
+      var when = new Date().toISOString();
+      try {
+        var id = String(u.email).toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 120);
+        var w = { update:{ name: 'projects/' + PROJ + '/databases/(default)/documents/visitors/' + id,
+            fields:{ email:{ stringValue: u.email }, name:{ stringValue: u.name || '' },
+              wantSub:{ booleanValue: true }, wantPlan:{ stringValue: plan },
+              wants:{ stringValue: label(plan) },
+              paid:{ booleanValue: true }, paidAt:{ timestampValue: when },
+              how:{ stringValue: 'came back from Square' },
+              lastSeen:{ timestampValue: when } } },
+          updateMask:{ fieldPaths:['email','name','wantSub','wantPlan','wants','paid','paidAt','how','lastSeen'] } };
+        fetch('https://firestore.googleapis.com/v1/projects/' + PROJ + '/databases/(default)/documents:commit?key=' + FB,
+          { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ writes:[w] }) }).catch(function(){});
+      } catch(e){}
+      try {
+        if (window.NG && NG.sendEmail) NG.sendEmail('Someone just paid', {
+          name: u.name || '(no name)', email: u.email,
+          more:{ plan: label(plan), when: new Date().toLocaleString(),
+                 check: 'Confirm it against the payment email from Square, then switch them on in the Radar.' } });
+      } catch(e){}
+      try { if (window.NG && NG.toast) NG.toast('Thank you! Levi has your payment.'); } catch(e){}
+    }
+    setTimeout(fire, 900);
+  })();
+
   function choose(plan){
-    var url = plan === 'one' ? LINKS.one : recharge ? LINKS[plan] : (LINKS[plan + '_once'] || LINKS[plan]);
+    var url = recharge ? LINKS[plan] : (LINKS[plan + '_once'] || LINKS[plan]);
     noteDown(plan);
     if (url && /^https:\/\//.test(url)){ window.location.href = url; return; }
     var which = $('sbp-which'); if (which) which.textContent = plan === 'month' ? 'monthly' : plan === 'one' ? 'one issue' : 'yearly';
@@ -14272,16 +14310,16 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{
     var card = $('ngcard'); if (!card) return;
     var u = who(), nm = u && u.name ? String(u.name) : 'Your name';
     $('ngcard-name').textContent = nm;
-    var p = plan(), rc = $('sbp-rc'), one = p === 'one';
+    var p = plan(), rc = $('sbp-rc'), one = false;
     $('ngcard-plan').textContent = NAMES[p] || 'Member';
     if (rc) rc.hidden = one;
     var charging = !one && on();
     card.classList.toggle('charging', charging);
-    $('ngcard-bat').textContent = one ? 'Once' : charging ? 'Charging' : 'Off';
+    $('ngcard-bat').textContent = charging ? 'Recharging on' : 'Recharging off';
     var tx = $('sbp-rc-t');
     if (tx) tx.textContent = charging
-      ? 'On: when your ' + (p === 'month' ? 'month' : 'year') + ' is over, it charges again by itself, so you never lose your issues. Cancel any time.'
-      : 'Off: you pay once. When it runs out, nothing charges again.';
+      ? 'On \u2014 it pays itself. Every ' + (p === 'month' ? 'month' : 'year') + ' it charges your card again on its own, so you never lose your issues. Cancel any time.'
+      : 'Off \u2014 you pay once. When the ' + (p === 'month' ? 'month' : 'year') + ' runs out it stops, and you come back and pay again yourself.';
     if (rc){ rc.classList.toggle('on', charging); rc.setAttribute('aria-checked', charging ? 'true' : 'false'); }
     try { $('ngcard-since').textContent = 'Member since ' + new Date().getFullYear(); } catch(e){}
   }
