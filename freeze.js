@@ -131,6 +131,8 @@
         if (!j) return null;
         var f = j.fields || {};
         var on = !!(f.frozen && f.frozen.booleanValue);
+        /* the feedback page stays open while the site is frozen (Levi, Dec 14) */
+        if (/^\/(neshamagazine\/)?feedback(\/|$)/.test(location.pathname)) on = false;
         /* a freeze left on from before Dec 13 no longer counts (Sagi asked to open the site) */
         var at = f.at && f.at.timestampValue ? Date.parse(f.at.timestampValue) : 0;
         if (on && at < Date.parse('2026-12-13T13:25:00Z')) on = false;
