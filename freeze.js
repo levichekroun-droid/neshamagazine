@@ -35,8 +35,8 @@
     var css = document.createElement('style');
     css.textContent =
       '#ng-fz-wrap{position:fixed;inset:0;z-index:2147483000;background:#12294a;color:#f5e4cc;' +
-      'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;' +
-      'padding:28px max(18px,env(safe-area-inset-left,0px));text-align:center;' +
+      'display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px;' +
+      'padding:28px max(24px,env(safe-area-inset-left,0px));text-align:left;' +
       'font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}' +
       '#ng-fz-wrap svg{width:92px;height:92px}' +
       '#ng-fz-wrap .k{margin:0;font:800 .66rem/1 inherit;letter-spacing:.3em;text-transform:uppercase;color:#e3bd72;' +
@@ -71,11 +71,13 @@
     /* on a phone: tap the gears 3 times fast */
     g.style.touchAction = 'none'; g.style.webkitUserSelect = 'none'; g.style.userSelect = 'none';
     g.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    var taps = [];
-    g.addEventListener('pointerup', function () {
-      var n = Date.now(); taps = taps.filter(function (x) { return n - x < 1500; }); taps.push(n);
+    var taps = [], lastTap = 0;
+    function tap() {
+      var n = Date.now(); if (n - lastTap < 60) return; lastTap = n;
+      taps = taps.filter(function (x) { return n - x < 2500; }); taps.push(n);
       if (taps.length >= 3) { taps = []; stop(); letOwnerIn(); }
-    });
+    }
+    g.addEventListener('pointerup', tap); g.addEventListener('touchend', tap, { passive: true }); g.addEventListener('click', tap);
     return w;
   }
 

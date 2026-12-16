@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797390105';
+window.NG_BUILD = '1797428158';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -11724,8 +11724,12 @@ window.NG_BOOM = function(){
   function down(e){ if (!gears) return; e.preventDefault(); gears.classList.add('ngf-hold'); clearTimeout(t); t = setTimeout(function(){ gears.classList.remove('ngf-hold'); openDoor(); }, 3000); }
   function up(){ clearTimeout(t); if (gears) gears.classList.remove('ngf-hold'); }
   [gears, ov.querySelector('.fz-kick')].forEach(function(el){ if (!el) return; el.style.touchAction = 'none'; el.addEventListener('pointerdown', function(e){ e.preventDefault(); clearTimeout(t); if (gears) gears.classList.add('ngf-hold'); t = setTimeout(function(){ up(); openDoor(); }, 3000); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev){ el.addEventListener(ev, up); }); el.addEventListener('contextmenu', function(e){ e.preventDefault(); }); });
-  /* on a phone: tap the gears 3 times fast */
-  var taps = []; if (gears) gears.addEventListener('pointerup', function(){ var n = Date.now(); taps = taps.filter(function(x){ return n - x < 1500; }); taps.push(n); if (taps.length >= 3){ taps = []; up(); openDoor(); } });
+  /* on a phone: tap the gears 3 times (within 2.5 seconds). Counts touches and clicks, each tap once, anywhere on the gears or the line under them */
+  var taps = [], lastTap = 0;
+  function tap(){ var n = Date.now(); if (n - lastTap < 60) return; lastTap = n; taps = taps.filter(function(x){ return n - x < 2500; }); taps.push(n);
+    if (gears){ gears.classList.remove('ngf-tap'); void gears.offsetWidth; gears.classList.add('ngf-tap'); }
+    if (taps.length >= 3){ taps = []; up(); openDoor(); } }
+  [gears, ov.querySelector('.fz-kick')].forEach(function(el){ if (!el) return; el.addEventListener('pointerup', tap); el.addEventListener('touchend', tap, { passive: true }); el.addEventListener('click', tap); });
   var typed = '';
   document.addEventListener('keydown', function(e){ if (ov.hidden || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; typed = (typed + (e.key || '')).slice(-7).toLowerCase(); if (typed === 'neshama') openDoor(); }, true);
   door.addEventListener('submit', function(e){
@@ -16129,5 +16133,21 @@ window.NG_SUB = {
 })();
 
 </script>
+
+<style id="ng-fixing-left">
+/* the technician screen: everything on the left side, easy to see on a phone */
+#ng-frozen{justify-content:flex-start!important;align-items:center!important;text-align:left!important}
+#ng-frozen .ngf-box{text-align:left!important;margin:0!important;max-width:min(560px,100%)!important;padding-left:max(22px,env(safe-area-inset-left,0px))!important;padding-right:max(22px,env(safe-area-inset-right,0px))!important;box-sizing:border-box!important}
+#ng-frozen .ngf-box > *{margin-left:0!important;margin-right:0!important;text-align:left!important}
+#ng-frozen .fz-gears{display:inline-block!important;padding:10px 10px 10px 0}
+#ng-frozen .fz-gears svg{margin:0!important}
+#ng-frozen .fz-kick{justify-content:flex-start!important}
+#ng-frozen .fz-prog{width:min(360px,100%)!important}
+#ngf-door{align-items:flex-start!important;text-align:left!important}
+#ngf-door input,#ngf-door button{width:min(340px,100%)!important}
+#ngf-door b,#ngf-door p{text-align:left!important;align-self:flex-start!important;display:block;width:100%}
+#ng-frozen .fz-gears.ngf-tap svg{animation:ngfTap .3s ease-out}
+@keyframes ngfTap{40%{transform:rotate(18deg) scale(.95)}}
+</style>
 </body>
 </html>
