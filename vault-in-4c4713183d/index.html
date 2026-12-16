@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Put Issue 15 in the vault</title>
+<style>
+body{margin:0;min-height:100vh;background:#12294a;color:#f5e4cc;font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;justify-content:center;align-items:center;padding:24px;box-sizing:border-box}
+.w{width:100%;max-width:420px}
+h1{font:800 1.6rem/1.2 Georgia,serif;color:#e3bd72;margin:0 0 8px}
+p{margin:0 0 18px;opacity:.85}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:8px;border:1px solid rgba(245,228,204,.35);background:rgba(245,228,204,.07);color:#f5e4cc;font:inherit}
+button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:8px;background:#f5e4cc;color:#12294a;font:800 1.05rem/1 inherit;cursor:pointer}
+button[disabled]{opacity:.5}
+#m{margin-top:18px;font-weight:800;min-height:1.5em}
+</style></head><body><div class="w">
+<h1>Put Issue 15 in the vault</h1>
+<p>Type the master key and press the button. After that, Issue 15 opens on the site for subscribers only.</p>
+<label for="k">Master key</label>
+<input id="k" type="password" autocomplete="off" spellcheck="false">
+<button id="go">Put Issue 15 in the vault</button>
+<div id="m" role="status"></div>
+<script>
+var API = 'https://neshamagazine-api.levichekroun.workers.dev';
+var FROM = location.origin + location.pathname.replace(/\/[^\/]*$/, '');
+document.getElementById('go').onclick = async function(){
+  var k = document.getElementById('k').value.trim(), m = document.getElementById('m'), b = this;
+  if (!k){ m.textContent = 'Type the master key first.'; return; }
+  b.disabled = true; m.textContent = 'Putting it in...';
+  try {
+    var r = await fetch(API + '/owner/pull', { method:'POST', headers:{ 'content-type':'application/json', 'x-ng-owner':k },
+      body: JSON.stringify({ from: FROM, slug: 'issue-15-chanukah' }) });
+    var j = await r.json().catch(function(){ return {}; });
+    if (r.status === 401) m.textContent = 'That master key is not right.';
+    else if (j.ok) m.textContent = 'Done. Issue 15 is in the vault (' + j.pages + ' pages). Tell Claude.';
+    else m.textContent = 'It did not work: ' + (j.why || r.status);
+  } catch(e){ m.textContent = 'It did not work: ' + e.message; }
+  b.disabled = false;
+};
+</script></div></body></html>
