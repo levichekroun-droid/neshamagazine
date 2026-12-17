@@ -4,7 +4,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797466189';
+window.NG_BUILD = '1797466716';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -12816,7 +12816,7 @@ window.NG_BOOM = function(){
   function play(game){
     room.hidden = false; document.body.style.overflow = 'hidden'; promo.hidden = true; stageEl.hidden = false;
     var oldF = stageEl.querySelector('.arc-frame'); if (oldF) oldF.parentNode.removeChild(oldF);
-    if (game === 'go'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fr = document.createElement('iframe'); fr.className = 'arc-frame'; fr.title = 'NeshamaGazine Go'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.src = ((location.pathname.match(/^(.*?\/neshamagazine\/)/) || ['', ''])[1]) + 'neshamagazine-go/index.html'; stageEl.insertBefore(fr, stageEl.firstChild); fr.onload = function(){ try { fr.contentWindow.focus(); } catch(e){} }; return; }
+    if (game === 'go'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fr = document.createElement('iframe'); fr.className = 'arc-frame'; fr.title = 'NeshamaGazine Run'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.src = ((location.pathname.match(/^(.*?\/neshamagazine\/)/) || ['', ''])[1]) + 'neshamagazine-go/index.html'; stageEl.insertBefore(fr, stageEl.firstChild); fr.onload = function(){ try { fr.contentWindow.focus(); } catch(e){} }; return; }
     if (game === 'robo'){ cv.style.display = 'none'; pad.classList.remove('on'); if (window.NG_RR_OPEN) NG_RR_OPEN(room.querySelector('.arc-stage')); cur = null; return; }
     cv.style.display = ''; cur = GAMES[game]; pad.innerHTML = cur.pad || ''; pad.classList.toggle('on', !!cur.pad); fit(); cur.reset(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
@@ -13225,7 +13225,7 @@ window.NG_BOOM = function(){
       '<button type="button" class="gl-tile arc-card t2" data-g="tower"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">MAGAZINE TOWER</span><span class="gl-best" data-best="ng_mt_best"></span><span class="gl-play sm">PLAY</span></button>' +
       '<button type="button" class="gl-tile arc-card t3" data-g="press"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">PRINTING PRESS PANIC</span><span class="gl-best" data-best="ng_pp_best"></span><span class="gl-play sm">PLAY</span></button>' +
       '<button type="button" class="gl-tile arc-card t4" data-g="spy"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">SPY MISSION</span><span class="gl-best" data-best="ng_sm_best"></span><span class="gl-play sm">PLAY</span></button>' +
-      '<button type="button" class="gl-tile arc-card t5" data-g="go"><canvas width="920" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW! 3D</span><span class="gl-name">NESHAMAGAZINE GO!</span><span class="gl-best" data-best="ng_go_best"></span><span class="gl-play sm">RACE</span></button>' +
+      '<button type="button" class="gl-tile arc-card t5" data-g="go"><canvas width="920" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW! 3D</span><span class="gl-name">NESHAMAGAZINE RUN</span><span class="gl-best" data-best="ng_go_best"></span><span class="gl-play sm">RACE</span></button>' +
     '</div>';
   room.insertBefore(promo, room.firstChild);
   promo.addEventListener('click', function(e){ if (e.target.closest('.arc-home')){ exitHub(); return; } var c = e.target.closest('.arc-card'); if (c){ tune([523, 784], 50); play(c.dataset.g); } else if (e.target.closest('.gl-lock')){ snd(200, 140, .2, .05, 'square'); var l = e.target.closest('.gl-lock'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); } });
@@ -14824,7 +14824,7 @@ window.NG_SUB = {
   /* ---- the games ---------------------------------------------------------- */
   (function(){
     var NAMES = { robo:'Shimi & Mimi Runner', claw:'Claw Master', tower:'The Tower', press:'Press Room',
-                  spy:'Night Watch', go:'NeshamaGazine Go' };
+                  spy:'Night Watch', go:'NeshamaGazine Run' };
     function locked(g){ return window.NG_SUB.on && !window.NG_SUB.is()
       && window.NG_SUB.freeGames.indexOf(g) === -1; }
     function badge(){
