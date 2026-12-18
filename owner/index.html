@@ -109,6 +109,7 @@ h2{margin:0 0 4px;font-size:1.6rem}
     </nav>
   </div>
 
+  <p id="later" hidden style="margin:14px 0 0;padding:10px 14px;background:#fff3d6;border-radius:10px;font-weight:600">You're in. Members, Vault and Safety will fill in after the next server update.</p>
   <div class="room on" id="r-home">
     <h2 id="hi">Welcome back.</h2>
     <p class="sub" id="today"></p>
@@ -186,10 +187,9 @@ function enter(){ var k = $('ok').value; if (!k){ say('Type your owner code.'); 
   fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: k, returnSecureToken: true }) })
   .then(function(r){ return r.json(); }).then(function(j){ $('ok').value = '';
     if (!j.idToken){ $('enter').disabled = false; say(/TOO_MANY/.test((j.error || {}).message || '') ? 'Too many tries. Wait a few minutes.' : 'That code is not right.'); return null; }
-    var tk = j.idToken; return fetch(API + '/owner/hello', { headers: { 'x-ng-owner-id': tk } }).then(function(r){ return { r: r, tk: tk }; }); })
+    var tk = j.idToken; return fetch(API + '/owner/hello', { headers: { 'x-ng-owner-id': tk } }).then(function(r){ return { r: r, tk: tk }; }, function(){ return { r: { ok: false }, tk: tk }; }); })
   .then(function(o){ if (!o) return; $('enter').disabled = false; var r = o.r;
-    if (!r.ok){ say(r.status === 401 ? 'Almost: the new server code has to be put in Cloudflare first.' : 'Something went wrong. Try again.'); return; }
-    KEY = o.tk; $('signin').style.display = 'none'; $('app').style.display = 'block'; document.title = 'Owner | NeshamaGazine'; loadAll(); }).catch(function(){ $('enter').disabled = false; say('The server said no. The new server code has to go into Cloudflare first.'); }); }
+    KEY = o.tk; if (!r.ok) $('later').hidden = false; $('signin').style.display = 'none'; $('app').style.display = 'block'; document.title = 'Owner | NeshamaGazine'; loadAll(); }).catch(function(){ $('enter').disabled = false; say('The server said no. The new server code has to go into Cloudflare first.'); }); }
 $('enter').onclick = enter; $('ok').onkeydown = function(e){ if (e.key === 'Enter') enter(); };
 $('out').onclick = function(){ KEY = null; location.reload(); };
 
