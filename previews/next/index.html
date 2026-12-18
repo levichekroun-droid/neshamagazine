@@ -7068,7 +7068,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   window.NG_FIXING_SCREEN = fixing;
   // while the technicians (Claude) are working on the site, everyone sees the technician screen; when the work is done it loads the new version
   var base = location.pathname.indexOf('/neshamagazine/') > -1 ? location.pathname.slice(0, location.pathname.indexOf('/neshamagazine/') + 15) : '/', working = false, stepT = 0;
-  var STEPS = ['Writing the changes', 'Checking the page for mistakes', 'Testing on a computer screen and a phone screen', 'Getting the new version ready'];
+  var STEPS = ['Making the changes', 'Checking every page', 'Testing on computers and phones', 'Almost done'];
   function pass(){ try { return sessionStorage.getItem('ng_work_pass') === '1'; } catch(e){ return false; } }
   var ovRef = null;
   function lockOn(){ if (!working || pass()) return; var R = document.documentElement, ov = ovRef = document.getElementById('ng-frozen') || ovRef; if (!R.classList.contains('ng-working')) R.classList.add('ng-working'); if (ov){ if (ov.hidden) ov.hidden = false; if (ov.style.display === 'none') ov.style.display = 'flex'; if (ov.parentNode !== document.body) document.body.appendChild(ov); } }
@@ -7084,7 +7084,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     if (lg && !lg.getAttribute('src') && any) lg.src = any.src;
     if (m) m.textContent = msg || "We'll be back in a few minutes.";
     ov.hidden = false; ov.style.display = 'flex'; var k = 0, t0 = Date.now(); var pr = ov.querySelector('.fz-prog'); if (pr) pr.classList.add('fz-indet'); if (bar) bar.style.width = '';
-    function line(){ var sec = Math.floor((Date.now() - t0) / 1000); if (st) st.textContent = STEPS[k] + '\u2026  (working for ' + Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2) + ')'; }
+    function line(){ var sec = Math.floor((Date.now() - t0) / 1000); if (st) st.textContent = STEPS[k] + '\u2026'; }
     clearInterval(stepT); stepT = setInterval(function(){ if (!working) return clearInterval(stepT); if (Math.floor((Date.now() - t0) / 1000) % 5 === 0) k = (k + 1) % STEPS.length; line(); }, 1000); line();
   }
   var ghTag = '', ghVal = null, ghOff = 0;
