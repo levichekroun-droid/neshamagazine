@@ -71,7 +71,36 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a1729;color:#fff;fon
 @media (orientation:portrait) and (max-width:700px){.rot{display:block;position:fixed;left:50%;top:46%;transform:translateX(-50%);background:rgba(15,20,32,.9);border:2px solid #fff;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;white-space:nowrap;animation:fade 3s 2.5s forwards}.pos{font-size:46px}.map{width:96px;height:96px;top:calc(max(10px,env(safe-area-inset-top)) + 74px)}.box{width:62px;height:62px}.coins{width:62px;top:calc(max(12px,env(safe-area-inset-top)) + 68px)}}
 @keyframes fade{to{opacity:0}}
 @media (max-width:520px){.racers img{width:44px}.opt{min-width:74px;font-size:13px;padding:8px 7px}}
-</style></head><body>
+</style><style id="menu-clean">
+/* a cleaner menu: one column on the left, the city shows on the right */
+#menu{justify-content:flex-start;padding:max(18px,env(safe-area-inset-top)) 18px 18px max(4vw,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(8,14,30,.88) 0,rgba(8,14,30,.72) 38%,rgba(8,14,30,0) 70%)}
+#menu .panel{width:min(470px,100%);background:none;border:0;box-shadow:none;text-align:left;padding:0}
+#menu .logo{font-size:clamp(30px,4.4vw,50px);margin:0 0 14px;white-space:normal}
+#menu .me{background:none;border:0;padding:0;margin:0 0 6px}
+#menu .me img{width:44px;height:44px}
+#menu .mename b{font-size:13px;font-family:Figtree,sans-serif;font-weight:800;letter-spacing:.06em;opacity:.75}
+#menu .mename input{font-size:18px;padding:7px 10px}
+#menu .lbl{margin:14px 0 7px;opacity:.65}
+#menu .racers{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+#menu .racers::-webkit-scrollbar{display:none}
+#menu .racers button{flex:none;width:58px;padding:4px 0;background:none;border:0;font-size:0;opacity:.55;transition:opacity .2s,transform .2s}
+#menu .racers button img{width:48px;margin:0 auto;border:3px solid transparent}
+#menu .racers button.on{opacity:1;transform:translateY(-2px);font-size:12px;color:var(--gold)}
+#menu .racers button.on img{border-color:var(--gold)}
+#menu .racers button:hover{opacity:1}
+#menu .row{justify-content:flex-start;gap:6px}
+#menu .opt{border-width:2px;border-color:rgba(255,255,255,.35);padding:8px 10px;min-width:0;font-size:13px}
+#menu .opt small{display:none}
+#menu .opt.on{border-color:var(--gold)}
+#menu .opt.on small{display:block}
+#menu .play{display:block;width:100%;margin:20px 0 0;font-size:30px;padding:14px 0}
+#menu .mp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#menu .mp .sm{margin:0;flex:1}
+#menu #mpBox{flex-basis:100%;text-align:center}
+#menu .how{display:none}
+@media (max-width:700px){#menu{background:rgba(8,14,30,.86)}#menu .panel{margin:0 auto}}
+</style>
+</head><body>
 <canvas id="gl"></canvas>
 <canvas id="ink"></canvas>
 <canvas id="lines" style="position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s"></canvas>
