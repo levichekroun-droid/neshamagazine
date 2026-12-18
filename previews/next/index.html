@@ -15773,6 +15773,8 @@ window.NG_SUB = {
     /* the owner goes through the very same screens */
     if (isOwnerMail(em)){ email = em; $('ngc-code').removeAttribute('inputmode'); $('ngc-code').type = 'password'; $('ngc-code').setAttribute('autocomplete', 'off'); }
     else { $('ngc-code').setAttribute('inputmode', 'numeric'); $('ngc-code').type = 'text'; $('ngc-code').setAttribute('autocomplete', 'one-time-code'); }
+    /* the owner types the owner code here, so no email code is sent */
+    if (isOwnerMail(em)){ guarded = false; email = em; ss('ng_code', null); $('ngc-at').textContent = em; open('code'); say('ngc-m2', '', true); return; }
     busy = true;
     var id = step === 'email' ? 'ngc-m1' : 'ngc-m2';
     say(id, 'Sending\u2026', true);
