@@ -78,7 +78,7 @@ h2{margin:0 0 4px;font-size:1.6rem}
       <h1>Log in</h1>
       <p>Enter your email</p>
       <input id="em" type="email" autocomplete="email" placeholder="Your email">
-      <button class="btn wide" id="send">Send me a code</button>
+      <button class="btn wide" id="send">Next</button>
     </div>
     <div id="s2" hidden>
       <h1>Enter your code</h1>
@@ -89,8 +89,8 @@ h2{margin:0 0 4px;font-size:1.6rem}
     </div>
     <div id="s3" hidden>
       <h1>One more step</h1>
-      <p>Type your owner code.</p>
-      <input id="ok" type="password" autocomplete="off" placeholder="Owner code">
+      <p>Type your master key.</p>
+      <input id="ok" type="password" autocomplete="off" placeholder="Master key">
       <button class="btn wide" id="enter">Enter</button>
     </div>
     <div class="msg" id="smsg" role="status"></div>
@@ -172,8 +172,7 @@ function step(n){ ['s1', 's2', 's3'].forEach(function(s, i){ $(s).hidden = i !==
 
 /* step 1: email */
 function send(){ var em = $('em').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ say('Type your email.'); return; }
-  EMAIL = em; $('send').disabled = true; say('Sending\u2026');
-  post('/code/send', { email: em }).then(function(j){ $('send').disabled = false; if (j.ok || j.status === 200){ $('sentTo').textContent = 'We sent it to ' + em + '.'; step(2); } else say(j.why === 'too many' ? 'Too many tries. Wait a few minutes.' : 'That did not work. Try again.'); }, function(){ $('send').disabled = false; say('No internet. Try again.'); }); }
+  EMAIL = em; hash(em).then(function(h){ if (OWNERS.indexOf(h) < 0){ say('This page is only for the owner of NeshamaGazine.'); return; } step(3); }); }
 $('send').onclick = send; $('em').onkeydown = function(e){ if (e.key === 'Enter') send(); };
 $('again').onclick = function(){ step(1); };
 /* step 2: the emailed code */
@@ -183,10 +182,10 @@ function check(){ var c = $('cd').value.replace(/\D/g, ''); if (c.length !== 6){
     hash(EMAIL).then(function(h){ if (OWNERS.indexOf(h) < 0){ say('This page is only for the owner of NeshamaGazine.'); return; } step(3); }); }, function(){ $('check').disabled = false; say('No internet. Try again.'); }); }
 $('check').onclick = check; $('cd').onkeydown = function(e){ if (e.key === 'Enter') check(); };
 /* step 3: the owner code, checked by the server */
-function enter(){ var k = $('ok').value; if (!k){ say('Type your owner code.'); return; } $('enter').disabled = true;
+function enter(){ var k = $('ok').value; if (!k){ say('Type your master key.'); return; } $('enter').disabled = true;
   fetch(API + '/owner/hello', { headers: { 'x-ng-owner': k } }).then(function(r){ $('enter').disabled = false; $('ok').value = '';
     if (r.status === 429){ say('Locked for 15 minutes after too many wrong tries.'); return; }
-    if (!r.ok){ say('That code is not right.'); return; }
+    if (!r.ok){ say('That key is not right.'); return; }
     KEY = k; $('signin').style.display = 'none'; $('app').style.display = 'block'; document.title = 'Owner | NeshamaGazine'; loadAll(); }, function(){ $('enter').disabled = false; say('No internet. Try again.'); }); }
 $('enter').onclick = enter; $('ok').onkeydown = function(e){ if (e.key === 'Enter') enter(); };
 $('out').onclick = function(){ KEY = null; location.reload(); };
