@@ -62,18 +62,17 @@ li a b{flex:0 0 auto;font:800 .62rem/1 inherit;letter-spacing:.14em;text-transfo
       msg=document.getElementById('msg'), items=document.getElementById('items'),
       hint=document.getElementById('hint');
 
-  /* The two owner accounts, by Google account id and by address. Google checks the
+  /* The owner accounts, by account id. Google checks the
      code; this only decides who is allowed past it. Not email-verified on purpose. */
   var OWNER_IDS = ['Scr5fSOFtkRB5lFXxBdARjSE8hK2','crmFuNYvXNcNjxnrPq4w93VIJs53'];
-  var OWNER_MAIL = ['levichekroun@ulyop.com','alizahgeiger@gmail.com','alizachekroun@gmail.com'];
-  function isOwner(a){
-    return OWNER_IDS.indexOf(a.uid) > -1 ||
-           OWNER_MAIL.indexOf(String(a.email||'').toLowerCase()) > -1;
-  }
+  function isOwner(a){ return OWNER_IDS.indexOf(a.uid) > -1; }
 
   /* Previews that ship with the site. These open on claude.ai and only Levi's
      account can read them there, so the links are no use to anyone else. */
   var BUILT_IN = [
+    { title:'Next update (not live yet)', tag:'New',
+      note:'Everything I am working on, before it goes live: Shimi Runner skins, intro, space levels and moon buggy, the fixing screen wording, and the NeshamaGazine Run changes as they finish. Say go and it goes live.',
+      url:'/previews/next/' },
     { title:'Paying flow', tag:'New',
       note:'Click through what a reader sees when they pay: the crowned issue, the two prices, over to Stripe, and the crowns coming off. Marks the one step that still needs the in-between piece.',
       url:'https://claude.ai/artifact/3yywERRNWLC635aEzNqwGE' },
