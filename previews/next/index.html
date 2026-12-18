@@ -6317,7 +6317,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 
   <details class="op-sec op-keep op-danger"><summary> Emergency freeze</summary>
     <p class="op-tip">Something wrong on the site? Freeze it. Everyone sees your message instead of the website (within about 30 seconds) until you unfreeze it. "The whole website" now covers the separate pages too — Robo Rush 3D, the videos page, feedback and the QR page. You can still get in: tap the NeshamaGazine logo 3 times fast, then type your email and code.</p>
-    <select id="fz-pick"><option>We'll be back in a few minutes.</option><option>The website is getting an upgrade. Check back later!</option><option>Something big is coming… back soon!</option><option value=""> Write my own…</option></select>
+    <select id="fz-pick"><option>We're making NeshamaGazine even better. Check back in a few minutes!</option><option>The website is getting an upgrade. Check back later!</option><option>Something big is coming… back soon!</option><option value=""> Write my own…</option></select>
     <textarea id="fz-msg" rows="2" placeholder="Your message" hidden></textarea>
     <p class="fz-what-h">What do you want to freeze?</p>
     <div class="fz-what" id="fz-what">
@@ -7082,7 +7082,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     var ov = document.getElementById('ng-frozen'); if (!ov) return; working = true; document.documentElement.classList.add('ng-working'); window.NG_UPDATING = true; ov.classList.add('ng-updating');
     var m = document.getElementById('ngf-msg'), st = document.getElementById('fz-step'), bar = ov.querySelector('.fz-prog i'), lg = ov.querySelector('.fz-logo'), any = document.querySelector('a[aria-label="NeshamaGazine home"] img');
     if (lg && !lg.getAttribute('src') && any) lg.src = any.src;
-    if (m) m.textContent = msg || "We'll be back in a few minutes.";
+    if (m) m.textContent = msg || "We're making NeshamaGazine even better. Check back in a few minutes!";
     ov.hidden = false; ov.style.display = 'flex'; var k = 0, t0 = Date.now(); var pr = ov.querySelector('.fz-prog'); if (pr) pr.classList.add('fz-indet'); if (bar) bar.style.width = '';
     function line(){ var sec = Math.floor((Date.now() - t0) / 1000); if (st) st.textContent = STEPS[k] + '\u2026'; }
     clearInterval(stepT); stepT = setInterval(function(){ if (!working) return clearInterval(stepT); if (Math.floor((Date.now() - t0) / 1000) % 5 === 0) k = (k + 1) % STEPS.length; line(); }, 1000); line();
@@ -7115,8 +7115,8 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   <div class="ngf-box">
     <img class="fz-logo" alt="NeshamaGazine">
     <div class="fz-gears" id="fz-gears" aria-hidden="true"></div>
-    <p class="fz-kick"><span class="cs-dot"></span>UPDATING THE SITE</p>
-    <h2 id="ngf-msg">We'll be back in a few minutes.</h2>
+    <p class="fz-kick"><span class="cs-dot"></span>NEW THINGS ON THE WAY</p>
+    <h2 id="ngf-msg">We're making NeshamaGazine even better. Check back in a few minutes!</h2>
     <div class="fz-prog" aria-hidden="true"><i></i></div>
     <p class="fz-step" id="fz-step">Checking every page</p>
     <p class="fz-sign" hidden></p>
@@ -7292,7 +7292,7 @@ html.ngc-on #ngw-form,html.ngc-on #ngw-verify,html.ngc-on .ngw-tabs{display:none
   var frozen = false, fmsg = '', soon = false, smsg = '', theme = 'none', statusKnown = false;
   function show(){
     var ov = $('ng-frozen'), bar = $('ng-frozen-bar');
-    $('ngf-msg').textContent = (fmsg || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim() || "We'll be back in a few minutes.";
+    $('ngf-msg').textContent = (fmsg || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim() || "We're making NeshamaGazine even better. Check back in a few minutes!";
     var parts = partsOf(), whole = frozen && parts.indexOf('all') > -1;
     if (!window.NG_UPDATING) ov.hidden = !(whole || window.NG_FIX_DEMO) || isOwner(); bar.hidden = !(frozen && isOwner());
     document.documentElement.classList.toggle('ng-frozen-lock', !!(whole && !isOwner()));
@@ -7327,7 +7327,7 @@ html.ngc-on #ngw-form,html.ngc-on #ngw-verify,html.ngc-on .ngw-tabs{display:none
     countdown:{ sec:'#countdown', nav:'' },
     feedback:{ sec:'#feedback', nav:'#nav-feedback' },
     footer:{ sec:'footer.nf2', nav:'' } };
-  function fixMsg(){ return (fmsg || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim() || "We'll be back in a few minutes."; }
+  function fixMsg(){ return (fmsg || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim() || "We're making NeshamaGazine even better. Check back in a few minutes!"; }
   function techHTML(name){ if (name === PART_NAMES.story) return '<h3 class="fzp-soon">Coming soon</h3>'; return '<div class="fzp-gears">' + ($('fz-gears') ? $('fz-gears').innerHTML : '') + '</div><p class="fz-kick"><span class="cs-dot"></span>BEING UPDATED</p><h3>' + fixMsg().replace(/</g, '&lt;') + '</h3><p class="fzp-sub">' + name + ' will be back soon.</p>'; }
   function freezeParts(list){
     FROZEN_PARTS = list;
@@ -16483,12 +16483,13 @@ window.NG_SUB = {
 <style id="ng-banner-big">
 /* the new-issue banner: big and bold */
 #countdown .cd-card,.cd-card{min-height:clamp(300px,38vw,440px)!important;padding:clamp(28px,4vw,56px) max(24px,calc((100vw - 1120px)/2))!important;gap:clamp(24px,5vw,64px)!important}
-.cd-thumb{width:clamp(170px,24vw,300px)!important;transform:rotate(-5deg)!important;box-shadow:0 24px 50px rgba(0,0,0,.5),0 0 0 6px #f2c230!important;border:0!important}
-.cd-new{display:inline-block!important;margin:0 0 14px!important;background:#f2c230;color:#12294a;font:900 clamp(.9rem,1.6vw,1.15rem)/1 "Figtree",system-ui,sans-serif;letter-spacing:.2em;padding:9px 16px 8px;border-radius:999px;transform:rotate(-2deg)}
-.cd-big{font-size:clamp(2.6rem,7vw,6.2rem)!important;line-height:.92!important;letter-spacing:-.04em!important;margin:0 0 22px!important;color:#fff;text-wrap:balance}
-#cd-out .btn{font-size:clamp(1.1rem,2vw,1.45rem)!important;padding:16px 34px!important;background:#f2c230!important;color:#12294a!important;border:3px solid #fff!important;box-shadow:6px 6px 0 #fff!important;font-weight:900!important}
-#cd-out .btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #fff!important}
+.cd-thumb{width:clamp(170px,24vw,300px)!important;transform:rotate(-5deg)!important;box-shadow:0 24px 50px rgba(0,0,0,.5),0 0 0 6px #f5e4cc!important;border:0!important}
+.cd-new{display:inline-block!important;margin:0 0 14px!important;background:#f5e4cc;color:#12294a;font:900 clamp(.9rem,1.6vw,1.15rem)/1 "Figtree",system-ui,sans-serif;letter-spacing:.2em;padding:9px 16px 8px;border-radius:999px;transform:rotate(-2deg)}
+.cd-big{font-size:clamp(2.6rem,7vw,6.2rem)!important;line-height:.92!important;letter-spacing:-.04em!important;margin:0 0 22px!important;color:#f5e4cc;text-wrap:balance}
+#cd-out .btn{font-size:clamp(1.1rem,2vw,1.45rem)!important;padding:16px 34px!important;background:#f5e4cc!important;color:#12294a!important;border:3px solid #f5e4cc!important;box-shadow:6px 6px 0 rgba(245,228,204,.35)!important;font-weight:900!important}
+#cd-out .btn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 rgba(245,228,204,.35)!important}
 @media (max-width:640px){.cd-card{text-align:center}.cd-body{text-align:center!important}.cd-big{font-size:clamp(2.4rem,11vw,3.4rem)!important}}
+#countdown .cd-card,.cd-card{background:#12294a!important}
 </style>
 
 <style id="ng-reader-clean">

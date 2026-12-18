@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Log in | NeshamaGazine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#12294a;--beige:#f5e4cc;--paper:#fffaf1;--gold:#c99a45;--gold2:#e3bd72;--red:#b3262e;--line:#e3d3b8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--beige);color:var(--navy);font:16px/1.45 Figtree,system-ui,sans-serif}
+button,input{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left)) 60px}
+.logo{font:800 1.35rem Figtree,sans-serif;letter-spacing:-.01em}
+.logo b{color:var(--gold)}
+/* sign in: looks like every other login on the site */
+#signin{min-height:80vh;display:grid;place-items:center}
+.card{background:var(--paper);border-radius:16px;padding:28px;width:min(420px,100%);box-shadow:0 14px 40px -18px rgba(18,41,74,.45)}
+.card h1{margin:14px 0 4px;font-size:1.5rem}
+.card p{margin:0 0 16px;color:#3a4a63}
+.card input{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--navy)}
+.card input:focus{outline:none;border-color:var(--navy)}
+.btn{display:inline-block;border:0;border-radius:10px;background:var(--navy);color:var(--beige);font-weight:800;padding:12px 18px;cursor:pointer}
+.btn.wide{width:100%;margin-top:12px}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.line{background:transparent;color:var(--navy);border:2px solid var(--navy);padding:8px 12px}
+.btn.red{background:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{min-height:1.4em;margin-top:10px;font-weight:600;color:var(--red)}
+.link{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;padding:0;margin-top:12px}
+/* the owner side */
+#app{display:none}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--navy);padding-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tab{border:2px solid var(--navy);background:transparent;color:var(--navy);border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer}
+.tab.on{background:var(--navy);color:var(--beige)}
+.room{display:none;padding-top:22px}
+.room.on{display:block}
+h2{margin:0 0 4px;font-size:1.6rem}
+.sub{margin:0 0 18px;color:#3a4a63}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.num{background:var(--paper);border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+.num b{display:block;font-size:2.4rem;line-height:1.05}
+.num span{font-weight:600;color:#3a4a63}
+.num.alarm b{color:var(--red)}
+.panel{background:var(--paper);border-radius:14px;border:1px solid var(--line);padding:16px 18px;margin-top:16px}
+.panel h3{margin:0 0 10px;font-size:1.05rem}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .who{font-weight:800;min-width:0;overflow-wrap:anywhere;flex:1 1 220px}
+.tag{font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 9px;background:#e9dcc6}
+.tag.ok{background:#d9ecd9;color:#1f5a2a}.tag.bad{background:#f4d4d4;color:var(--red)}.tag.old{background:#eee;color:#666}
+.row .btn{padding:7px 11px;font-size:.88rem}
+.empty{color:#6b5a3a;font-style:italic}
+.search{width:100%;max-width:360px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;margin-bottom:6px}
+.drop{border:2px dashed var(--navy);border-radius:14px;padding:22px;text-align:center;background:#fffdf8;cursor:pointer}
+.drop.over{background:#f3e7d2}
+.vf{display:grid;gap:10px;max-width:520px}
+.vf label{font-weight:800}
+.vf input[type=text]{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:10px}
+.bar{height:12px;background:#eadcc3;border-radius:6px;overflow:hidden;margin-top:10px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{height:90px;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+@media (max-width:640px){.tabs{margin-left:0}.num b{font-size:2rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="signin">
+  <div class="card">
+    <div class="logo">Neshama<b>Gazine</b></div>
+    <div id="s1">
+      <h1>Log in</h1>
+      <p>Enter your email</p>
+      <input id="em" type="email" autocomplete="email" placeholder="Your email">
+      <button class="btn wide" id="send">Send me a code</button>
+    </div>
+    <div id="s2" hidden>
+      <h1>Enter your code</h1>
+      <p id="sentTo">We sent it to your email.</p>
+      <input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Your code">
+      <button class="btn wide" id="check">Log in</button>
+      <button class="link" id="again">Send a new code</button>
+    </div>
+    <div id="s3" hidden>
+      <h1>One more step</h1>
+      <p>Type your owner code.</p>
+      <input id="ok" type="password" autocomplete="off" placeholder="Owner code">
+      <button class="btn wide" id="enter">Enter</button>
+    </div>
+    <div class="msg" id="smsg" role="status"></div>
+  </div>
+</section>
+
+<section id="app">
+  <div class="top">
+    <div class="logo">Neshama<b>Gazine</b> &middot; Owner</div>
+    <nav class="tabs">
+      <button class="tab on" data-r="home">Home</button>
+      <button class="tab" data-r="members">Members</button>
+      <button class="tab" data-r="vault">Vault</button>
+      <button class="tab" data-r="safety">Safety</button>
+      <button class="tab" id="out">Log out</button>
+    </nav>
+  </div>
+
+  <div class="room on" id="r-home">
+    <h2 id="hi">Welcome back.</h2>
+    <p class="sub" id="today"></p>
+    <div class="nums">
+      <div class="num"><b id="nLive">–</b><span>paying members</span></div>
+      <div class="num"><b id="nOver">–</b><span>ran out</span></div>
+      <div class="num" id="cBlk"><b id="nBlk">–</b><span>blocked</span></div>
+      <div class="num" id="cNew"><b id="nNew">–</b><span>new alarms</span></div>
+      <div class="num"><b id="nIss">–</b><span>issues in the vault</span></div>
+    </div>
+    <div class="panel"><h3>Latest alarms</h3><div class="rows" id="homeAl"></div></div>
+  </div>
+
+  <div class="room" id="r-members">
+    <h2>Members</h2>
+    <p class="sub">Everyone who paid or was blocked.</p>
+    <input class="search" id="mq" placeholder="Search by email">
+    <div class="panel"><h3>Add someone by hand</h3>
+      <div class="row"><input class="search" id="addEm" placeholder="Their email" style="margin:0"><button class="btn" data-add="month">Give a month</button><button class="btn" data-add="year">Give a year</button></div>
+    </div>
+    <div class="panel"><div class="rows" id="mlist"></div></div>
+  </div>
+
+  <div class="room" id="r-vault">
+    <h2>Vault</h2>
+    <p class="sub">Put a new issue in the vault. Only members can read what's in here.</p>
+    <div class="vf">
+      <label for="vt">Issue name</label>
+      <input type="text" id="vt" placeholder="Issue 17 Tu B'Shvat">
+      <label>The PDF</label>
+      <label class="drop" id="drop" for="vfile"><b>Drop the PDF here</b><br><span>or tap to pick it</span></label>
+      <input type="file" id="vfile" accept="application/pdf" hidden>
+      <button class="btn gold" id="vgo" disabled>Put it in the vault</button>
+      <div class="bar" id="vbar"><i></i></div>
+      <div class="msg" id="vmsg" style="color:var(--navy)"></div>
+      <div class="thumbs" id="vth"></div>
+    </div>
+    <div class="panel"><h3>Already in the vault</h3><div class="rows" id="vlist"></div></div>
+  </div>
+
+  <div class="room" id="r-safety">
+    <h2>Safety</h2>
+    <p class="sub">Fake payments and other alarms. Blocked people can't read until you let them in.</p>
+    <div class="panel"><div class="rows" id="alist"></div></div>
+  </div>
+</div>
+</section>
+
+<script>
+(function(){
+var API = 'https://neshamagazine-api.levichekroun.workers.dev';
+var OWNERS = ['c9254b0740e2b4b1b875be0f54dc3927403b200d13a8386e99ad58f7f51b1410', '4d5ac880ac534c535ddf74ea2071adda25411f51cfcd9bf36dd6aea0de145624', '9cd3ba9d7b0cda2154975f123f8d9af80ef0daf754d58729fe14925889a8a058'];
+var KEY = null, EMAIL = '', MEMBERS = [], ALERTS = [];
+function $(id){ return document.getElementById(id); }
+function say(t, el){ (el || $('smsg')).textContent = t || ''; }
+function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function hash(t){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){ return [].map.call(new Uint8Array(b), function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+function post(path, body, own){ var h = { 'content-type': 'application/json' }; if (own) h['x-ng-owner'] = KEY; return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }).then(function(r){ return r.json().then(function(j){ j.status = r.status; return j; }, function(){ return { ok: false, status: r.status }; }); }); }
+function get(path){ return fetch(API + path, { headers: { 'x-ng-owner': KEY } }).then(function(r){ return r.json(); }); }
+function step(n){ ['s1', 's2', 's3'].forEach(function(s, i){ $(s).hidden = i !== n - 1; }); say(''); var f = $(['em', 'cd', 'ok'][n - 1]); setTimeout(function(){ f.focus(); }, 30); }
+
+/* step 1: email */
+function send(){ var em = $('em').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ say('Type your email.'); return; }
+  EMAIL = em; $('send').disabled = true; say('Sending\u2026');
+  post('/code/send', { email: em }).then(function(j){ $('send').disabled = false; if (j.ok || j.status === 200){ $('sentTo').textContent = 'We sent it to ' + em + '.'; step(2); } else say(j.why === 'too many' ? 'Too many tries. Wait a few minutes.' : 'That did not work. Try again.'); }, function(){ $('send').disabled = false; say('No internet. Try again.'); }); }
+$('send').onclick = send; $('em').onkeydown = function(e){ if (e.key === 'Enter') send(); };
+$('again').onclick = function(){ step(1); };
+/* step 2: the emailed code */
+function check(){ var c = $('cd').value.replace(/\D/g, ''); if (c.length !== 6){ say('Type the 6 numbers.'); return; } $('check').disabled = true;
+  post('/code/check', { email: EMAIL, code: c }).then(function(j){ $('check').disabled = false;
+    if (!j.ok){ say(j.why === 'expired' ? 'That code ran out. Send a new one.' : j.why === 'too many' ? 'Too many tries. Send a new code.' : 'That code is not right.'); return; }
+    hash(EMAIL).then(function(h){ if (OWNERS.indexOf(h) < 0){ say('This page is only for the owner of NeshamaGazine.'); return; } step(3); }); }, function(){ $('check').disabled = false; say('No internet. Try again.'); }); }
+$('check').onclick = check; $('cd').onkeydown = function(e){ if (e.key === 'Enter') check(); };
+/* step 3: the owner code, checked by the server */
+function enter(){ var k = $('ok').value; if (!k){ say('Type your owner code.'); return; } $('enter').disabled = true;
+  fetch(API + '/owner/hello', { headers: { 'x-ng-owner': k } }).then(function(r){ $('enter').disabled = false; $('ok').value = '';
+    if (r.status === 429){ say('Locked for 15 minutes after too many wrong tries.'); return; }
+    if (!r.ok){ say('That code is not right.'); return; }
+    KEY = k; $('signin').style.display = 'none'; $('app').style.display = 'block'; document.title = 'Owner | NeshamaGazine'; loadAll(); }, function(){ $('enter').disabled = false; say('No internet. Try again.'); }); }
+$('enter').onclick = enter; $('ok').onkeydown = function(e){ if (e.key === 'Enter') enter(); };
+$('out').onclick = function(){ KEY = null; location.reload(); };
+
+/* rooms */
+[].forEach.call(document.querySelectorAll('.tab[data-r]'), function(b){ b.onclick = function(){ [].forEach.call(document.querySelectorAll('.tab[data-r]'), function(x){ x.classList.toggle('on', x === b); }); [].forEach.call(document.querySelectorAll('.room'), function(r){ r.classList.toggle('on', r.id === 'r-' + b.dataset.r); }); }; });
+function day(t){ return t ? new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''; }
+function when(t){ return t ? new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; }
+function loadAll(){ var h = new Date().getHours(); $('hi').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Levi.'; $('today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); loadMembers(); loadAlerts(); loadVault(); }
+
+function loadMembers(){ get('/owner/members').then(function(j){ MEMBERS = (j && j.members) || []; drawMembers();
+  $('nLive').textContent = MEMBERS.filter(function(m){ return m.live; }).length; $('nOver').textContent = MEMBERS.filter(function(m){ return m.over; }).length;
+  var b = MEMBERS.filter(function(m){ return m.blocked; }).length; $('nBlk').textContent = b; $('cBlk').classList.toggle('alarm', b > 0); }); }
+function drawMembers(){ var q = $('mq').value.trim().toLowerCase(), list = MEMBERS.filter(function(m){ return (m.paid || m.blocked) && (!q || m.email.indexOf(q) > -1); });
+  list.sort(function(a, b){ return (b.until || 0) - (a.until || 0); });
+  $('mlist').innerHTML = list.length ? list.map(function(m){ var st = m.blocked ? '<span class="tag bad">Blocked</span>' : m.live ? '<span class="tag ok">' + (m.plan === 'month' ? 'Monthly' : 'Yearly') + '</span>' : '<span class="tag old">Ran out</span>';
+    return '<div class="row"><span class="who">' + esc(m.email) + '</span>' + st + '<span>' + (m.until ? 'until ' + day(m.until) : '') + '</span>' +
+      '<button class="btn line" data-e="' + esc(m.email) + '" data-a="month">+ Month</button>' + (m.blocked ? '<button class="btn" data-e="' + esc(m.email) + '" data-a="unblock">Unblock</button>' : '<button class="btn red" data-e="' + esc(m.email) + '" data-a="block">Block</button>') + '</div>'; }).join('') : '<p class="empty">No members yet.</p>'; }
+$('mq').oninput = drawMembers;
+function act(email, a){ var p = a === 'block' ? post('/owner/block', { email: email, on: true }, 1) : a === 'unblock' ? post('/owner/block', { email: email, on: false }, 1) : post('/owner/paid', { email: email, plan: a === 'year' ? 'year' : 'month' }, 1); return p.then(function(){ loadMembers(); loadAlerts(); }); }
+document.addEventListener('click', function(e){ var b = e.target.closest('button[data-a]'); if (b){ b.disabled = true; act(b.dataset.e, b.dataset.a); }
+  var ad = e.target.closest('button[data-add]'); if (ad){ var em = $('addEm').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return; act(em, ad.dataset.add).then(function(){ $('addEm').value = ''; }); } });
+
+function loadAlerts(){ get('/owner/alerts').then(function(j){ ALERTS = (j && j.alerts) || []; var nw = ALERTS.filter(function(a){ return a.isNew; }).length; $('nNew').textContent = nw; $('cNew').classList.toggle('alarm', nw > 0);
+  function row(a){ var em = a.email || ''; return '<div class="row"><span class="who">' + esc(a.what || a.why || a.title || 'Alarm') + (em ? ' &middot; ' + esc(em) : '') + '</span><span>' + when(a.at) + '</span>' + (a.isNew ? '<span class="tag bad">New</span>' : '') + (em && a.now && a.now.blocked ? '<button class="btn" data-e="' + esc(em) + '" data-a="unblock">Unblock</button>' : '') + '</div>'; }
+  $('alist').innerHTML = ALERTS.length ? ALERTS.map(row).join('') : '<p class="empty">No alarms. All quiet.</p>';
+  $('homeAl').innerHTML = ALERTS.length ? ALERTS.slice(0, 5).map(row).join('') : '<p class="empty">No alarms. All quiet.</p>'; }); }
+document.querySelector('.tab[data-r="safety"]').addEventListener('click', function(){ fetch(API + '/owner/alerts', { method: 'POST', headers: { 'x-ng-owner': KEY } }).then(function(){ $('nNew').textContent = '0'; $('cNew').classList.remove('alarm'); }); });
+
+function loadVault(){ get('/owner/issues').then(function(j){ var all = (j && j.issues) || [], metas = {}; ((j && j.metas) || []).forEach(function(m){ metas[m.slug] = m; }); $('nIss').textContent = all.length;
+  $('vlist').innerHTML = all.length ? all.sort().map(function(s){ var m = metas[s]; return '<div class="row"><span class="who">' + esc(m ? m.title : s) + '</span>' + (m ? '<span>' + m.pages + ' pages &middot; ' + day(m.at) + '</span>' : '') + '</div>'; }).join('') : '<p class="empty">Nothing in the vault yet.</p>'; }); }
+
+/* vault: the PDF is turned into page pictures right here, then sent in */
+var PDF = null;
+function pick(f){ if (!f || !/pdf$/i.test(f.type || f.name)){ say('That has to be a PDF.', $('vmsg')); return; } PDF = f; $('drop').innerHTML = '<b>' + esc(f.name) + '</b><br><span>Ready</span>'; $('vgo').disabled = false; say('', $('vmsg')); }
+$('vfile').onchange = function(){ pick(this.files[0]); };
+['dragover', 'dragenter'].forEach(function(t){ $('drop').addEventListener(t, function(e){ e.preventDefault(); $('drop').classList.add('over'); }); });
+['dragleave', 'drop'].forEach(function(t){ $('drop').addEventListener(t, function(e){ e.preventDefault(); $('drop').classList.remove('over'); if (t === 'drop') pick(e.dataTransfer.files[0]); }); });
+function slugOf(t){ return t.toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60); }
+function pdfLib(){ return new Promise(function(ok, bad){ if (window.pdfjsLib) return ok(); var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = function(){ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(); }; s.onerror = bad; document.head.appendChild(s); }); }
+$('vgo').onclick = function(){ var title = $('vt').value.trim(); if (!title){ say('Give the issue a name first.', $('vmsg')); $('vt').focus(); return; } if (!PDF) return;
+  var slug = slugOf(title), bar = $('vbar'), fill = bar.firstChild, pages = []; $('vgo').disabled = true; bar.style.display = 'block'; $('vth').innerHTML = ''; say('Opening the PDF\u2026', $('vmsg'));
+  pdfLib().then(function(){ return PDF.arrayBuffer(); }).then(function(buf){ return pdfjsLib.getDocument({ data: buf }).promise; }).then(function(doc){
+    var n = doc.numPages, i = 0;
+    function next(){ i++; if (i > n) return Promise.resolve();
+      return doc.getPage(i).then(function(pg){ var v0 = pg.getViewport({ scale: 1 }), sc = 1100 / v0.width, v = pg.getViewport({ scale: sc }), c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+        return pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise.then(function(){ var d = c.toDataURL('image/webp', .82); if (d.indexOf('data:image/webp') !== 0) d = c.toDataURL('image/jpeg', .85); pages.push(d);
+          if (i <= 6){ var im = new Image(); im.src = d; $('vth').appendChild(im); } fill.style.width = (i / n * 80) + '%'; say('Page ' + i + ' of ' + n + '\u2026', $('vmsg')); return next(); }); }); }
+    return next(); }).then(function(){ say('Locking it in the vault\u2026', $('vmsg')); fill.style.width = '90%'; return post('/owner/issue', { slug: slug, title: title, pages: pages }, 1); })
+  .then(function(j){ fill.style.width = '100%'; $('vgo').disabled = false;
+    if (j && j.ok){ say(title + ' is in the vault (' + j.pages + ' pages).', $('vmsg')); PDF = null; $('vt').value = ''; $('drop').innerHTML = '<b>Drop the PDF here</b><br><span>or tap to pick it</span>'; $('vgo').disabled = true; loadVault(); }
+    else say('That did not work' + (j && j.why ? ': ' + j.why : '') + '. Try again.', $('vmsg')); })
+  .catch(function(){ $('vgo').disabled = false; say('Could not read that PDF. Try again.', $('vmsg')); }); };
+step(1);
+})();
+</script>
+</body>
+</html>
