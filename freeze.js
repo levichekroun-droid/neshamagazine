@@ -16,7 +16,7 @@
   var KEY = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg';
   var DOC = 'https://firestore.googleapis.com/v1/projects/' + PROJ +
             '/databases/(default)/documents/site/status?key=' + KEY;
-  var DEFAULT_MSG = "We're fixing something. Back very soon!";
+  var DEFAULT_MSG = "We're making NeshamaGazine even better. Check back in a few minutes!";
 
   var shown = false, msg = DEFAULT_MSG, owner = false;
   try { owner = sessionStorage.getItem('ng_fz_owner') === '1'; } catch (e) {}
@@ -56,9 +56,9 @@
     w.setAttribute('role', 'status');
     w.innerHTML =
       '<div id="ng-fz-gears">' + GEARS + '</div>' +
-      '<p class="k"><i></i>Technician team at work</p>' +
+      '<p class="k"><i></i>New things on the way</p>' +
       '<h2 id="ng-fz-msg"></h2>' +
-      '<p class="s">This page will come back on its own the moment it is ready. Nothing is lost.</p>' +
+      '<p class="s">This page comes back by itself when it's ready.</p>' +
       '<a class="h" href="/">Back to NeshamaGazine</a>';
     document.body.appendChild(w);
 
