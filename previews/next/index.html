@@ -13039,7 +13039,7 @@ window.NG_BOOM = function(){
   function play(game){
     room.hidden = false; document.body.style.overflow = 'hidden'; promo.hidden = true; stageEl.hidden = false;
     var oldF = stageEl.querySelector('.arc-frame'); if (oldF) oldF.parentNode.removeChild(oldF);
-    if (game === 'go'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fr = document.createElement('iframe'); fr.className = 'arc-frame'; fr.title = 'NeshamaGazine Run'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.src = ((location.pathname.match(/^(.*?\/neshamagazine\/)/) || ['', ''])[1]) + 'neshamagazine-go/index.html'; stageEl.insertBefore(fr, stageEl.firstChild); fr.onload = function(){ try { fr.contentWindow.focus(); } catch(e){} }; return; }
+    if (game === 'go'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fr = document.createElement('iframe'); fr.className = 'arc-frame'; fr.title = 'NeshamaGazine Run'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.src = ((location.pathname.match(/^(.*?\/neshamagazine\/)/) || ['', ''])[1]) ; fr.src = '/previews/next/go/index.html'; stageEl.insertBefore(fr, stageEl.firstChild); fr.onload = function(){ try { fr.contentWindow.focus(); } catch(e){} }; return; }
     if (game === 'robo'){ cv.style.display = 'none'; pad.classList.remove('on'); if (window.NG_RR_OPEN) NG_RR_OPEN(room.querySelector('.arc-stage')); cur = null; return; }
     cv.style.display = ''; cur = GAMES[game]; pad.innerHTML = cur.pad || ''; pad.classList.toggle('on', !!cur.pad); fit(); cur.reset(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
