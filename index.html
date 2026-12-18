@@ -15573,8 +15573,8 @@ window.NG_SUB = {
     var em = (step === 'email' ? $('ngc-mail').value : email).trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){ say('ngc-m1', 'That email does not look right.'); return; }
     /* the owner goes through the very same screens */
-    if (isOwnerMail(em)){ email = em; $('ngc-code').removeAttribute('inputmode'); }
-    else $('ngc-code').setAttribute('inputmode', 'numeric');
+    if (isOwnerMail(em)){ email = em; $('ngc-code').removeAttribute('inputmode'); $('ngc-code').type = 'password'; $('ngc-code').setAttribute('autocomplete', 'off'); }
+    else { $('ngc-code').setAttribute('inputmode', 'numeric'); $('ngc-code').type = 'text'; $('ngc-code').setAttribute('autocomplete', 'one-time-code'); }
     busy = true;
     var id = step === 'email' ? 'ngc-m1' : 'ngc-m2';
     say(id, 'Sending\u2026', true);
