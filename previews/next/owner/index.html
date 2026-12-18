@@ -189,7 +189,7 @@ function enter(){ var k = $('ok').value; if (!k){ say('Type your owner code.'); 
     var tk = j.idToken; return fetch(API + '/owner/hello', { headers: { 'x-ng-owner-id': tk } }).then(function(r){ return { r: r, tk: tk }; }); })
   .then(function(o){ if (!o) return; $('enter').disabled = false; var r = o.r;
     if (!r.ok){ say(r.status === 401 ? 'Almost: the new server code has to be put in Cloudflare first.' : 'Something went wrong. Try again.'); return; }
-    KEY = o.tk; $('signin').style.display = 'none'; $('app').style.display = 'block'; document.title = 'Owner | NeshamaGazine'; loadAll(); }).catch(function(){ $('enter').disabled = false; say('No internet. Try again.'); }); }
+    KEY = o.tk; $('signin').style.display = 'none'; $('app').style.display = 'block'; document.title = 'Owner | NeshamaGazine'; loadAll(); }).catch(function(){ $('enter').disabled = false; say('The server said no. The new server code has to go into Cloudflare first.'); }); }
 $('enter').onclick = enter; $('ok').onkeydown = function(e){ if (e.key === 'Enter') enter(); };
 $('out').onclick = function(){ KEY = null; location.reload(); };
 
