@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797560337';
+window.NG_BUILD = '1797560915';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -12809,7 +12809,7 @@ window.NG_BOOM = function(){
       [-1, 1].forEach(function(sd){ g.save(); g.translate(x + sd * 22, y + 26); g.rotate(sd * a); o.rr(-5, 0, 10, 40, 4); g.fill(); g.stroke(); g.translate(0, 38); g.rotate(-sd * .9); o.rr(-4, -2, 8, 16, 3); g.fill(); g.stroke(); g.restore(); });
       var hg = g.createLinearGradient(0, y, 0, y + 34); hg.addColorStop(0, '#d7dde6'); hg.addColorStop(1, '#8a96a8'); g.fillStyle = hg; o.rr(x - 34, y, 68, 34, 8); g.fill(); g.strokeStyle = NAV; g.lineWidth = 3; g.stroke();
       g.save(); o.rr(x - 34, y, 68, 34, 8); g.clip(); g.fillStyle = '#f2c230'; g.fillRect(x - 34, y + 25, 68, 9); g.fillStyle = NAV; for (var k = -44; k < 44; k += 11){ g.beginPath(); g.moveTo(x + k, y + 34); g.lineTo(x + k + 5, y + 34); g.lineTo(x + k + 14, y + 25); g.lineTo(x + k + 9, y + 25); g.fill(); } g.restore();
-      g.fillStyle = Math.floor(t * 3) % 2 ? '#e4493c' : '#8a3a33'; g.beginPath(); g.arc(x - 20, y + 12, 4.5, 0, 7); g.fill(); g.fillStyle = NAV; g.font = '11px ' + FONT; g.textAlign = 'center'; g.fillText('SHIMI', x + 8, y + 16);
+      g.fillStyle = Math.floor(t * 3) % 2 ? '#e4493c' : '#8a3a33'; g.beginPath(); g.arc(x - 20, y + 12, 4.5, 0, 7); g.fill(); g.fillStyle = NAV; g.font = '11px ' + FONT; g.textAlign = 'center'; g.fillText('ROBO', x + 8, y + 16);
     };
     o.belt = function(W, y, H, sc){ var off = sc % 44; g.fillStyle = '#2d343e'; g.fillRect(0, y, W, 26); g.fillStyle = '#4a5462'; for (var r = -44; r < W + 44; r += 44) g.fillRect(r - off + 30, y, 4, 26); g.fillStyle = '#c3cad3'; g.fillRect(0, y + 26, W, 3); g.fillStyle = '#8f99a6'; g.fillRect(0, y + 29, W, 17); g.fillStyle = '#5b6573'; g.fillRect(0, y + 46, W, 14); g.fillStyle = '#3a424d'; g.fillRect(0, y + 60, W, H - y - 60); for (var v = 16 - off; v < W; v += 44){ g.fillStyle = '#e3e7ec'; g.beginPath(); g.arc(v, y + 37, 2.8, 0, 7); g.fill(); } };
     o.box = function(x, y, w, h, c){ var cg = g.createLinearGradient(0, y, 0, y + h); cg.addColorStop(0, '#d4a36c'); cg.addColorStop(1, '#a97b48'); g.fillStyle = cg; o.rr(x, y, w, h, 4); g.fill(); g.strokeStyle = 'rgba(18,41,74,.55)'; g.lineWidth = 2; g.stroke(); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x + w - 8, y + 3, 5, h - 6); if (c && c.complete && c.naturalWidth){ var cw = w - 14, ch = Math.min(h - 16, cw * 1.3); g.drawImage(c, x + 7, y + 10, cw, ch); g.strokeStyle = NAV; g.lineWidth = 1.4; g.strokeRect(x + 7, y + 10, cw, ch); } g.fillStyle = 'rgba(255,250,235,.75)'; g.fillRect(x + w / 2 - 6, y - 1, 12, 9); };
@@ -12864,8 +12864,8 @@ window.NG_BOOM = function(){
   cv.addEventListener('pointermove', function(e){ if (cur && cur.move && !paused) cur.move(pt(e), e.buttons); });
   pad.addEventListener('pointerdown', function(e){ var b = e.target.closest('button'); if (!b || !cur || paused) return; e.preventDefault(); cur.key(b.dataset.k, true); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev){ pad.addEventListener(ev, function(e){ var b = e.target.closest && e.target.closest('button'); if (cur && b) cur.key(b.dataset.k, false); }); });
-  window.addEventListener('keydown', function(e){ if (!room.hidden && !cur && !promo.hidden && e.key === 'Escape'){ exitHub(); return; } if (room.hidden || !cur) return; if (e.key === 'p' || e.key === 'P' || (e.key === 'Escape' && (paused || canPause()))){ e.preventDefault(); e.stopPropagation(); if (!e.repeat) setPause(!paused); return; } if (paused){ if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); setPause(false); } return; } if (e.key === 'Escape'){ close(); return; } var map = { ArrowLeft: 'left', ArrowRight: 'right', ' ': 'act', Enter: 'act', ArrowDown: 'act', ArrowUp: 'act', b: 'b', B: 'b' }, k = map[e.key]; if (!k) return; e.preventDefault(); e.stopPropagation(); if (e.repeat && k === 'act') return; cur.key(k, true); }, true);
-  window.addEventListener('keyup', function(e){ if (room.hidden || !cur) return; var map = { ArrowLeft: 'left', ArrowRight: 'right', ' ': 'act', Enter: 'act', ArrowDown: 'act', ArrowUp: 'act' }, k = map[e.key]; if (k) cur.key(k, false); }, true);
+  window.addEventListener('keydown', function(e){ if (!room.hidden && !cur && !promo.hidden && e.key === 'Escape'){ exitHub(); return; } if (room.hidden || !cur) return; if (e.key === 'p' || e.key === 'P' || (e.key === 'Escape' && (paused || canPause()))){ e.preventDefault(); e.stopPropagation(); if (!e.repeat) setPause(!paused); return; } if (paused){ if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); setPause(false); } return; } if (e.key === 'Escape'){ close(); return; } var map = { ArrowLeft: 'left', ArrowRight: 'right', ' ': 'act', Enter: 'act', ArrowDown: 'act', ArrowUp: 'act', b: 'b', B: 'b', j: 'j', J: 'j', d: 'd', D: 'd' }, k = map[e.key]; if (!k) return; e.preventDefault(); e.stopPropagation(); if (e.repeat && k === 'act') return; cur.key(k, true); }, true);
+  window.addEventListener('keyup', function(e){ if (room.hidden || !cur) return; var map = { ArrowLeft: 'left', ArrowRight: 'right', ' ': 'act', Enter: 'act', ArrowDown: 'act', ArrowUp: 'act', b: 'b', B: 'b', j: 'j', J: 'j', d: 'd', D: 'd' }, k = map[e.key]; if (k) cur.key(k, false); }, true);
 
   // ---------- GAME 2: CLAW MASTER ----------
   var CM = { pad: '<button type="button" data-k="left">&#9664;</button><button type="button" class="big" data-k="act">DROP</button><button type="button" data-k="right">&#9654;</button>' };
@@ -12913,53 +12913,108 @@ window.NG_BOOM = function(){
         D.txt(String(S.sc), 20, 90, 34, BEI, 'left'); D.txt('LEVEL ' + S.lv, 20, 118, 18, GOLD, 'left');
         var tw = Math.min(300, W * .35), tx = W / 2 - tw / 2; D.txt(Math.ceil(S.t) + 's', W / 2, 84, 26, S.t < 10 ? '#e4493c' : BEI); g.fillStyle = NAV; D.rr(tx, 92, tw, 12, 6); g.fill(); g.fillStyle = S.t < 10 ? '#e4493c' : BEI; D.rr(tx + 2, 94, Math.max(6, (tw - 4) * Math.min(1, S.t / 90)), 8, 4); g.fill();
       }
-      if (mode === 'title'){ g.fillStyle = 'rgba(8,20,38,.55)'; g.fillRect(0, 0, W, H); D.logo('CLAW MASTER', W / 2, H * .3, Math.min(70, W * .085), 'A NESHAMAGAZINE GAME'); D.claw(W / 2, H * .42 + Math.sin(t * 2) * 6, .6 + Math.sin(t * 3) * .4, t);
-        D.button(W / 2 - 100, H * .66, 200, 52, 'PLAY', start, { gold: true, size: 26 }); D.txt('Grab the magazine on the card. Wrong one costs time!', W / 2, H - 46, 16, BEI); D.txt('LEFT / RIGHT move   |   SPACE drop   |   or tap where to drop', W / 2, H - 22, 14, GOLD); D.txt('BEST ' + best, W - 20, 30, 18, GOLD, 'right'); }
+      if (mode === 'title'){ g.fillStyle = 'rgba(8,20,38,.55)'; g.fillRect(0, 0, W, H); D.logo('ROBO CLAW', W / 2, H * .3, Math.min(70, W * .085), 'A NESHAMAGAZINE GAME'); D.claw(W / 2, H * .42 + Math.sin(t * 2) * 6, .6 + Math.sin(t * 3) * .4, t);
+        D.button(W / 2 - 100, H * .66, 200, 52, 'PLAY', start, { gold: true, size: 26 }); D.txt('Grab the magazine shown on the card. The wrong one costs time.', W / 2, H - 46, 16, BEI); D.txt('Arrows to move, Space to drop. Or tap where to drop.', W / 2, H - 22, 14, GOLD); D.txt('BEST ' + best, W - 20, 30, 18, GOLD, 'right'); }
       if (mode === 'over'){ g.fillStyle = 'rgba(8,20,38,.75)'; g.fillRect(0, 0, W, H); D.txt("TIME'S UP!", W / 2, H * .24, 54, '#e4493c'); D.txt(S.nb ? 'NEW HIGH SCORE!' : 'SCORE', W / 2, H * .36, 22, GOLD); D.txt(String(S.sc), W / 2, H * .48, 54, BEI); D.txt(S.got + ' MAGAZINES   +' + S.coins + ' COINS TO YOUR GARAGE', W / 2, H * .57, 17, BEI);
         D.button(W / 2 - 210, H * .66, 200, 50, 'PLAY AGAIN', start, { gold: true, size: 24 }); D.button(W / 2 + 10, H * .66, 200, 50, 'ALL GAMES', close, { size: 22 }); }
     };
     function over(){ mode = 'over'; S.coins = Math.floor(S.sc / 50); bank(S.coins); S.nb = S.sc > best; if (S.nb){ best = S.sc; ls('ng_cm_best', best); } tune([523, 392, 330, 262], 120); }
   })(CM);
 
-  // ---------- GAME 3: MAGAZINE TOWER ----------
+  // ---------- GAME 3: MAGAZINE TOWER (a crane swings whole magazines; stack them) ----------
   var MT = { pad: '<button type="button" class="big" data-k="act">DROP</button>' };
   (function(G){
-    var S, mode, best = +ls('ng_mt_best') || 0;
-    G.reset = function(){ mode = 'title'; S = null; }; G.playing = function(){ return mode === 'play'; };
-    function start(){ var w0 = 200; S = { stack: [{ x: W / 2 - w0 / 2, w: w0, c: covers[0] }], mov: null, dir: 1, sp: 220, cam: 0, camT: 0, falls: [], perfect: 0, sc: 0, pops: [], shake: 0 }; next(); mode = 'play'; tune([392, 523, 659], 80); }
-    function next(){ var top = S.stack[S.stack.length - 1]; S.mov = { x: S.dir > 0 ? top.x - 300 : top.x + 300, w: top.w, c: covers.length ? covers[S.stack.length % covers.length] : null }; S.sp = Math.min(560, 220 + S.stack.length * 9); }
-    function drop(){
-      var top = S.stack[S.stack.length - 1], m = S.mov, l = Math.max(m.x, top.x), r = Math.min(m.x + m.w, top.x + top.w), ov = r - l;
-      if (ov <= 0){ S.falls.push({ x: m.x, w: m.w, y: 0, vy: 0, r: 0, c: m.c, lvl: S.stack.length }); S.mov = null; over(); return; }
-      if (Math.abs(m.x - top.x) < 5){ m.x = top.x; S.perfect++; var bonus = 10 * Math.min(5, S.perfect); S.sc += 10 + bonus; S.pops.push({ x: W / 2, y: 120, s: 'PERFECT! +' + (10 + bonus), l: 1 }); tune([784 + S.perfect * 40, 1046 + S.perfect * 40], 60); if (S.perfect >= 3 && m.w < 200){ m.w = Math.min(200, m.w + 12); m.x -= 6; } S.stack.push({ x: m.x, w: m.w, c: m.c }); }
-      else { S.perfect = 0; S.sc += 10; snd(220, 160, .1, .06, 'square');
-        var cut = m.w - ov, side = m.x < top.x ? 'l' : 'r'; S.falls.push({ x: side === 'l' ? m.x : r, w: cut, y: 0, vy: 0, r: 0, rv: side === 'l' ? -2 : 2, c: null, lvl: S.stack.length }); S.stack.push({ x: l, w: ov, c: m.c }); S.shake = 4; }
-      S.dir *= -1; next();
+    var S, mode, best = +ls('ng_mt_best') || 0, MW = 156, MH = 24;
+    var PAL = ['#12294a', '#b3262e', '#c99a45', '#2f6b4f', '#5a3d8a', '#1f6f9a', '#d06a2c', '#7a2333'];
+    var tones = null;
+    function toneOf(i){
+      if (!tones){ tones = covers.map(function(c, k){ try { if (!c.complete || !c.naturalWidth) return null; var cc = document.createElement('canvas'); cc.width = cc.height = 6; var x = cc.getContext('2d'); x.drawImage(c, 0, c.naturalHeight * .35, c.naturalWidth, c.naturalHeight * .4, 0, 0, 6, 6); var d = x.getImageData(0, 0, 6, 6).data, r = 0, gg = 0, b = 0; for (var j = 0; j < d.length; j += 4){ r += d[j]; gg += d[j + 1]; b += d[j + 2]; } var n = d.length / 4; r /= n; gg /= n; b /= n; var m = Math.max(r, gg, b); if (m > 190){ r *= .7; gg *= .7; b *= .7; } return 'rgb(' + (r | 0) + ',' + (gg | 0) + ',' + (b | 0) + ')'; } catch(e){ return null; } }); }
+      return tones[i % Math.max(1, tones.length)] || PAL[i % PAL.length];
     }
-    G.key = function(k, down){ if (!down) return; if (k === 'act' || k === 'left' || k === 'right'){ if (mode !== 'play') start(); else if (S.mov) drop(); } };
-    G.tap = function(){ if (mode !== 'play') start(); else if (S.mov) drop(); };
-    G.frame = function(dt, t){
-      var SH = 34, base = H - 60;
-      if (mode === 'play' && S.mov){ var tp = S.stack[S.stack.length - 1]; S.mov.x += S.dir * S.sp * dt; if (S.mov.x > tp.x + 320) S.dir = -1; if (S.mov.x < tp.x - 320) S.dir = 1; }   // it slides back and forth right over the tower
-      if (S){ S.camT = Math.max(0, (S.stack.length - 6) * SH); S.cam += (S.camT - S.cam) * Math.min(1, dt * 6); S.falls.forEach(function(f){ f.vy += 1400 * dt; f.y += f.vy * dt; f.r += (f.rv || 1) * dt; }); S.falls = S.falls.filter(function(f){ return f.y < H + 200; }); S.pops.forEach(function(p){ p.l -= dt * .8; p.y -= 30 * dt; }); S.pops = S.pops.filter(function(p){ return p.l > 0; }); S.shake = Math.max(0, S.shake - dt * 25); }
-      // sky changes as the tower grows
-      var hgt = S ? S.stack.length : 0, k = Math.min(1, hgt / 40), gr = g.createLinearGradient(0, 0, 0, H);
-      gr.addColorStop(0, k < .5 ? '#f1c98a' : '#0b1a30'); gr.addColorStop(1, k < .3 ? BEI : '#1d3a64'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      if (k > .4) for (var i = 0; i < 50; i++){ g.fillStyle = 'rgba(245,228,204,' + ((k - .4) * (.4 + (i % 4) * .15)) + ')'; g.fillRect((i * 151) % W, (i * 67 + (S ? S.cam * .3 : 0)) % H, 2, 2); }
-      for (var c2 = 0; c2 < 5; c2++){ var cx = ((c2 * 260 + t * 12) % (W + 200)) - 100, cyy = 60 + c2 * 50 + (S ? S.cam * .2 : 0) % 200; g.fillStyle = 'rgba(255,255,255,' + (.5 - k * .4) + ')'; g.beginPath(); g.ellipse(cx, cyy, 50, 14, 0, 0, 7); g.fill(); }
-      g.save(); if (S && S.shake) g.translate((Math.random() - .5) * S.shake, 0); g.translate(0, S ? S.cam : 0);
-      D.belt(W, base, H + (S ? S.cam : 0) + 100, 0);
-      function slab(x, y, w, c){ g.fillStyle = '#fbf1e1'; g.fillRect(x, y, w, SH - 4); g.strokeStyle = NAV; g.lineWidth = 2.5; g.strokeRect(x, y, w, SH - 4); if (c && c.complete && c.naturalWidth){ var cw = Math.min(w - 8, 22); if (cw > 6) g.drawImage(c, x + 4, y + 3, cw, SH - 10); } g.fillStyle = 'rgba(18,41,74,.4)'; for (var l = 0; l < 3; l++) if (w > 40) g.fillRect(x + 32, y + 8 + l * 7, Math.max(0, w - 44), 2); g.fillStyle = NAV; g.fillRect(x, y + SH - 7, w, 3); }
-      if (S){ S.stack.forEach(function(s, i){ slab(s.x, base - (i + 1) * SH, s.w, s.c); });
-        if (S.mov && mode === 'play') slab(S.mov.x, base - (S.stack.length + 1) * SH - 6 + Math.sin(t * 6) * 2, S.mov.w, S.mov.c);
-        S.falls.forEach(function(f){ g.save(); g.translate(f.x + f.w / 2, base - (f.lvl + 1) * SH + f.y + SH / 2); g.rotate(f.r); slab(-f.w / 2, -SH / 2, f.w, f.c); g.restore(); }); }
+    function issueNo(i){ var t = coverNames[i % Math.max(1, coverNames.length)] || ''; var m = t.match(/\d{1,2}/); return m ? 'ISSUE ' + parseInt(m[0], 10) : 'SPECIAL'; }
+    function newMag(){ var i = Math.floor(Math.random() * Math.max(1, covers.length)); return { ci: i, col: PAL[i % PAL.length], lab: issueNo(i), spine: Math.random() < .55 }; }
+    G.reset = function(){ mode = 'title'; S = null; }; G.playing = function(){ return mode === 'play'; };
+    function start(){ tones = null; S = { stack: [], hang: newMag(), fall: null, offs: [], lives: 3, sc: 0, perfect: 0, cam: 0, sw: 0, swS: 1.6, pops: [], shake: 0, tilt: 0, top: null, tp: 0 };
+      var b = newMag(); b.x = W / 2; S.stack.push(b); mode = 'play'; tune([392, 523, 659], 80); }
+    function hangX(t){ var amp = Math.min(W * .32, 120 + S.stack.length * 4); return W / 2 + Math.sin(S.sw) * amp; }
+    function drop(){ if (!S.hang || S.fall) return; S.fall = { m: S.hang, x: hangX(), y: 118 - S.cam, vy: 0 }; S.hang = null; snd(300, 200, .08, .04, 'square'); }
+    G.key = function(k, down){ if (!down) return; if (k === 'act' || k === 'left' || k === 'right'){ if (mode !== 'play') start(); else drop(); } };
+    G.tap = function(){ if (mode !== 'play') start(); else drop(); };
+    function pop(s, c){ S.pops.push({ x: W / 2, y: 130, s: s, l: 1.1, c: c || GOLD }); }
+    function stable(){
+      // every magazine must hold up the ones above it
+      for (var i = 0; i < S.stack.length - 1; i++){ var sum = 0, n = 0; for (var j = i + 1; j < S.stack.length; j++){ sum += S.stack[j].x; n++; } if (Math.abs(sum / n - S.stack[i].x) > MW * .5) return i; }
+      return -1;
+    }
+    function mag(x, y, m, alpha){
+      var w = MW, h = MH; g.save(); if (alpha != null) g.globalAlpha = alpha;
+      g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x - w / 2 + 3, y + h - 2, w, 3);
+      if (m.spine){
+        var sg = g.createLinearGradient(0, y, 0, y + h); sg.addColorStop(0, m.col); sg.addColorStop(.5, m.col); sg.addColorStop(1, 'rgba(0,0,0,.35)');
+        g.fillStyle = m.col; D.rr(x - w / 2, y, w, h, 3); g.fill(); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x - w / 2 + 2, y + 2, w - 4, 3); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x - w / 2, y + h - 4, w, 4);
+        g.fillStyle = '#f5e4cc'; g.font = '700 10px Figtree,system-ui,sans-serif'; g.textAlign = 'left'; g.fillText('NESHAMAGAZINE', x - w / 2 + 8, y + h / 2 + 4); g.textAlign = 'right'; g.fillStyle = '#f2c230'; g.fillText(m.lab, x + w / 2 - 8, y + h / 2 + 4);
+      } else {
+        g.fillStyle = '#f7efe1'; D.rr(x - w / 2, y, w, h, 2); g.fill();
+        g.fillStyle = m.col; g.fillRect(x - w / 2, y, w, 3); g.fillRect(x - w / 2, y + h - 3, w, 3);
+        g.fillStyle = 'rgba(120,96,60,.28)'; for (var k = 6; k < h - 4; k += 2.2) g.fillRect(x - w / 2 + 1, y + k, w - 2, .7);
+        g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(x + w / 2 - 10, y + 3, 10, h - 6);
+      }
       g.restore();
-      if (mode === 'play'){ D.txt(String(S.stack.length - 1), W / 2, 60, 54, BEI); D.txt('MAGAZINES HIGH', W / 2, 84, 16, GOLD); D.txt('SCORE ' + S.sc, 20, 36, 20, BEI, 'left'); if (S.perfect > 1) D.txt('PERFECT x' + S.perfect, W - 20, 36, 20, GOLD, 'right'); S.pops.forEach(function(p){ g.globalAlpha = Math.min(1, p.l * 1.6); D.txt(p.s, p.x, p.y, 26, GOLD); }); g.globalAlpha = 1; }
-      if (mode === 'title'){ g.fillStyle = 'rgba(8,20,38,.45)'; g.fillRect(0, 0, W, H); D.logo('MAGAZINE TOWER', W / 2, H * .3, Math.min(64, W * .075), 'A NESHAMAGAZINE GAME'); D.button(W / 2 - 100, H * .5, 200, 52, 'PLAY', start, { gold: true, size: 26 }); D.txt('Drop each magazine right on top. Line it up perfectly to keep it wide!', W / 2, H - 46, 16, BEI); D.txt('SPACE or TAP to drop', W / 2, H - 22, 14, GOLD); D.txt('BEST ' + best, W - 20, 30, 18, GOLD, 'right'); }
-      if (mode === 'over'){ g.fillStyle = 'rgba(8,20,38,.72)'; g.fillRect(0, 0, W, H); D.txt('TOPPLED!', W / 2, H * .24, 54, '#e4493c'); D.txt(S.nb ? 'NEW HIGH SCORE!' : 'TOWER', W / 2, H * .36, 22, GOLD); D.txt((S.stack.length - 1) + ' HIGH', W / 2, H * .48, 54, BEI); D.txt('SCORE ' + S.sc + '   +' + S.coins + ' COINS TO YOUR GARAGE', W / 2, H * .57, 17, BEI);
+    }
+    G.frame = function(dt, t){
+      var base = H - 46;
+      if (mode === 'play'){
+        S.sw += dt * S.swS;
+        if (S.fall){ var f = S.fall; f.vy += 1500 * dt; f.y += f.vy * dt; var topY = base - S.stack.length * MH, top = S.stack[S.stack.length - 1];
+          if (!f.gone && f.y + MH >= topY){ var off = f.x - top.x;
+            if (Math.abs(off) > MW * .62){ f.gone = true; f.vx = off > 0 ? 160 : -160; f.r = 0; f.rv = off > 0 ? 3 : -3; S.lives--; S.perfect = 0; S.shake = 8; snd(380, 90, .35, .06, 'sawtooth'); pop('MISSED!', '#e4493c'); }
+            else {
+              var m = f.m; if (Math.abs(off) < 7){ m.x = top.x; S.perfect++; var b = 10 * Math.min(5, S.perfect); S.sc += 10 + b; pop('PERFECT! +' + (10 + b)); tune([784 + S.perfect * 40, 1046 + S.perfect * 40], 60); }
+              else { m.x = f.x; S.perfect = 0; S.sc += 10; snd(200, 140, .08, .06, 'square'); }
+              S.stack.push(m); S.fall = null; S.shake = 3; S.swS = Math.min(3.4, 1.6 + S.stack.length * .05);
+              var bad = stable(); if (bad > -1){ S.topple = { from: bad + 1, r: 0, dir: (S.stack[S.stack.length - 1].x > S.stack[bad].x) ? 1 : -1 }; mode = 'topple'; S.tp = 0; snd(300, 60, .7, .08, 'sawtooth'); }
+            } }
+          if (f.gone){ f.x += f.vx * dt; f.r += f.rv * dt; if (f.y > H + 120 - S.cam + 200){ S.fall = null; if (S.lives <= 0) over(); } }
+        }
+        if (!S.fall && !S.hang && mode === 'play') S.hang = newMag();
+      }
+      if (S && mode === 'topple'){ S.tp += dt; S.topple.r += S.topple.dir * dt * (1 + S.tp * 3); if (S.tp > 1.3) over(); }
+      if (S){ var want = Math.max(0, S.stack.length * MH - (H - 46 - 190)); S.cam += (want - S.cam) * Math.min(1, dt * 4); S.pops.forEach(function(p){ p.l -= dt; p.y -= 26 * dt; }); S.pops = S.pops.filter(function(p){ return p.l > 0; }); S.shake = Math.max(0, S.shake - dt * 25); }
+      // the room: a print shop wall that turns to sky as the tower rises
+      var hgt = S ? S.stack.length : 0, k = Math.min(1, hgt / 45), gr = g.createLinearGradient(0, 0, 0, H);
+      gr.addColorStop(0, k < .5 ? '#f3dcb4' : '#16335a'); gr.addColorStop(1, k < .35 ? '#efd9b8' : '#2a4a76'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      if (k > .45) for (var i = 0; i < 46; i++){ g.fillStyle = 'rgba(245,228,204,' + ((k - .45) * (.5 + (i % 3) * .2)) + ')'; g.fillRect((i * 151) % W, (i * 67 + (S ? S.cam * .25 : 0)) % H, 2, 2); }
+      g.save(); if (S && S.shake) g.translate((Math.random() - .5) * S.shake, 0); g.translate(0, S ? S.cam : 0);
+      // the desk
+      var dg = g.createLinearGradient(0, base, 0, base + 60); dg.addColorStop(0, '#8a5a32'); dg.addColorStop(1, '#5e3b1f'); g.fillStyle = dg; g.fillRect(0, base, W, 80); g.fillStyle = '#a46c3d'; g.fillRect(0, base, W, 5);
+      if (S){
+        var tp = S.topple;
+        S.stack.forEach(function(m, i){ var y = base - (i + 1) * MH;
+          if (tp && i >= tp.from){ var px = S.stack[tp.from - 1].x + tp.dir * MW / 2, py = base - tp.from * MH; g.save(); g.translate(px, py); g.rotate(tp.r); mag(m.x - px, y - py, m); g.restore(); }
+          else mag(m.x, y, m); });
+        if (S.fall){ var f2 = S.fall; if (f2.gone){ g.save(); g.translate(f2.x, f2.y + MH / 2); g.rotate(f2.r); mag(0, -MH / 2, f2.m); g.restore(); } else mag(f2.x, f2.y, f2.m); }
+      }
+      g.restore();
+      // the crane
+      if (S && mode === 'play'){
+        g.fillStyle = '#12294a'; g.fillRect(0, 22, W, 12); g.fillStyle = '#f2c230'; for (var q = 0; q < W; q += 28) g.fillRect(q, 22, 14, 4);
+        var hx = S.hang ? hangX() : W / 2; g.fillStyle = '#5b6678'; D.rr(hx - 18, 30, 36, 14, 4); g.fill();
+        if (S.hang){ g.strokeStyle = '#3b4352'; g.lineWidth = 2; g.beginPath(); g.moveTo(hx - 10, 44); g.lineTo(hx - MW / 2 + 12, 118); g.moveTo(hx + 10, 44); g.lineTo(hx + MW / 2 - 12, 118); g.stroke(); mag(hx, 118, S.hang);
+          var tx = S.stack[S.stack.length - 1].x; g.strokeStyle = 'rgba(18,41,74,.25)'; g.setLineDash([5, 7]); g.beginPath(); g.moveTo(hx, 118 + MH); g.lineTo(hx, H); g.stroke(); g.setLineDash([]); }
+      }
+      if (mode === 'play' || mode === 'topple'){
+        D.txt(String(S.stack.length - 1), W - 24, 76, 40, BEI, 'right'); D.txt('HIGH', W - 24, 96, 14, GOLD, 'right'); D.txt('SCORE ' + S.sc, 18, 64, 18, BEI, 'left');
+        for (var L2 = 0; L2 < 3; L2++){ g.globalAlpha = L2 < S.lives ? 1 : .25; g.fillStyle = '#b3262e'; D.rr(18 + L2 * 26, 78, 20, 10, 2); g.fill(); g.fillStyle = '#f7efe1'; g.fillRect(20 + L2 * 26, 81, 16, 4); } g.globalAlpha = 1;
+        S.pops.forEach(function(p){ g.globalAlpha = Math.min(1, p.l * 1.6); D.txt(p.s, p.x, p.y, 24, p.c); }); g.globalAlpha = 1;
+      }
+      if (mode === 'title'){ g.fillStyle = 'rgba(8,20,38,.5)'; g.fillRect(0, 0, W, H);
+        for (var z = 0; z < 6; z++) mag(W / 2 + Math.sin(z * 2.1) * 14, H * .9 - (z + 1) * MH, { col: PAL[z], lab: 'ISSUE ' + (8 + z), spine: z % 2 === 0 });
+        D.logo('MAGAZINE TOWER', W / 2, H * .24, Math.min(60, W * .07), 'A NESHAMAGAZINE GAME'); D.button(W / 2 - 100, H * .36, 200, 50, 'PLAY', start, { gold: true, size: 26 });
+        D.txt('Drop the magazine when it is right over the stack. 3 misses and you are out.', W / 2, 26, 14, BEI); D.txt('BEST ' + best, W - 20, 52, 16, GOLD, 'right'); }
+      if (mode === 'over'){ g.fillStyle = 'rgba(8,20,38,.72)'; g.fillRect(0, 0, W, H); D.txt(S.topple ? 'IT FELL OVER!' : 'OUT OF TRIES', W / 2, H * .24, 46, '#e4493c'); D.txt(S.nb ? 'NEW BEST!' : 'YOUR TOWER', W / 2, H * .36, 22, GOLD); D.txt((S.stack.length - 1) + ' HIGH', W / 2, H * .48, 54, BEI); D.txt('SCORE ' + S.sc + '   +' + S.coins + ' COINS', W / 2, H * .57, 17, BEI);
         D.button(W / 2 - 210, H * .66, 200, 50, 'PLAY AGAIN', start, { gold: true, size: 24 }); D.button(W / 2 + 10, H * .66, 200, 50, 'ALL GAMES', close, { size: 22 }); }
     };
-    function over(){ mode = 'over'; S.shake = 14; snd(400, 60, .6, .08, 'sawtooth'); S.coins = Math.floor(S.sc / 20); bank(S.coins); S.nb = S.stack.length - 1 > best; if (S.nb){ best = S.stack.length - 1; ls('ng_mt_best', best); } }
+    function over(){ if (mode === 'over') return; mode = 'over'; S.coins = Math.floor(S.sc / 20); bank(S.coins); S.nb = S.stack.length - 1 > best; if (S.nb){ best = S.stack.length - 1; ls('ng_mt_best', best); } tune([523, 392, 330, 262], 120); }
   })(MT);
 
   // ---------- shared: Robo drawn for the new games ----------
@@ -13115,7 +13170,42 @@ window.NG_BOOM = function(){
   })(PP);
 
   // ---------- GAME 5: SPY MISSION ----------
-  var SM = { pad: '<button type="button" data-k="left">&#9664;</button><button type="button" class="big" data-k="act">HIDE</button><button type="button" data-k="b">SMOKE</button><button type="button" data-k="right">&#9654;</button>' };
+  var SM = { pad: '<button type="button" data-k="left">&#9664;</button><button type="button" class="big" data-k="act">HIDE</button><button type="button" data-k="b">SMOKE</button><button type="button" data-k="j">JAM</button><button type="button" data-k="d">DASH</button><button type="button" data-k="right">&#9654;</button>' };
+  /* Mimi the spy, drawn here so she can really walk, sneak and duck */
+  function spyMimi(x, by, o){
+    o = o || {}; var p = o.walk || 0, sw = o.moving ? Math.sin(p * 10) : 0, cr = o.crouch ? 10 : 0, OL = '#141a2a';
+    g.save(); g.translate(x, by); if (o.flip) g.scale(-1, 1); if (o.alarm) g.translate(Math.sin((o.t || 0) * 40) * 2, 0);
+    g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = OL; g.lineWidth = 2;
+    function leg(a, back){ g.save(); g.translate(back ? -3 : 3, -40 + cr); g.rotate(a); g.fillStyle = '#1c1c22'; g.beginPath(); g.moveTo(-4, 0); g.lineTo(4, 0); g.lineTo(3.5, 30 - cr * .6); g.lineTo(-3.5, 30 - cr * .6); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = back ? '#16181e' : '#24262e'; g.beginPath(); g.moveTo(-5, 28 - cr * .6); g.lineTo(5, 28 - cr * .6); g.lineTo(11, 38 - cr * .6); g.lineTo(11, 41 - cr * .6); g.lineTo(-5, 41 - cr * .6); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#c99a45'; g.fillRect(-2, 31 - cr * .6, 4, 3); g.restore(); }
+    leg(-sw * .45, true);
+    // long hair behind
+    var hy = -100 + cr, hw = Math.sin(p * 10) * 2 + (o.moving ? -4 : 0);
+    g.fillStyle = '#a8642e'; g.beginPath(); g.moveTo(-10, hy - 8); g.quadraticCurveTo(-26 + hw, hy + 16, -22 + hw * 1.5, hy + 40); g.quadraticCurveTo(-10, hy + 34, -2, hy + 20); g.lineTo(8, hy - 6); g.closePath(); g.fill(); g.stroke();
+    // back arm
+    g.save(); g.translate(-4, -80 + cr); g.rotate(sw * .5 + (o.crouch ? .6 : 0)); g.fillStyle = '#262a40'; g.beginPath(); g.moveTo(-5, 0); g.lineTo(5, 0); g.lineTo(4, 26); g.lineTo(-4, 26); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#f0c6a0'; g.beginPath(); g.arc(0, 29, 4, 0, 7); g.fill(); g.stroke(); g.restore();
+    // coat
+    var cg = g.createLinearGradient(-18, 0, 18, 0); cg.addColorStop(0, '#2b3050'); cg.addColorStop(1, '#3a4166');
+    g.fillStyle = cg; g.beginPath(); g.moveTo(-11, -84 + cr); g.lineTo(11, -84 + cr); g.lineTo(14, -58 + cr); g.lineTo(19 + sw * 2, -30 + cr * .5); g.lineTo(-17 + sw * 2, -30 + cr * .5); g.lineTo(-13, -58 + cr); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(20,26,42,.55)'; g.beginPath(); g.moveTo(2, -80 + cr); g.lineTo(3 + sw, -31 + cr * .5); g.stroke(); g.strokeStyle = OL;
+    g.fillStyle = '#c99a45'; g.fillRect(-13, -60 + cr, 27, 5); g.fillStyle = '#2b3050'; g.fillRect(4, -59.5 + cr, 5, 4); g.strokeStyle = '#c99a45'; g.lineWidth = 1.4; g.strokeRect(3.5, -60 + cr, 6, 5); g.strokeStyle = OL; g.lineWidth = 2;
+    g.fillStyle = '#141a2a'; [-72, -66].forEach(function(by2){ g.beginPath(); g.arc(7, by2 + cr, 1.6, 0, 7); g.fill(); });
+    g.fillStyle = '#353b5c'; g.beginPath(); g.moveTo(-9, -84 + cr); g.lineTo(0, -70 + cr); g.lineTo(-2, -84 + cr); g.closePath(); g.fill(); g.beginPath(); g.moveTo(9, -84 + cr); g.lineTo(2, -70 + cr); g.lineTo(4, -84 + cr); g.closePath(); g.fill();
+    g.fillStyle = '#e3bd72'; g.beginPath(); g.arc(1, -76 + cr, 2.2, 0, 7); g.fill();
+    leg(sw * .45, false);
+    // head
+    g.fillStyle = '#f0c6a0'; g.beginPath(); g.arc(2, hy, 12, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#a8642e'; g.beginPath(); g.moveTo(-11, hy + 2); g.quadraticCurveTo(-12, hy - 15, 2, hy - 14); g.quadraticCurveTo(15, hy - 13, 14, hy - 3); g.quadraticCurveTo(6, hy - 9, -2, hy - 6); g.quadraticCurveTo(-6, hy, -11, hy + 2); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#0d0f14'; g.beginPath(); g.moveTo(-1, hy - 3); g.lineTo(15, hy - 3); g.lineTo(14, hy + 2); g.quadraticCurveTo(10, hy + 4, 8, hy + 1); g.lineTo(6, hy + 1); g.quadraticCurveTo(3, hy + 4, 0, hy + 1); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(9, hy - 2, 3, 1.2);
+    g.strokeStyle = '#7a3b2a'; g.lineWidth = 1.4; g.beginPath(); o.alarm ? g.arc(9, hy + 8, 2.4, 0, 7) : g.arc(8, hy + 5, 3.5, .3, 1.6); g.stroke(); g.strokeStyle = OL; g.lineWidth = 2;
+    g.fillStyle = '#202432'; g.beginPath(); g.arc(-3, hy + 2, 2, 0, 7); g.fill();
+    // front arm, holding a gadget
+    g.save(); g.translate(6, -80 + cr); g.rotate(-sw * .5 - (o.crouch ? .4 : .15)); g.fillStyle = '#3a4166'; g.beginPath(); g.moveTo(-5, 0); g.lineTo(5, 0); g.lineTo(4, 26); g.lineTo(-4, 26); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#c99a45'; g.fillRect(-4, 20, 8, 2.5); g.fillStyle = '#f0c6a0'; g.beginPath(); g.arc(0, 29, 4, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#1c2233'; g.save(); g.translate(2, 30); g.rotate(-.3); D.rr(-3, -4, 13, 9, 2); g.fill(); g.stroke(); g.fillStyle = o.alarm ? '#e4493c' : '#47c6ff'; g.fillRect(0, -2, 7, 5); g.restore();
+    g.restore();
+    g.restore();
+  }
   (function(G){
     var S, mode, best = +ls('ng_sm_best') || 0, L = false, R = false, HIDE = false;
     G.reset = function(){ mode = 'title'; S = null; L = R = HIDE = false; }; G.playing = function(){ return mode === 'play'; };
@@ -13127,38 +13217,45 @@ window.NG_BOOM = function(){
         if (k === 'guard') things.push({ k: 'guard', a: x - 90, b: x + 120, x: x, dir: 1, sp: 50 + lv * 8 });
         if (k === 'cam') things.push({ k: 'cam', x: x, ph: Math.random() * 6, sp: .7 + lv * .08, reach: 170 });
         x += 260 + Math.random() * 140; }
-      var gad = []; for (var gg = 900; gg < len - 300; gg += 1300 + Math.random() * 500) gad.push({ x: gg, got: false });
+      var gad = [], GK = ['smoke', 'jam', 'dash']; for (var gg = 800, gi = 0; gg < len - 300; gg += 900 + Math.random() * 400, gi++) gad.push({ x: gg, got: false, k: GK[(gi + lv) % 3] });
       var files = []; for (var f = 300; f < len - 200; f += 330 + Math.random() * 200) files.push({ x: f, got: false });
       var cps = []; for (var c = 0; c < len; c += 600) cps.push(c + 60);
       return { len: len, things: things, files: files, cps: cps, gad: gad };
     }
     function start(){ S = { lv: 1, sc: 0, lives: 3, pops: [], parts: [], shake: 0, flash: 0, total: 0 }; mission(); mode = 'play'; tune([330, 392, 494, 659], 90); }
-    function mission(){ var Lv = level(S.lv); S.len = Lv.len; S.things = Lv.things; S.files = Lv.files; S.cps = Lv.cps; S.x = 60; S.cp = 60; S.cam = 0; S.hide = false; S.t = 0; S.caught = 0; S.inv = 1; S.walk = 0; S.win = 0; S.sneak = {}; S.intro = 2.8; S.gads = Lv.gad; S.smoke = 0; S.bombs = Math.max(S.bombs || 0, 1); S.seen = 0; S.nfiles = Lv.files.length; S.gotf = 0; }
-    G.key = function(k, down){ if (mode !== 'play'){ if (down && k === 'act') start(); return; } if (k === 'left') L = down; else if (k === 'right') R = down; else if (k === 'act') HIDE = down; else if (k === 'b' && down) bomb(); };
+    function mission(){ var Lv = level(S.lv); S.len = Lv.len; S.things = Lv.things; S.files = Lv.files; S.cps = Lv.cps; S.x = 60; S.cp = 60; S.cam = 0; S.hide = false; S.t = 0; S.caught = 0; S.inv = 1; S.walk = 0; S.win = 0; S.sneak = {}; S.intro = 2.8; S.gads = Lv.gad; S.smoke = 0; S.bombs = Math.max(S.bombs || 0, 2); S.jams = Math.max(S.jams || 0, 1); S.dashes = Math.max(S.dashes || 0, 2); S.jam = 0; S.dashT = 0; S.seen = 0; S.nfiles = Lv.files.length; S.gotf = 0; }
+    G.key = function(k, down){ if (mode !== 'play'){ if (down && k === 'act') start(); return; } if (k === 'left') L = down; else if (k === 'right') R = down; else if (k === 'act') HIDE = down; else if (k === 'b' && down) bomb(); else if (k === 'j' && down) jam(); else if (k === 'd' && down) dash(); };
     G.tap = function(){ if (mode !== 'play') start(); };
     function pop(x, y, s, big, c){ S.pops.push({ x: x, y: y, s: s, l: 1.2, big: big, c: c }); }
     /* smoke bomb: every light, camera and guard near you can't see for 4 seconds */
-    function bomb(){ if (!S || S.caught > 0 || S.win || S.bombs <= 0 || S.smoke > 0) return; S.bombs--; S.smoke = 4; S.smokeX = S.x; pop(S.x, 140, 'SMOKE BOMB!', true, BEI); puff(S, S.x - S.cam, H - 90, 50, '#c9cfd8', 260); snd(220, 70, .5, .07, 'sawtooth'); }
+    function bomb(){ if (!S || S.win || S.bombs <= 0) return;
+      var escape = S.caught > 0 && S.lives >= 0;
+      S.bombs--; S.smoke = 5; S.smokeX = S.x; puff(S, S.x - S.cam, H - 90, 50, '#c9cfd8', 260); snd(220, 70, .5, .07, 'sawtooth');
+      if (escape){ S.lives++; S.caught = 0; S.inv = 1.2; S.seen = Math.max(0, S.seen - 1); pop(S.x, 140, 'ESCAPED IN THE SMOKE!', true, BEI); } else pop(S.x, 140, 'SMOKE BOMB!', true, BEI); }
+    function jam(){ if (!S || S.win || S.caught > 0 || S.jams <= 0 || S.jam > 0) return; S.jams--; S.jam = 6; pop(S.x, 196, 'CAMERAS AND LASERS OFF', true, '#47c6ff'); tune([880, 660, 440], 50); }
+    function dash(){ if (!S || S.win || S.caught > 0 || S.dashes <= 0 || S.hide) return; S.dashes--; S.dashT = .35; S.dashDir = S.flip ? -1 : 1; S.inv = Math.max(S.inv, .45); pop(S.x, 150, 'DASH!', false, GOLD); snd(500, 1200, .15, .05, 'square'); }
     function blind(x){ return S.smoke > 0 && Math.abs(x - S.smokeX) < 340; }
+    function inSmoke(){ return S.smoke > 0 && Math.abs(S.x - S.smokeX) < 170; }
     function camAng(o, t){ return Math.sin(t * o.sp + o.ph) * .75; }
     function lightX(o, t){ return o.x + Math.sin(t * o.sp + o.ph) * o.amp; }
     function laserOn(o, t){ return ((t * o.per + o.ph) % 1) < o.on; }
-    function spotted(why){ if (S.inv > 0 || S.caught > 0) return; S.seen++; S.lives--; S.caught = 1.4; S.flash = 1; S.shake = 12; pop(S.x, 150, why, true, BEI); for (var i = 0; i < 3; i++) setTimeout(function(){ snd(880, 660, .18, .07, 'square'); }, i * 200); if (S.lives <= 0){ setTimeout(function(){ if (S && S.lives <= 0 && mode === 'play') over(); }, 900); } }
+    function spotted(why){ if (S.inv > 0 || S.caught > 0 || inSmoke()) return; S.seen++; S.lives--; S.caught = 1.6; S.flash = 1; S.shake = 12; pop(S.x, 150, why, true, BEI); for (var i = 0; i < 3; i++) setTimeout(function(){ snd(880, 660, .18, .07, 'square'); }, i * 200); if (S.lives <= 0){ setTimeout(function(){ if (S && S.lives <= 0 && mode === 'play') over(); }, 900); } }
     G.frame = function(dt, t){
       var GY = H - 56;
       if (mode === 'play'){
-        S.t += dt; S.smoke = Math.max(0, S.smoke - dt); S.intro = Math.max(0, S.intro - dt); S.inv = Math.max(0, S.inv - dt); S.flash = Math.max(0, S.flash - dt * 1.5);
+        S.t += dt; S.smoke = Math.max(0, S.smoke - dt); S.jam = Math.max(0, S.jam - dt); S.intro = Math.max(0, S.intro - dt); S.inv = Math.max(0, S.inv - dt); S.flash = Math.max(0, S.flash - dt * 1.5);
         if (S.caught > 0){ S.caught -= dt; if (S.caught <= 0 && S.lives > 0){ var cp = 60; S.cps.forEach(function(c){ if (c <= S.x) cp = c; }); S.x = cp; S.inv = 1.4; } }
         else if (!S.win){
           S.hide = HIDE; S.walk = 0;
-          if (!S.hide){ var v = (R ? 1 : 0) - (L ? 1 : 0); if (v){ S.x = Math.max(30, Math.min(S.len - 40, S.x + v * 150 * dt)); S.walk = t; S.flip = v < 0; } }
+          if (S.dashT > 0){ S.dashT -= dt; S.x = Math.max(30, Math.min(S.len - 40, S.x + S.dashDir * 620 * dt)); S.walk = t; puff(S, S.x, GY - 30, 1, 'rgba(201,207,216,.8)', 60); }
+          else if (!S.hide){ var v = (R ? 1 : 0) - (L ? 1 : 0); if (v){ S.x = Math.max(30, Math.min(S.len - 40, S.x + v * 150 * dt)); S.walk = t; S.flip = v < 0; } }
           S.things.forEach(function(o, i){
             if (o.k === 'light'){ var lx = lightX(o, S.t), inB = Math.abs(S.x - lx) < o.w && !blind(o.x); if (inB && !S.hide) spotted('SPOTTED!'); if (inB && S.hide && !S.sneak[i]){ S.sneak[i] = 1; S.sc += 25; pop(S.x, GY - 110, 'SNEAKY! +25', false); } if (!inB) S.sneak[i] = 0; }
-            if (o.k === 'laser' && laserOn(o, S.t) && Math.abs(S.x - o.x) < 16) spotted('ZAPPED!');
-            if (o.k === 'cam' && !blind(o.x)){ var ca = camAng(o, S.t), cx0 = o.x + Math.tan(ca) * (H - 56 - 40); if (!S.hide && Math.abs(S.x - cx0) < 46) spotted('CAMERA SAW YOU!'); }
+            if (o.k === 'laser' && !S.jam && laserOn(o, S.t) && Math.abs(S.x - o.x) < 16) spotted('ZAPPED!');
+            if (o.k === 'cam' && !blind(o.x) && !S.jam){ var ca = camAng(o, S.t), cx0 = o.x + Math.tan(ca) * (H - 56 - 40); if (!S.hide && Math.abs(S.x - cx0) < 46) spotted('CAMERA SAW YOU!'); }
             if (o.k === 'guard'){ o.x += o.dir * o.sp * dt; if (o.x > o.b){ o.x = o.b; o.dir = -1; } if (o.x < o.a){ o.x = o.a; o.dir = 1; } if (blind(o.x)){ o.x -= o.dir * o.sp * dt; o.dazed = 1; } else o.dazed = 0; var dx = (S.x - o.x) * o.dir; if (!S.hide && !o.dazed && dx > -18 && dx < 150) spotted('GUARD SAW YOU!'); }
           });
-          S.gads.forEach(function(q){ if (!q.got && Math.abs(q.x - S.x) < 24 && !S.hide){ q.got = true; S.bombs++; pop(q.x, GY - 90, 'SMOKE BOMB +1', true, BEI); tune([523, 784], 60); } });
+          S.gads.forEach(function(q){ if (!q.got && Math.abs(q.x - S.x) < 24 && !S.hide){ q.got = true; if (q.k === 'jam') S.jams++; else if (q.k === 'dash') S.dashes++; else S.bombs++; pop(q.x, GY - 90, (q.k === 'jam' ? 'JAMMER' : q.k === 'dash' ? 'DASH' : 'SMOKE BOMB') + ' +1', true, BEI); tune([523, 784], 60); } });
           S.files.forEach(function(f){ if (!f.got && Math.abs(f.x - S.x) < 24 && !S.hide){ f.got = true; S.gotf++; S.sc += 100; pop(f.x, GY - 90, 'SECRET FILE +100', true); puff(S, f.x, GY - 40, 14, GOLD, 180); tune([784, 1046], 60); } });
           S.cps.forEach(function(c, i){ if (i && S.x > c && S.x - c < 6 && !S['cp' + i]){ S['cp' + i] = 1; pop(c, GY - 120, 'CHECKPOINT', false, BEI); snd(523, 784, .12, .05, 'square'); } });
           if (S.x >= S.len - 60){ S.win = 3.4; S.stars = 1 + (S.gotf >= S.nfiles ? 1 : 0) + (S.seen ? 0 : 1); var bonus = (600 * S.lv + Math.max(0, Math.round(120 - S.t)) * 5) * S.stars; S.sc += bonus; S.total++; pop(S.len - 60, GY - 150, 'MESSAGE DELIVERED! +' + bonus, true); tune([523, 659, 784, 1046, 1318], 90); puff(S, S.len - 60, GY - 60, 60, GOLD, 320); }
@@ -13179,7 +13276,11 @@ window.NG_BOOM = function(){
         // checkpoints and the mailbox at the end
         S.cps.forEach(function(c, i){ if (!i) return; var x = c - cam; if (x < -30 || x > W + 30) return; g.fillStyle = '#8a96a8'; g.fillRect(x, GY - 60, 3, 60); g.fillStyle = S['cp' + i] ? GOLD : 'rgba(245,228,204,.5)'; g.beginPath(); g.moveTo(x + 3, GY - 60); g.lineTo(x + 26, GY - 52); g.lineTo(x + 3, GY - 44); g.fill(); });
         var mx = S.len - 40 - cam; if (mx < W + 60){ g.fillStyle = '#5b6678'; g.fillRect(mx - 4, GY - 60, 8, 60); g.fillStyle = NAV; D.rr(mx - 26, GY - 100, 52, 42, 10); g.fill(); g.strokeStyle = BEI; g.lineWidth = 3; g.stroke(); g.fillStyle = BEI; g.fillRect(mx - 16, GY - 84, 32, 4); g.fillStyle = '#e4493c'; g.fillRect(mx + 22, GY - 100, 4, 22); g.fillRect(mx + 22, GY - 100, 14, 8); D.txt('DROP HERE', mx, GY - 110, 13, GOLD); }
-        S.gads.forEach(function(q){ if (q.got) return; var x = q.x - cam; if (x < -30 || x > W + 30) return; var by = GY - 30 + Math.sin(tt * 3 + q.x) * 4; g.fillStyle = '#4a5462'; g.strokeStyle = NAV; g.lineWidth = 2.5; g.beginPath(); g.arc(x, by, 12, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#c9cfd8'; g.fillRect(x - 3, by - 18, 6, 7); g.fillStyle = '#e4493c'; g.beginPath(); g.arc(x + 4, by - 20, 3, 0, 7); g.fill(); D.txt('SMOKE', x, by - 28, 10, BEI); });
+        S.gads.forEach(function(q){ if (q.got) return; var x = q.x - cam; if (x < -30 || x > W + 30) return; var by = GY - 30 + Math.sin(tt * 3 + q.x) * 4; g.strokeStyle = NAV; g.lineWidth = 2.5;
+          g.fillStyle = 'rgba(245,228,204,.12)'; g.beginPath(); g.arc(x, by, 20, 0, 7); g.fill();
+          if (q.k === 'jam'){ g.fillStyle = '#2b3050'; D.rr(x - 11, by - 9, 22, 18, 3); g.fill(); g.stroke(); g.strokeStyle = '#47c6ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 6, by - 9); g.lineTo(x + 6, by - 20); g.stroke(); g.fillStyle = '#47c6ff'; g.beginPath(); g.arc(x + 6, by - 21, 2.5, 0, 7); g.fill(); g.fillRect(x - 7, by - 4, 9, 7); D.txt('JAM', x, by - 28, 10, BEI); }
+          else if (q.k === 'dash'){ g.fillStyle = GOLD; g.beginPath(); g.moveTo(x - 12, by + 6); g.lineTo(x + 8, by + 6); g.lineTo(x + 12, by + 1); g.lineTo(x - 2, by - 2); g.lineTo(x - 4, by - 10); g.lineTo(x - 12, by - 10); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = BEI; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 22, by - 4); g.lineTo(x - 15, by - 4); g.moveTo(x - 22, by + 2); g.lineTo(x - 15, by + 2); g.stroke(); D.txt('DASH', x, by - 28, 10, BEI); }
+          else { g.fillStyle = '#4a5462'; g.beginPath(); g.arc(x, by, 12, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#c9cfd8'; g.fillRect(x - 3, by - 18, 6, 7); g.fillStyle = '#e4493c'; g.beginPath(); g.arc(x + 4, by - 20, 3, 0, 7); g.fill(); D.txt('SMOKE', x, by - 28, 10, BEI); } });
         S.files.forEach(function(f){ if (f.got) return; var x = f.x - cam; if (x < -30 || x > W + 30) return; var by = GY - 34 + Math.sin(tt * 4 + f.x) * 4; g.fillStyle = GOLD; g.strokeStyle = NAV; g.lineWidth = 2; g.fillRect(x - 13, by - 9, 26, 18); g.strokeRect(x - 13, by - 9, 26, 18); g.beginPath(); g.moveTo(x - 13, by - 9); g.lineTo(x, by + 2); g.lineTo(x + 13, by - 9); g.stroke(); g.fillStyle = '#e4493c'; g.beginPath(); g.arc(x, by + 2, 3, 0, 7); g.fill(); });
         // the dangers
         S.things.forEach(function(o){
@@ -13187,10 +13288,10 @@ window.NG_BOOM = function(){
             g.fillStyle = '#5b6678'; g.fillRect(ax - 12, 26, 24, 12); g.save(); g.translate(ax, 38); g.rotate(Math.atan2(lx - ax, GY - 38) * -1); g.fillStyle = '#aab4c3'; D.rr(-10, -2, 20, 18, 5); g.fill(); g.strokeStyle = NAV; g.lineWidth = 2; g.stroke(); g.restore();
             var beam = g.createLinearGradient(0, 40, 0, GY); beam.addColorStop(0, 'rgba(245,228,204,.55)'); beam.addColorStop(1, 'rgba(245,228,204,.12)'); g.fillStyle = beam; g.beginPath(); g.moveTo(ax - 7, 50); g.lineTo(ax + 7, 50); g.lineTo(lx + o.w, GY); g.lineTo(lx - o.w, GY); g.closePath(); g.fill();
             g.fillStyle = 'rgba(245,228,204,.45)'; g.beginPath(); g.ellipse(lx, GY, o.w, 7, 0, 0, 7); g.fill(); }
-          if (o.k === 'cam'){ var cxx = o.x - cam; if (cxx < -260 || cxx > W + 260) return; var ca2 = camAng(o, tt), bl = blind(o.x), fx2 = cxx + Math.tan(ca2) * (GY - 40);
+          if (o.k === 'cam'){ var cxx = o.x - cam; if (cxx < -260 || cxx > W + 260) return; var ca2 = camAng(o, tt), bl = blind(o.x) || S.jam > 0, fx2 = cxx + Math.tan(ca2) * (GY - 40);
             if (!bl){ var cb = g.createLinearGradient(0, 40, 0, GY); cb.addColorStop(0, 'rgba(228,73,60,.45)'); cb.addColorStop(1, 'rgba(228,73,60,.1)'); g.fillStyle = cb; g.beginPath(); g.moveTo(cxx - 4, 44); g.lineTo(cxx + 4, 44); g.lineTo(fx2 + 46, GY); g.lineTo(fx2 - 46, GY); g.closePath(); g.fill(); g.fillStyle = 'rgba(228,73,60,.35)'; g.beginPath(); g.ellipse(fx2, GY, 46, 6, 0, 0, 7); g.fill(); }
             g.fillStyle = '#5b6678'; g.fillRect(cxx - 3, 26, 6, 12); g.save(); g.translate(cxx, 40); g.rotate(-ca2); g.fillStyle = '#d7dde6'; g.strokeStyle = NAV; g.lineWidth = 2; D.rr(-9, -4, 18, 24, 4); g.fill(); g.stroke(); g.fillStyle = NAV; g.beginPath(); g.arc(0, 16, 5, 0, 7); g.fill(); g.fillStyle = bl ? '#4a5462' : (Math.floor(tt * 3) % 2 ? '#e4493c' : '#7a2a24'); g.beginPath(); g.arc(5, 2, 2.5, 0, 7); g.fill(); g.restore(); return; }
-          if (o.k === 'laser'){ var lx2 = o.x - cam; if (lx2 < -30 || lx2 > W + 30) return; var on = laserOn(o, tt), soon = !on && ((tt * o.per + o.ph) % 1) > .9;
+          if (o.k === 'laser'){ var lx2 = o.x - cam; if (lx2 < -30 || lx2 > W + 30) return; var on = !S.jam && laserOn(o, tt), soon = !on && ((tt * o.per + o.ph) % 1) > .9;
             g.fillStyle = '#5b6678'; g.fillRect(lx2 - 10, 32, 20, 12); g.fillRect(lx2 - 10, GY - 10, 20, 10);
             if (on){ g.fillStyle = 'rgba(228,73,60,.35)'; g.fillRect(lx2 - 6, 44, 12, GY - 54); g.fillStyle = '#ff6b5c'; g.fillRect(lx2 - 2, 44, 4, GY - 54); }
             else if (soon && Math.floor(tt * 20) % 2){ g.fillStyle = 'rgba(228,73,60,.4)'; g.fillRect(lx2 - 1, 44, 2, GY - 54); }
@@ -13203,27 +13304,26 @@ window.NG_BOOM = function(){
         });
         // Robo the spy, or Robo hiding in a box
         var rx = S.x - cam, blink = S.inv > 0 && Math.floor(t * 12) % 2;
-        if (S.caught > 0){ if (spyImg()){ var SI2 = spyImg(), sh2 = 116, sw2 = sh2 * SI2.naturalWidth / SI2.naturalHeight; g.save(); g.translate(rx, GY); g.rotate(Math.sin(t * 30) * .06); g.drawImage(SI2, -sw2 / 2, -sh2, sw2, sh2); g.restore(); } else bot(rx, GY, 1, { spy: true, alarm: true, flip: S.flip }); D.txt('!', rx, GY - 96 - Math.sin(t * 20) * 4, 40, '#e4493c'); }
+        if (S.caught > 0){ spyMimi(rx, GY, { alarm: true, t: t, flip: S.flip }); D.txt('!', rx, GY - 120 - Math.sin(t * 20) * 4, 40, '#e4493c'); if (S.bombs > 0 && S.caught > .25) D.txt('SMOKE TO ESCAPE!', rx, GY - 150, 16, GOLD); }
         else if (S.hide){ g.save(); g.translate(rx, GY); var bg2 = g.createLinearGradient(0, -58, 0, 0); bg2.addColorStop(0, '#d4a36c'); bg2.addColorStop(1, '#a97b48'); g.fillStyle = bg2; D.rr(-34, -58, 68, 58, 4); g.fill(); g.strokeStyle = NAV; g.lineWidth = 2.5; g.stroke(); g.fillStyle = 'rgba(18,41,74,.35)'; g.fillRect(-34, -30, 68, 3); D.txt('NG', 0, -12, 16, NAV, 'center', '#c79a62'); g.fillStyle = '#081426'; g.fillRect(-12, -46, 24, 8); g.fillStyle = '#bfe9ff'; g.fillRect(-9 + Math.sin(t * 2) * 2, -44, 5, 4); g.fillRect(3 + Math.sin(t * 2) * 2, -44, 5, 4); g.restore(); }
-        else if (!blink && spyImg()){ var SI = spyImg(), sh = 116, sw = sh * SI.naturalWidth / SI.naturalHeight, wk = S.walk === t ? Math.abs(Math.sin(t * 9)) * 3 : 0; g.save(); g.translate(rx, GY - wk); if (S.flip) g.scale(-1, 1); g.rotate(S.walk === t ? Math.sin(t * 9) * .05 : 0); g.drawImage(SI, -sw / 2, -sh, sw, sh); g.restore(); }
-        else if (!blink){ bot(rx, GY, 1, { spy: true, walk: S.walk, flip: S.flip }); g.fillStyle = BEI; g.strokeStyle = NAV; g.lineWidth = 2; g.save(); g.translate(rx + (S.flip ? -26 : 26), GY - 34); g.fillRect(-9, -6, 18, 12); g.strokeRect(-9, -6, 18, 12); g.beginPath(); g.moveTo(-9, -6); g.lineTo(0, 1); g.lineTo(9, -6); g.stroke(); g.restore(); }
+        else if (!blink){ g.globalAlpha = inSmoke() ? .55 : 1; spyMimi(rx, GY, { walk: t, moving: S.walk === t, flip: S.flip, crouch: true }); g.globalAlpha = 1; }
         drawFx(S, cam);
       }
       g.restore();
       if (S && S.smoke > 0){ var smx = S.smokeX - S.cam; g.globalAlpha = Math.min(.7, S.smoke / 1.5) * .55; for (var sb = 0; sb < 9; sb++){ g.fillStyle = sb % 2 ? '#c9cfd8' : '#9aa4b4'; g.beginPath(); g.arc(smx + Math.sin(sb * 2.1 + tt) * 200, H - 120 - Math.abs(Math.cos(sb * 1.7)) * 120, 60 + sb * 6, 0, 7); g.fill(); } g.globalAlpha = 1; }
       if (S && S.flash > 0){ g.fillStyle = 'rgba(228,73,60,' + S.flash * .35 + ')'; g.fillRect(0, 0, W, H); }
       if (mode === 'play'){
-        hudPill(10, 98, 120, 26); D.txt('SMOKE BOMBS ' + S.bombs, 70, 116, 12, S.bombs ? BEI : 'rgba(245,228,204,.4)');
+        hudPill(10, 98, 250, 26); D.txt('SMOKE ' + S.bombs, 50, 116, 12, S.bombs ? BEI : 'rgba(245,228,204,.4)'); D.txt('JAM ' + S.jams + (S.jam > 0 ? ' (' + Math.ceil(S.jam) + ')' : ''), 132, 116, 12, S.jam > 0 ? '#47c6ff' : S.jams ? BEI : 'rgba(245,228,204,.4)'); D.txt('DASH ' + S.dashes, 214, 116, 12, S.dashes ? BEI : 'rgba(245,228,204,.4)');
         if (S.win > 0){ for (var stn = 0; stn < 3; stn++){ g.save(); g.translate(W / 2 + (stn - 1) * 56, H * .3); var on2 = stn < S.stars; g.scale(on2 ? 1 + Math.max(0, S.win - 3) : 1, on2 ? 1 + Math.max(0, S.win - 3) : 1); g.fillStyle = on2 ? GOLD : 'rgba(245,228,204,.2)'; g.strokeStyle = NAV; g.lineWidth = 3; g.beginPath(); for (var sj = 0; sj < 10; sj++){ var sa = sj * Math.PI / 5 - Math.PI / 2, sr = sj % 2 ? 10 : 24; g.lineTo(Math.cos(sa) * sr, Math.sin(sa) * sr); } g.closePath(); g.fill(); g.stroke(); g.restore(); }
           D.txt((S.gotf >= S.nfiles ? 'ALL FILES' : 'MISSED FILES') + '  ·  ' + (S.seen ? 'SPOTTED' : 'NEVER SPOTTED'), W / 2, H * .3 + 46, 14, BEI); }
         hudPill(10, 54, 92, 34); D.txt('SCORE', 56, 65, 9, GOLD); D.txt(String(S.sc), 56, 83, 19, BEI); hearts(S.lives, 124, 70);
         var bw = Math.min(220, W * .3), bx = W / 2 - bw / 2; g.fillStyle = GOLD; D.rr(W / 2 - 50, 38, 100, 20, 6); g.fill(); g.strokeStyle = NAV; g.lineWidth = 2.5; g.stroke(); D.txt('MISSION ' + S.lv, W / 2, 53, 14, NAV, 'center', GOLD);
         hudPill(bx, 62, bw, 12); g.fillStyle = BEI; D.rr(bx + 2, 64, Math.max(8, (bw - 4) * Math.min(1, S.x / S.len)), 8, 4); g.fill();
-        if (S.intro > 0){ g.globalAlpha = Math.min(1, S.intro); g.fillStyle = 'rgba(8,20,38,.8)'; D.rr(W / 2 - 200, H * .36, 400, 64, 12); g.fill(); g.strokeStyle = BEI; g.lineWidth = 2; g.stroke(); D.txt('Deliver the secret message to the mailbox', W / 2, H * .36 + 26, 16, BEI); D.txt('HOLD HIDE for lights, cameras and guards. SMOKE (or B) blinds them. Lasers: wait.', W / 2, H * .36 + 50, 12, GOLD); g.globalAlpha = 1; }
+        if (S.intro > 0){ g.globalAlpha = Math.min(1, S.intro); g.fillStyle = 'rgba(8,20,38,.8)'; D.rr(W / 2 - 200, H * .36, 400, 64, 12); g.fill(); g.strokeStyle = BEI; g.lineWidth = 2; g.stroke(); D.txt('Get the secret message to the mailbox', W / 2, H * .36 + 26, 16, BEI); D.txt('Hide = Space   Smoke = B   Jammer = J   Dash = D', W / 2, H * .36 + 50, 12, GOLD); g.globalAlpha = 1; }
       }
-      if (mode === 'title'){ g.fillStyle = 'rgba(8,20,38,.6)'; g.fillRect(0, 0, W, H); D.logo('SPY MISSION', W / 2, H * .3, Math.min(70, W * .085), 'A NESHAMAGAZINE GAME'); bot(W / 2 - 160, H * .62 + 50, 1, { spy: true, walk: t });
+      if (mode === 'title'){ g.fillStyle = 'rgba(8,20,38,.6)'; g.fillRect(0, 0, W, H); D.logo('SPY MISSION', W / 2, H * .3, Math.min(70, W * .085), 'A NESHAMAGAZINE GAME'); spyMimi(W / 2 - 170, H * .62 + 54, { walk: t, moving: true });
         D.button(W / 2 - 100, H * .62, 200, 52, 'PLAY', start, { gold: true, size: 26 });
-        D.txt('Sneak through the office at night and deliver the secret message.', W / 2, H - 50, 15, BEI); D.txt('LEFT / RIGHT sneak  |  hold SPACE to hide in a box  |  B = smoke bomb  |  get 3 stars', W / 2, H - 26, 13, GOLD); D.txt('BEST ' + best, W - 20, 30, 18, GOLD, 'right'); }
+        D.txt('Sneak through the office at night and get the message to the mailbox.', W / 2, H - 50, 15, BEI); D.txt('Space: hide   B: smoke   J: jammer   D: dash', W / 2, H - 26, 14, GOLD); D.txt('BEST ' + best, W - 20, 30, 18, GOLD, 'right'); }
       if (mode === 'over') overScreen('MISSION FAILED', S, S.total + (S.total === 1 ? ' MESSAGE' : ' MESSAGES') + ' DELIVERED', start);
     };
     function over(){ mode = 'over'; HIDE = L = R = false; S.coins = Math.floor(S.sc / 40); bank(S.coins); S.nb = S.sc > best; if (S.nb){ best = S.sc; ls('ng_sm_best', best); } tune([523, 392, 330, 262], 120); }
@@ -13254,7 +13354,7 @@ window.NG_BOOM = function(){
     '<canvas class="gl-logo" width="1000" height="230" aria-label="NeshamaGazine Games"></canvas>' +
     '<div class="gl-grid">' +
       '<button type="button" class="gl-hero arc-card" data-g="robo"><canvas width="900" height="330" aria-hidden="true"></canvas><span class="gl-rib">FEATURED</span><span class="gl-name">SHIMI &amp; MIMI RUNNER</span><span class="gl-desc">Run the conveyor belt, flip over danger and blast off on a rocket. 10 levels. How far can you go?</span><span class="gl-best" data-best="ng_rr_best"></span><span class="gl-play">PLAY</span></button>' +
-      '<button type="button" class="gl-tile arc-card t1" data-g="claw"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">CLAW MASTER</span><span class="gl-best" data-best="ng_cm_best"></span><span class="gl-play sm">PLAY</span></button>' +
+      '<button type="button" class="gl-tile arc-card t1" data-g="claw"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">ROBO CLAW</span><span class="gl-best" data-best="ng_cm_best"></span><span class="gl-play sm">PLAY</span></button>' +
       '<button type="button" class="gl-tile arc-card t2" data-g="tower"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">MAGAZINE TOWER</span><span class="gl-best" data-best="ng_mt_best"></span><span class="gl-play sm">PLAY</span></button>' +
       '<button type="button" class="gl-tile arc-card t3" data-g="press"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">PRINTING PRESS PANIC</span><span class="gl-best" data-best="ng_pp_best"></span><span class="gl-play sm">PLAY</span></button>' +
       '<button type="button" class="gl-tile arc-card t4" data-g="spy"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">SPY MISSION</span><span class="gl-best" data-best="ng_sm_best"></span><span class="gl-play sm">PLAY</span></button>' +
@@ -14878,7 +14978,7 @@ window.NG_SUB = {
 
   /* ---- the games ---------------------------------------------------------- */
   (function(){
-    var NAMES = { robo:'Shimi & Mimi Runner', claw:'Claw Master', tower:'The Tower', press:'Press Room',
+    var NAMES = { robo:'Shimi & Mimi Runner', claw:'Robo Claw', tower:'Magazine Tower', press:'Press Room',
                   spy:'Night Watch', go:'NeshamaGazine Run' };
     function locked(g){ return window.NG_SUB.on && !window.NG_SUB.is()
       && window.NG_SUB.freeGames.indexOf(g) === -1; }
