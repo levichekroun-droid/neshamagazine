@@ -11916,14 +11916,14 @@ window.NG_BOOM = function(){
   function jump(){
     if (mode !== 'play'){ primary(); return; }
     if (S.count > .55) return;
-    if (S.landing > 0 || S.homeUp > 0) return;
+    if (S.landing > 0 || S.homeUp > 0 || S.sub) return;
     if (S.rocket > 0 || S.slip > 0 || S.chute || S.eject > 0) return;
     if (S.y <= .5 && !S.air){ S.vy = 660; S.air = 1; S.slide = 0; S.squash = -.25; snd(320, 680, .14, .05); dust(RX + 20, GROUND, 6); }
     else if (S.air < S.maxAir){ S.vy = 600; S.air++; flip(1); }
   }
   function backflip(){ if (mode !== 'play' || S.landing > 0 || S.homeUp > 0 || S.rocket > 0 || S.slip > 0 || S.chute || S.eject > 0) return; if (S.y <= .5 && !S.air){ S.vy = 640; S.air = S.maxAir; flip(-1); } else if (S.air < S.maxAir){ S.vy = 600; S.air = S.maxAir; flip(-1); } }
   function flip(dir){ var G0 = S.moon > 0 ? 950 : 1800, tl = (S.vy + Math.sqrt(S.vy * S.vy + 2 * G0 * Math.max(0, S.y))) / G0; S.flipDur = Math.max(.36, Math.min(.72, tl * .9)); S.flipDir = dir; S.spin = 0; snd(dir > 0 ? 520 : 760, dir > 0 ? 1040 : 380, .28, .05); }
-  function down(){ if (mode !== 'play' || S.slip > 0) return;
+  function down(){ if (mode !== 'play' || S.slip > 0 || S.sub) return;
     if (S.moon > 0 && S.buggy){ if (S.y <= .5){ S.buggy = false; S.vy = 560; S.air = 1; S.things.push({ k: 'buggy', deco: 1, x: RX - 20, y: 0, w: 88, h: 46, extra: -S.speed * .45 }); pop(RX, GROUND - 120, 'MOON WALK!', true); snd(500, 900, .2, .05, 'triangle'); } return; }   // hop out of the buggy
     if (S.rocket > 0){ S.rocket = .0001; return; }   // land on the moon now
     if (S.landing > 0 || S.homeUp > 0) return;
@@ -12030,12 +12030,14 @@ window.NG_BOOM = function(){
       if (S.landing <= 0){ S.landing = 0; S.y = 0; shake = 6; dust(RX + 20, GROUND, 22); snd(160, 90, .3, .08, 'square');
         S.things.push({ k: 'parked', deco: 1, x: RX - 26, y: 0, w: 96, h: 92 });
         S.buggy = true; pop(RX, GROUND - 120, 'TOUCHDOWN!', true); tune([523, 784, 1046, 1568], 90);
-        S.banner = { t: 'THE MOON', s: 'Collect 5 fuel cans to fly home', tip: 'The buggy crushes rocks. Jump the craters. DOWN: hop out and moon-walk.', life: 3.4 }; }
+        S.banner = { t: 'THE MOON', s: 'Keep your fuel up to stay', tip: 'Grab fuel cans. Run out and you splash down in the ocean.', life: 3.4 }; }
     } else if (S.homeUp > 0){   // the rocket takes you home
       S.homeUp -= dt; S.vy = Math.min(900, S.vy + 1400 * dt); S.y = Math.min(GROUND + 140, S.y + S.vy * dt);
       S.parts.push({ x: RX + 22 + (Math.random() - .5) * 16, y: GROUND - S.y + 40, vx: (Math.random() - .5) * 80, vy: 160 + Math.random() * 100, l: .45, c: Math.random() < .5 ? GOLD : '#e4493c', s: 5 + Math.random() * 4, g: -100 });
       if (S.homeUp <= 0){ S.homeUp = 0; S.moon = 0; S.buggy = false; flash = .8; S.things = []; S.y = GROUND - 40; S.vy = 0; S.air = 1; S.chute = 1; S.inv = 2; if (!skin().fire) S.shield = Math.max(S.shield, 5); S.spawn = 2; S.cspawn = 1;
         S.banner = { t: 'BACK ON THE BELT', s: lvInfo().name, tip: 'Grab coins, stars and fuel cans to fill the rocket again.', life: 2.6 }; tune([1046, 784, 659, 523], 80); }
+    } else if (S.sub){
+      S.vy += (hold ? 1100 : -650) * dt; S.vy = Math.max(-260, Math.min(260, S.vy)); S.y = Math.max(0, Math.min(GROUND - 70, S.y + S.vy * dt)); if ((S.y === 0 && S.vy < 0) || (S.y === GROUND - 70 && S.vy > 0)) S.vy = 0;
     } else if (S.rocket > 0){
       S.rocket -= dt; S.spaceT = (S.spaceT || 0) + dt; S.spaceFade = Math.min(1, (S.spaceFade || 0) + dt * .8);
       if (S.spaceT > 3 + (S.spaceLv || 0) * 7){ S.spaceLv = (S.spaceLv || 0) + 1; var spi = spaceInfo(); S.pts += 100 * S.spaceLv; S.banner = { t: 'SPACE LEVEL ' + S.spaceLv, s: S.spaceLv > SPACE.length ? 'DEEP SPACE ' + (S.spaceLv - SPACE.length + 1) : spi.n, tip: spi.tip + '  +' + (100 * S.spaceLv), life: 2.2 }; tune([659, 880, 1175, 1568], 70); if (S.spaceLv > (SAVE.spaceBest || 0)){ SAVE.spaceBest = S.spaceLv; save(); } }
@@ -12043,7 +12045,7 @@ window.NG_BOOM = function(){
       S.parts.push({ x: RX + 6, y: GROUND - S.y - 14, vx: -260 - Math.random() * 80, vy: (Math.random() - .5) * 60, l: .35, c: Math.random() < .5 ? GOLD : '#e4493c', s: 4 + Math.random() * 4, g: 0 });
       if (S.rocket <= 0){ S.rocket = 0; S.flipDir = 0; S.spin = 0; S.air = 0; S.inv = 2.2;
         // the rocket lands on the moon by itself: slow down, fire the landing jets, touch down
-        S.landing = 1.7; S.landY0 = S.y; S.moon = 40; S.moonFuel = 0; S.homeUp = 0; S.homeSpawned = false; S.moonFall = false; S.buggy = false; S.chute = 0; S.eject = 0; S.dive = false; S.slide = 0; S.vy = 0; S.dropNow = false; S.spawn = 2.4; S.cspawn = 9;
+        S.landing = 1.7; S.landY0 = S.y; S.moon = 1e9; S.mfuel = 100; S.moonLv = 0; S.moonT = 0; S.moonFuel = 0; S.homeUp = 0; S.homeSpawned = false; S.moonFall = false; S.buggy = false; S.chute = 0; S.eject = 0; S.dive = false; S.slide = 0; S.vy = 0; S.dropNow = false; S.spawn = 2.4; S.cspawn = 9;
         S.things = S.things.filter(function(t){ return t.k === 'coin' && t.x < W; }); tune([523, 659, 784], 90);
         S.banner = { t: 'OUT OF FUEL', s: (S.spaceLv ? 'You made it to space level ' + S.spaceLv : 'Landing on the moon'), tip: 'The rocket lands on the moon by itself.', life: 1.8 }; }
     } else {
@@ -12063,13 +12065,17 @@ window.NG_BOOM = function(){
     if (S.gliding > 0) S.gliding -= dt; if (S.phase > 0) S.phase -= dt;
     if (P('ghost') && S.ghost < 8){ S.ghost += dt; if (S.ghost >= 8){ S.ghost = 8; pop(RX, GROUND - S.y - 110, 'VANISH READY', false); snd(700, 1100, .12, .04, 'triangle'); } }
     S.space = S.space || 0; S.space += ((S.rocket > 0 ? 1 : 0) - S.space) * Math.min(1, dt * (S.rocket > 0 ? 1.2 : .9));
-    if (S.moon > 0 && !S.landing && !S.homeUp){ S.moon = Math.max(0, S.moon - dt);
-      if (!S.homeSpawned && ((S.moonFuel || 0) >= 5 || S.moon <= 0)){ S.homeSpawned = true; S.things.push({ k: 'home', x: W + 80, y: 0, w: 96, h: 92 });
-        S.banner = { t: (S.moonFuel || 0) >= 5 ? 'ROCKET READY!' : 'TIME TO GO HOME', s: 'Run into the rocket', tip: 'It is waiting just ahead.', life: 2.2 }; tune([659, 880, 1175], 80); } }
+    if (S.moon > 0 && !S.landing && !S.homeUp){ S.mfuel = Math.max(0, (S.mfuel == null ? 100 : S.mfuel) - dt * (4 + (S.moonLv || 0) * .4)); S.moonT = (S.moonT || 0) + dt;
+      if (S.moonT > 4 + (S.moonLv || 0) * 16){ S.moonLv = (S.moonLv || 0) + 1; S.pts += 150 * S.moonLv; S.speed += 12; S.banner = { t: 'MOON LEVEL ' + S.moonLv, s: ['SEA OF CALM', 'CRATER FIELDS', 'THE DARK SIDE', 'MOUNTAINS OF THE MOON', 'MOON BASE'][Math.min(4, S.moonLv - 1)], tip: '+' + (150 * S.moonLv) + ' points', life: 2.2 }; tune([523, 784, 1046], 70); if (S.moonLv > (SAVE.moonBest || 0)){ SAVE.moonBest = S.moonLv; save(); } }
+      if (S.mfuel <= 0) splashdown(); }
+    if (S.sub){ S.sfuel = Math.max(0, S.sfuel - dt * (4 + (S.oceanLv || 1) * .5)); S.oceanT += dt;
+      if (S.oceanT > 18 * S.oceanLv){ S.oceanLv++; S.pts += 200 * S.oceanLv; S.banner = { t: 'OCEAN LEVEL ' + S.oceanLv, s: OCEAN[Math.min(OCEAN.length - 1, S.oceanLv - 1)], tip: '+' + (200 * S.oceanLv) + ' points', life: 2.2 }; tune([392, 523, 659, 784], 80); }
+      if (S.sfuel <= 0 && mode === 'play'){ S.by = ''; crash('OUT OF FUEL!'); } }
     if (S.slip > 0) S.slip -= dt; if (S.inv > 0) S.inv -= dt; if (S.magnet > 0) S.magnet -= dt; if (S.shield > 0){ S.shield -= dt; if (S.shield <= 0){ S.shield = 0; S.inv = .8; pop(RX, GROUND - 120, 'SHIELD GONE', false); snd(600, 200, .25, .05, 'triangle'); } } if (S.chainT > 0){ S.chainT -= dt; if (S.chainT <= 0){ S.chain = 0; S.mult = 1; } }
     // spawn
     if (S.landing > 0 || S.homeUp > 0){ }
     else if (S.rocket > 0){ S.spawn -= dt; if (S.spawn <= 0){ if (S.spaceLv) spawnSpace(); else spawnAir(); S.spawn = Math.max(.32, .55 + Math.random() * .5 - (S.spaceLv || 0) * .03); } }
+    else if (S.sub){ S.spawn -= dt; if (S.spawn <= 0){ spawnOcean(); S.spawn = Math.max(.5, 1.1 + Math.random() * .6 - (S.oceanLv || 1) * .08); } }
     else if (S.moon > 0 && S.homeSpawned){ }
     else if (S.moon > 0){ S.spawn -= dt; if (S.spawn <= 0 && !S.moonFall){ spawnMoon(); S.spawn = .95 + Math.random() * .8; } }
     else { S.spawn -= dt; if (S.spawn <= 0){ spawnGround(); S.spawn = Math.max(.6, 1.05 + Math.random() * .9 - S.lv * .04); } S.cspawn -= dt; if (S.cspawn <= 0){ spawnTreats(); S.cspawn = 1.2 + Math.random() * 1.4; } }
@@ -12079,7 +12085,7 @@ window.NG_BOOM = function(){
     S.things.forEach(function(t){
       t.x -= v * dt + (t.extra || 0) * dt;
       if (t.fly){ t.x += t.fly.vx * dt; t.y += t.fly.vy * dt; t.fly.vy -= 1100 * dt; t.fly.rot += t.fly.spin * dt; return; }
-      if (t.k === 'drone' || t.k === 'ufo') t.y += Math.sin(time * 3 + t.ph) * (t.k === 'ufo' ? 90 : 40) * dt;
+      if (t.k === 'drone' || t.k === 'ufo' || t.k === 'jelly' || t.k === 'mine') t.y += Math.sin(time * 3 + t.ph) * (t.k === 'ufo' ? 90 : t.k === 'jelly' ? 50 : t.k === 'mine' ? 12 : 40) * dt;
       if (t.k === 'swing') t.y = 70 + Math.sin(time * 2.6 + t.ph) * 66;
       if (t.k === 'drop'){ if (!t.falling && t.x < RX + 300) t.falling = true; if (t.falling && t.y > 0){ t.vy = (t.vy || 0) - 1600 * dt; t.y = Math.max(0, t.y + t.vy * dt); if (t.y === 0 && !t.landed){ t.landed = true; shake = 5; dust(t.x + t.w / 2, GROUND, 8); snd(120, 60, .15, .07, 'square'); } } }
       if (mag && (t.k === 'coin' || t.k === 'star') && Math.abs(t.x - rx) < mag){ var ty0 = GROUND - t.y - t.h / 2, dy = (ry + rh / 2) - ty0; t.x += (rx + 10 - t.x) * 6 * dt; t.y -= dy * 6 * dt; }
@@ -12094,7 +12100,8 @@ window.NG_BOOM = function(){
       else if (t.k === 'mag'){ t.got = true; S.mags++; fill(5); gain(100, tx, ty, 'ISSUE'); burst(tx + 15, ty + 20, 22, BEI); tune([659, 880, 1175, 1568], 60); }
       else if (t.k === 'fuel'){ t.got = true; snd(400, 900, .2, .05); burst(tx + 13, ty + 16, 14, '#e4493c');
         if (S.rocket > 0){ S.rocket = Math.min(S.fuelMax || 12, S.rocket + 2.5); pop(tx, ty, 'FUEL!', true); }
-        else if (S.moon > 0){ S.moonFuel = (S.moonFuel || 0) + 1; pop(tx, ty, 'FUEL ' + Math.min(5, S.moonFuel) + ' OF 5', true); if (S.moonFuel === 5) tune([659, 880, 1175, 1568], 70); }
+        else if (S.moon > 0){ S.mfuel = Math.min(100, (S.mfuel || 0) + 28); pop(tx, ty, 'FUEL!', true); }
+        else if (S.sub){ S.sfuel = Math.min(100, S.sfuel + 28); pop(tx, ty, 'FUEL!', true); }
         else { pop(tx, ty, 'ROCKET FUEL!', true); fill(7); } }
       else if (t.k === 'home'){ if (!S.homeUp){ t.got = true; S.homeUp = 1.5; S.buggy = false; S.vy = 120; S.y = Math.max(S.y, 0); S.flipDir = 0; S.slide = 0; S.chute = 0; S.dive = false; S.things = S.things.filter(function(q){ return q.k === 'coin' && q.x > RX; }); pop(RX, GROUND - 140, 'BLAST OFF FOR HOME!', true); tune([523, 659, 784, 1046, 1318], 70); shake = 8; } }
       else if (t.k === 'pow'){ t.got = true; if (t.p === 'magnet'){ S.magnet = SAVE.own.magnet ? 10 : 6; pop(tx, ty, 'MAGNET!', true); } else if (skin().fire){ S.pts += 50; pop(tx, ty, 'FIRE BOOST +50', true); } else { S.shield = 180; pop(tx, ty, 'SHIELD ON!', true); } tune([523, 784, 1046], 70); }
@@ -12163,6 +12170,7 @@ window.NG_BOOM = function(){
   }
   function sky(theme){
     if (theme === 'moon'){ moonSky(); return; }
+    if (theme === 'ocean'){ oceanSky(); return; }
     if (theme === 'town'){ town(); return; }
     var dark = theme === 'night' || theme === 'roof' || theme === 'tunnel' || theme === 'storm' || theme === 'train', gr = g.createLinearGradient(0, 0, 0, GROUND);
     if (theme === 'ware'){ gr.addColorStop(0, '#f8ecd8'); gr.addColorStop(1, '#e8d2b0'); }
@@ -12211,6 +12219,7 @@ window.NG_BOOM = function(){
   function beltDraw(theme){
     var o = scroll % 44, gaps = S ? S.things.filter(function(t){ return t.k === 'gap'; }) : [];
     if (theme === 'moon'){ moonGround(gaps); return; }
+    if (theme === 'ocean'){ oceanGround(); return; }
     if (theme === 'train'){ g.fillStyle = '#2d343e'; g.fillRect(0, GROUND, W, H - GROUND); g.fillStyle = '#5b6573'; g.fillRect(0, GROUND, W, 10); g.fillStyle = 'rgba(245,228,204,.5)'; for (var wx = -(scroll % 120); wx < W; wx += 120) g.fillRect(wx + 20, GROUND + 22, 60, 18); }
     else if (PT){ var bt = beltTile(), bo = ((scroll % 440) + 440) % 440; for (var bx2 = -bo; bx2 < W; bx2 += 440) g.drawImage(bt, bx2, GROUND, 440, 80); if (H - GROUND > 80){ g.fillStyle = '#141c29'; g.fillRect(0, GROUND + 80, W, H - GROUND - 80); } }
     else { g.fillStyle = '#2d343e'; g.fillRect(0, GROUND, W, 26); g.fillStyle = '#4a5462'; for (var r2 = -44; r2 < W + 44; r2 += 44) g.fillRect(r2 - o + 30, GROUND, 4, 26);
@@ -12256,7 +12265,7 @@ window.NG_BOOM = function(){
   function poseRaw(low){
     var P0 = { a: [0, 0], l: [0, 0], bob: 0, lean: 0, slide: 0 };
     if (!S || mode !== 'play'){ var w = Math.sin(time * 2.2); P0.a = [.12 + w * .06, -.12 + w * .06]; P0.bob = Math.abs(w) * 1.2; return P0; }
-    if (S.rocket > 0 || S.landing > 0 || S.homeUp > 0 || (S.moon > 0 && S.buggy)){ P0.a = [-1.1, -1.25]; P0.l = [-1.35, -1.2]; return P0; }
+    if (S.sub || S.rocket > 0 || S.landing > 0 || S.homeUp > 0 || (S.moon > 0 && S.buggy)){ P0.a = [-1.1, -1.25]; P0.l = [-1.35, -1.2]; return P0; }
     if (S.chute){ var sw = Math.sin(time * 3) * .15; P0.a = [2.75, -2.75]; P0.l = [sw - .1, -sw + .1]; return P0; }
     if (S.flipDir){ P0.a = [-1.9, -2.1]; P0.l = [-1.7, -1.55]; P0.tuck = 1; return P0; }
     if (low){ P0.slide = 1; P0.a = [.9, .5]; P0.l = [-.15, .1]; return P0; }
@@ -12532,6 +12541,7 @@ window.NG_BOOM = function(){
     var x = t.x, y = GROUND - t.y - t.h;
     switch (t.k){
       case 'rockf': case 'sat': case 'comet': case 'ufo': spaceThing(t, x, y); break;
+      case 'mine': case 'shark': case 'jelly': case 'reef': oceanThing(t, x, y); break;
       case 'rock': rockDraw(t, x, y); break;
       case 'parked': case 'home': standRocket(x, GROUND - t.y, t.k === 'home'); break;
       case 'buggy': buggyDraw(x, GROUND - t.y, false); break;
@@ -12567,7 +12577,7 @@ window.NG_BOOM = function(){
     }
   }
   // ---------- name tags: the first few times you meet something, it says what it is ----------
-  var TAGS = { rockf: ['SPACE ROCK', 'FLY AROUND'], sat: ['SATELLITE', 'FLY AROUND'], comet: ['COMET', 'FAST! MOVE'], ufo: ['UFO', 'FLY AROUND'], box: ['BOX', 'JUMP'], tall: ['BIG STACK', 'DOUBLE JUMP'], drop: ['FALLING BOX', 'LOOK UP'], bolt: ['ROLLING BOLT', 'JUMP'], plane: ['PAPER PLANE', 'SLIDE UNDER'], oil: ['INK SPILL', 'JUMP OVER'], oliveoil: ['OLIVE OIL', 'JUMP OVER'], rock: ['MOON ROCK', 'JUMP, OR CRUSH IT WITH THE BUGGY'], crater: ['CRATER', 'JUMP'], peel: ['BANANA PEEL', 'JUMP OVER'], spring: ['SPRING', 'BOUNCE ON IT'], fork: ['FORKLIFT', 'JUMP'], gear: ['SPINNING GEAR', 'IT ROLLS AT YOU: JUMP!'], swing: ['SWINGING GEAR', 'GO UNDER OR OVER IT'], gap: ['HOLE', 'JUMP'], sign: ['LOW SIGN', 'SLIDE UNDER'], drone: ['DRONE', 'FLY AROUND'], fuel: ['FUEL CAN', 'GRAB IT FOR THE ROCKET'], home: ['ROCKET HOME', 'RUN INTO IT'], star: ['STAR', '+50 AND ROCKET POWER'], mag: ['MAGAZINE', '+100'], magnet: ['MAGNET', 'PULLS IN COINS'], shield: ['SHIELD', 'PUNCH EVERYTHING AWAY FOR 1 MIN'], laser: ['LASER', 'WAIT FOR IT TO BLINK OFF'] };
+  var TAGS = { mine: ['SEA MINE', 'SWIM AROUND'], shark: ['SHARK', 'SWIM AROUND'], jelly: ['JELLYFISH', 'SWIM AROUND'], reef: ['CORAL', 'GO OVER'], rockf: ['SPACE ROCK', 'FLY AROUND'], sat: ['SATELLITE', 'FLY AROUND'], comet: ['COMET', 'FAST! MOVE'], ufo: ['UFO', 'FLY AROUND'], box: ['BOX', 'JUMP'], tall: ['BIG STACK', 'DOUBLE JUMP'], drop: ['FALLING BOX', 'LOOK UP'], bolt: ['ROLLING BOLT', 'JUMP'], plane: ['PAPER PLANE', 'SLIDE UNDER'], oil: ['INK SPILL', 'JUMP OVER'], oliveoil: ['OLIVE OIL', 'JUMP OVER'], rock: ['MOON ROCK', 'JUMP, OR CRUSH IT WITH THE BUGGY'], crater: ['CRATER', 'JUMP'], peel: ['BANANA PEEL', 'JUMP OVER'], spring: ['SPRING', 'BOUNCE ON IT'], fork: ['FORKLIFT', 'JUMP'], gear: ['SPINNING GEAR', 'IT ROLLS AT YOU: JUMP!'], swing: ['SWINGING GEAR', 'GO UNDER OR OVER IT'], gap: ['HOLE', 'JUMP'], sign: ['LOW SIGN', 'SLIDE UNDER'], drone: ['DRONE', 'FLY AROUND'], fuel: ['FUEL CAN', 'GRAB IT FOR THE ROCKET'], home: ['ROCKET HOME', 'RUN INTO IT'], star: ['STAR', '+50 AND ROCKET POWER'], mag: ['MAGAZINE', '+100'], magnet: ['MAGNET', 'PULLS IN COINS'], shield: ['SHIELD', 'PUNCH EVERYTHING AWAY FOR 1 MIN'], laser: ['LASER', 'WAIT FOR IT TO BLINK OFF'] };
   var SEEN = {}; try { SEEN = JSON.parse(localStorage.getItem('ng_rr_seen') || '{}') || {}; } catch(e){}
   function tagKey(t){ return t.k === 'pow' ? t.p : t.k === 'oil' && !t.ink ? 'oliveoil' : t.crater ? 'crater' : t.k; }
   function tag(t){
@@ -12626,9 +12636,9 @@ window.NG_BOOM = function(){
       if (P('ghost')){ var gf = S.ghost / 8; g.fillStyle = gf >= 1 ? 'rgba(191,233,255,.45)' : 'rgba(245,228,204,.18)'; rr(12, pyy + 2, Math.max(6, (pww - 4) * gf), 18, 9); g.fill(); }
       txt(pl, 10 + pww / 2, pyy + 16, 12, skn.crown ? GOLD : BEI); }
     if (S.mult > 1){ var cs = 1 + Math.max(0, S.chainT - 1) * .6; g.save(); g.translate(W / 2, y0 + (S.moon > 0 ? 84 : 58)); g.scale(cs, cs); g.rotate(-.05); txt('COMBO x' + S.mult, 0, 0, 20, GOLD); g.restore(); }
-    if (S.moon > 0 && !S.landing){ var mf = Math.min(5, S.moonFuel || 0); txt('FUEL FOR HOME', W / 2, y0 + 52, 12, GOLD);
-      for (var fc = 0; fc < 5; fc++){ var fcx = W / 2 - 52 + fc * 22, fcy = y0 + 58; g.fillStyle = fc < mf ? '#e4493c' : 'rgba(245,228,204,.18)'; rr(fcx, fcy + 3, 16, 18, 3); g.fill(); g.strokeStyle = NAV; g.lineWidth = 2; g.stroke(); g.fillStyle = fc < mf ? NAV : 'rgba(245,228,204,.25)'; g.fillRect(fcx + 4, fcy, 7, 4); }
-      txt(S.homeUp ? 'GOING HOME!' : S.homeSpawned ? 'RUN INTO THE ROCKET' : S.buggy ? 'DOWN: HOP OUT OF THE BUGGY' : 'MOON WALK', W / 2, y0 + 92, 10, BEI); }
+    if ((S.moon > 0 && !S.landing) || S.sub){ var fv = S.sub ? S.sfuel : (S.mfuel || 0), low2 = fv < 25 && Math.floor(time * 4) % 2;
+      txt(S.sub ? 'SUB FUEL' + (S.oceanLv ? '  \u00b7  OCEAN LEVEL ' + S.oceanLv : '') : 'MOON FUEL' + (S.moonLv ? '  \u00b7  MOON LEVEL ' + S.moonLv : ''), W / 2, y0 + 52, 12, low2 ? '#e4493c' : GOLD);
+      g.fillStyle = 'rgba(245,228,204,.18)'; rr(W / 2 - 90, y0 + 60, 180, 12, 6); g.fill(); g.fillStyle = low2 ? '#e4493c' : GOLD; rr(W / 2 - 90, y0 + 60, 180 * fv / 100, 12, 6); g.fill(); g.strokeStyle = NAV; g.lineWidth = 2; rr(W / 2 - 90, y0 + 60, 180, 12, 6); g.stroke(); }
     if (S.landing > 0) txt('LANDING...', W / 2, y0 + 56, 16, GOLD);
   }
   var BACK1 = { 'yw7b95bcah': 1 }, back1Who = '';
@@ -12782,6 +12792,44 @@ window.NG_BOOM = function(){
     g.fillStyle = '#cfc9ba'; g.beginPath(); g.moveTo(x + w * .3, y + h * .08); g.lineTo(x + w * .62, y); g.lineTo(x + w * .52, y + h * .4); g.lineTo(x + w * .2, y + h * .5); g.lineTo(x + w * .08, y + h * .45); g.closePath(); g.fill();
     g.fillStyle = '#5f5c57'; g.beginPath(); g.moveTo(x + w * .62, y); g.lineTo(x + w * .9, y + h * .3); g.lineTo(x + w - 1, y + h); g.lineTo(x + w * .6, y + h); g.lineTo(x + w * .52, y + h * .4); g.closePath(); g.fill();
     g.fillStyle = 'rgba(40,40,52,.5)'; g.beginPath(); g.ellipse(x + w * .34, y + h * .7, w * .1, h * .06, 0, 0, 7); g.fill(); if (t.big){ g.beginPath(); g.ellipse(x + w * .3, y + h * .3, w * .08, h * .04, 0, 0, 7); g.fill(); } }
+  /* ---- the ocean: out of fuel on the moon, you splash down and drive a submarine ---- */
+  var OCEAN = ['SHALLOW REEF', 'KELP FOREST', 'SHIPWRECK', 'THE DEEP', 'ANGLERFISH TRENCH'];
+  function spawnOcean(){ var r = Math.random(), lv = S.oceanLv || 1, y = 20 + Math.random() * (GROUND - 120);
+    if (r < .28) add({ k: 'mine', w: 40, h: 40, y: y, ph: Math.random() * 6 });
+    else if (r < .5) add({ k: 'shark', w: 86, h: 38, y: y, extra: 120 + lv * 25 });
+    else if (r < .68) add({ k: 'jelly', w: 38, h: 50, y: y, ph: Math.random() * 6, y0: y });
+    else if (r < .8) add({ k: 'reef', w: 70 + Math.random() * 40, h: 60 + Math.random() * 80, y: 0 });
+    var q = Math.random(); if (q < .38) add({ k: 'fuel', x: W + 140 + Math.random() * 100, w: 26, h: 32, y: 40 + Math.random() * (GROUND - 150) });
+    else if (q < .7){ var h0 = 40 + Math.random() * 170; for (var i = 0; i < 5; i++) add({ k: 'coin', x: W + 90 + i * 30, y: h0 + Math.sin(i / 1.5) * 18, w: 22, h: 22 }); } }
+  function oceanThing(t, x, y){
+    g.save(); g.lineJoin = 'round'; g.strokeStyle = NAV; g.lineWidth = 3;
+    if (t.k === 'mine'){ var cx = x + 20, cy = y + 20; g.strokeStyle = '#2b3442'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy + 20); g.lineTo(cx, GROUND); g.stroke(); g.strokeStyle = NAV; g.lineWidth = 3;
+      for (var s = 0; s < 8; s++){ var a = s / 8 * 6.283; g.beginPath(); g.moveTo(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14); g.lineTo(cx + Math.cos(a) * 22, cy + Math.sin(a) * 22); g.stroke(); }
+      var mg = g.createRadialGradient(cx - 5, cy - 5, 2, cx, cy, 17); mg.addColorStop(0, '#5a6678'); mg.addColorStop(1, '#262d38'); g.fillStyle = mg; g.beginPath(); g.arc(cx, cy, 15, 0, 7); g.fill(); g.stroke(); g.fillStyle = Math.floor(time * 3) % 2 ? '#e4493c' : '#7a2a24'; g.beginPath(); g.arc(cx, cy - 4, 3, 0, 7); g.fill(); }
+    else if (t.k === 'shark'){ var sw = Math.sin(time * 8) * 4; g.fillStyle = '#7d8ea3'; g.beginPath(); g.moveTo(x, y + 20); g.quadraticCurveTo(x + 30, y - 4, x + 66, y + 14); g.lineTo(x + 86, y + 4 + sw); g.lineTo(x + 80, y + 20); g.lineTo(x + 86, y + 34 - sw); g.lineTo(x + 66, y + 24); g.quadraticCurveTo(x + 30, y + 40, x, y + 20); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(x + 34, y + 6); g.lineTo(x + 44, y - 12); g.lineTo(x + 50, y + 8); g.fill(); g.stroke(); g.fillStyle = '#e6edf3'; g.beginPath(); g.moveTo(x + 4, y + 22); g.quadraticCurveTo(x + 30, y + 34, x + 60, y + 24); g.lineTo(x + 8, y + 24); g.fill();
+      g.fillStyle = '#0b1424'; g.beginPath(); g.arc(x + 14, y + 15, 2.6, 0, 7); g.fill(); g.strokeStyle = '#0b1424'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 6, y + 24); g.lineTo(x + 18, y + 25); g.stroke(); }
+    else if (t.k === 'jelly'){ g.fillStyle = 'rgba(255,140,200,.75)'; g.beginPath(); g.arc(x + 19, y + 18, 18, Math.PI, 0); g.quadraticCurveTo(x + 19, y + 26, x + 1, y + 18); g.fill(); g.stroke(); g.strokeStyle = 'rgba(255,170,215,.9)'; g.lineWidth = 2;
+      for (var k = 0; k < 4; k++){ g.beginPath(); g.moveTo(x + 7 + k * 8, y + 22); g.quadraticCurveTo(x + 3 + k * 8 + Math.sin(time * 5 + k) * 5, y + 36, x + 7 + k * 8, y + 50); g.stroke(); } }
+    else if (t.k === 'reef'){ var rg = g.createLinearGradient(0, y, 0, y + t.h); rg.addColorStop(0, '#d06a5c'); rg.addColorStop(1, '#7a3c3a'); g.fillStyle = rg; g.beginPath(); g.moveTo(x, y + t.h); for (var b = 0; b <= 6; b++){ var bx = x + b / 6 * t.w; g.lineTo(bx, y + (b % 2 ? 0 : t.h * .35) + Math.sin(b) * 6); } g.lineTo(x + t.w, y + t.h); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#2f8a6a'; for (var kp = 0; kp < 3; kp++){ var kx = x + 10 + kp * t.w / 3; g.beginPath(); g.moveTo(kx, y + t.h); g.quadraticCurveTo(kx - 10 + Math.sin(time * 2 + kp) * 8, y + t.h * .5, kx + 4, y + t.h * .25); g.lineTo(kx + 8, y + t.h); g.fill(); } }
+    g.restore(); return true; }
+  function oceanSky(){ var d = Math.min(1, ((S && S.oceanLv) || 1) / 5), gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, d < .5 ? '#2f86b5' : '#123a5c'); gr.addColorStop(1, d < .5 ? '#0d3b63' : '#051526'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.save(); g.globalAlpha = .12; g.fillStyle = '#fff'; for (var r = 0; r < 6; r++){ var rx = ((r * 230 - scroll * .15) % (W + 300) + W + 300) % (W + 300) - 150; g.beginPath(); g.moveTo(rx, 0); g.lineTo(rx + 70, 0); g.lineTo(rx + 160, H); g.lineTo(rx + 110, H); g.closePath(); g.fill(); } g.restore();
+    for (var b = 0; b < 26; b++){ var bx = (b * 137 - scroll * .3 % W + W * 2) % W, by = H - ((time * (30 + b % 5 * 12) + b * 57) % H); g.strokeStyle = 'rgba(220,240,255,.45)'; g.lineWidth = 1.2; g.beginPath(); g.arc(bx, by, 2 + b % 3, 0, 7); g.stroke(); } }
+  function oceanGround(){ var gr = g.createLinearGradient(0, GROUND, 0, H); gr.addColorStop(0, '#c9b37f'); gr.addColorStop(1, '#8a7650'); g.fillStyle = gr; g.fillRect(0, GROUND, W, H - GROUND);
+    g.fillStyle = 'rgba(0,0,0,.08)'; for (var s = -(scroll % 60); s < W; s += 60){ g.beginPath(); g.ellipse(s + 20, GROUND + 14, 18, 3, 0, 0, 7); g.fill(); } }
+  function subDraw(x, by){ var bob = Math.sin(time * 3) * 2; g.save(); g.translate(x - 30, by - 40 + bob); g.lineJoin = 'round'; g.strokeStyle = NAV; g.lineWidth = 3;
+    var sg = g.createLinearGradient(0, 0, 0, 42); sg.addColorStop(0, '#f2c94c'); sg.addColorStop(1, '#c99a45'); g.fillStyle = sg; g.beginPath(); g.ellipse(52, 24, 52, 20, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#e0b552'; rr(40, -8, 30, 16, 5); g.fill(); g.stroke(); g.strokeStyle = NAV; g.beginPath(); g.moveTo(62, -8); g.lineTo(62, -22); g.lineTo(74, -22); g.stroke();
+    g.fillStyle = '#9fd8f2'; g.beginPath(); g.arc(70, 22, 11, 0, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(64, 15, 5, 4);
+    g.fillStyle = NAV; [26, 42].forEach(function(px){ g.beginPath(); g.arc(px, 24, 5, 0, 7); g.fill(); });
+    g.save(); g.translate(0, 24); g.rotate(time * 14); g.fillStyle = '#7d8ea3'; for (var p = 0; p < 3; p++){ g.rotate(2.094); g.beginPath(); g.ellipse(-6, 0, 7, 3, 0, 0, 7); g.fill(); } g.restore();
+    g.fillStyle = NAV; g.font = '11px ' + FONT; g.textAlign = 'center'; g.fillText('NG', 52, 40);
+    g.restore(); if (Math.random() < .5 && S) S.parts.push({ x: x - 30, y: by - 16 + bob, vx: -120, vy: 40 + Math.random() * 40, l: .8, c: 'rgba(220,240,255,.7)', s: 2 + Math.random() * 3, g: -60 }); }
+  function splashdown(){ S.moon = 0; S.buggy = false; S.homeSpawned = false; S.things = []; S.sub = true; S.sfuel = 100; S.oceanLv = 1; S.oceanT = 0; S.y = GROUND * .45; S.vy = 0; S.inv = 2.5; S.flipDir = 0; S.slide = 0; S.spawn = 2; flash = .9; shake = 8;
+    S.banner = { t: 'SPLASHDOWN!', s: 'Out of fuel, into the ocean', tip: 'Hold Jump to rise, let go to sink. Grab fuel or the sub stops.', life: 3.2 }; tune([784, 523, 392, 523, 784], 90); }
   function buggyDraw(x, base, driven){ var wr = (scroll / 16) % 6.283, bob = driven ? Math.sin(time * 18) * 1.5 : 0, OL = NAV; g.save(); g.translate(x, base); g.lineJoin = 'round'; g.lineCap = 'round';
     function wheel(wx, back){ var sq = driven ? Math.sin(time * 18 + wx) * 1 : 0; g.save(); g.translate(wx, -15 + sq); g.fillStyle = back ? '#14181e' : '#20262e'; g.beginPath(); g.arc(0, 0, 16, 0, 7); g.fill(); g.strokeStyle = OL; g.lineWidth = 3; g.stroke();
       g.strokeStyle = back ? '#2d343e' : '#3a424d'; g.lineWidth = 4; for (var q = 0; q < 10; q++){ var a = wr + q * .628; g.beginPath(); g.moveTo(Math.cos(a) * 12, Math.sin(a) * 12); g.lineTo(Math.cos(a) * 16, Math.sin(a) * 16); g.stroke(); }
@@ -12918,7 +12966,7 @@ window.NG_BOOM = function(){
     g.save(); g.globalCompositeOperation = 'overlay'; if (g.globalCompositeOperation === 'overlay'){ g.globalAlpha = .42; g.fillStyle = PT.pp || (PT.pp = g.createPattern(paperTile(), 'repeat')); g.fillRect(0, 0, W, H); } g.restore(); }
   function draw(){
     btns = [];
-    var theme = mode === 'play' || mode === 'over' ? lvInfo().theme : 'ware'; if (S && S.moon > 0 && (mode === 'play' || mode === 'over')) theme = 'moon';
+    var theme = mode === 'play' || mode === 'over' ? lvInfo().theme : 'ware'; if (S && S.moon > 0 && (mode === 'play' || mode === 'over')) theme = 'moon'; if (S && S.sub && (mode === 'play' || mode === 'over')) theme = 'ocean';
     g.save(); if (shake) g.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
     sky(theme); beltDraw(theme);
     if (S && S.space > .01){ space(S.space); spaceSky(S.space); }
@@ -12927,7 +12975,8 @@ window.NG_BOOM = function(){
       S.things.forEach(function(t){ if (t.burn > 0) return burning(t); if (!t.fly) return thing(t); var cx = t.x + t.w / 2, cy = GROUND - t.y - t.h / 2; g.save(); g.translate(cx, cy); g.rotate(t.fly.rot); g.translate(-cx, -cy); thing(t); g.restore(); });
       var low = S.slide > 0 || S.slip > 0, fe = S.spin / (Math.PI * 2), rot = S.flipDir ? S.flipDir * Math.PI * 2 * (fe < .5 ? 2 * fe * fe : 1 - 2 * (1 - fe) * (1 - fe)) : S.slip > 0 ? Math.sin(S.slip * 18) * .8 : S.rocket > 0 ? -.15 : S.homeUp > 0 ? -1.5 : S.landing > 0 ? -1.45 : 0; rot += S.landRot || 0;
       var byy = GROUND - S.y;
-      if (S.moon > 0 && S.buggy){ g.save(); g.translate(RX + 24, byy - 30); g.rotate(rot); g.translate(-(RX + 24), -(byy - 30)); robo(RX, byy - 24, 0, false); buggyDraw(RX - 20, byy, true); g.restore(); }
+      if (S.sub){ subDraw(RX, byy); }
+      else if (S.moon > 0 && S.buggy){ g.save(); g.translate(RX + 24, byy - 30); g.rotate(rot); g.translate(-(RX + 24), -(byy - 30)); robo(RX, byy - 24, 0, false); buggyDraw(RX - 20, byy, true); g.restore(); }
       else { if (S.banana && !(S.rocket > 0)) bananaBot(RX, byy, rot, low); else if (S.morph && !(S.rocket > 0)) blobBot(S.morph, RX, byy, rot, low); else robo(RX, byy, rot, low && !S.rocket); if (S.moon > 0) astroOver(RX, byy, rot, low); }
       if (S.shells) S.shells.forEach(function(sh){ g.save(); g.translate(sh.x + 30, sh.y); g.rotate(sh.r); g.fillStyle = '#e8eaee'; g.strokeStyle = NAV; g.lineWidth = 3; g.beginPath(); if (sh.top){ g.moveTo(-34, 0); g.lineTo(20, 0); g.quadraticCurveTo(40, -16, 20, -34); g.lineTo(-34, -34); } else { g.moveTo(-34, 0); g.lineTo(20, 0); g.quadraticCurveTo(40, 16, 20, 34); g.lineTo(-34, 34); } g.closePath(); g.fill(); g.stroke(); g.restore(); });
       if (S.zapLine){ var zx0 = RX + 30, zy0 = GROUND - S.y - 60, zn = 7; g.save(); g.lineJoin = 'round'; [['#12294a', 7], ['#f2cf3e', 4], ['#fff8d8', 1.5]].forEach(function(st){ g.strokeStyle = st[0]; g.lineWidth = st[1]; g.beginPath(); g.moveTo(zx0, zy0); for (var zi = 1; zi < zn; zi++){ var zk = zi / zn; g.lineTo(zx0 + (S.zapLine.x - zx0) * zk + Math.sin(zi * 12.9 + Math.floor(time * 30)) * 10, zy0 + (S.zapLine.y - zy0) * zk + Math.cos(zi * 7.3 + Math.floor(time * 30)) * 10); } g.lineTo(S.zapLine.x, S.zapLine.y); g.stroke(); }); g.restore(); }
