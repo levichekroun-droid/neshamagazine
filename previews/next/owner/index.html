@@ -89,8 +89,8 @@ h2{margin:0 0 4px;font-size:1.6rem}
     </div>
     <div id="s3" hidden>
       <h1>One more step</h1>
-      <p>Type your master key.</p>
-      <input id="ok" type="password" autocomplete="off" placeholder="Master key">
+      <p>Type your owner code.</p>
+      <input id="ok" type="password" autocomplete="off" placeholder="Owner code">
       <button class="btn wide" id="enter">Enter</button>
     </div>
     <div class="msg" id="smsg" role="status"></div>
@@ -166,8 +166,8 @@ function $(id){ return document.getElementById(id); }
 function say(t, el){ (el || $('smsg')).textContent = t || ''; }
 function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function hash(t){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){ return [].map.call(new Uint8Array(b), function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
-function post(path, body, own){ var h = { 'content-type': 'application/json' }; if (own) h['x-ng-owner'] = KEY; return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }).then(function(r){ return r.json().then(function(j){ j.status = r.status; return j; }, function(){ return { ok: false, status: r.status }; }); }); }
-function get(path){ return fetch(API + path, { headers: { 'x-ng-owner': KEY } }).then(function(r){ return r.json(); }); }
+function post(path, body, own){ var h = { 'content-type': 'application/json' }; if (own) h['x-ng-owner-id'] = KEY; return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }).then(function(r){ return r.json().then(function(j){ j.status = r.status; return j; }, function(){ return { ok: false, status: r.status }; }); }); }
+function get(path){ return fetch(API + path, { headers: { 'x-ng-owner-id': KEY } }).then(function(r){ return r.json(); }); }
 function step(n){ ['s1', 's2', 's3'].forEach(function(s, i){ $(s).hidden = i !== n - 1; }); say(''); var f = $(['em', 'cd', 'ok'][n - 1]); setTimeout(function(){ f.focus(); }, 30); }
 
 /* step 1: email */
@@ -182,11 +182,14 @@ function check(){ var c = $('cd').value.replace(/\D/g, ''); if (c.length !== 6){
     hash(EMAIL).then(function(h){ if (OWNERS.indexOf(h) < 0){ say('This page is only for the owner of NeshamaGazine.'); return; } step(3); }); }, function(){ $('check').disabled = false; say('No internet. Try again.'); }); }
 $('check').onclick = check; $('cd').onkeydown = function(e){ if (e.key === 'Enter') check(); };
 /* step 3: the owner code, checked by the server */
-function enter(){ var k = $('ok').value; if (!k){ say('Type your master key.'); return; } $('enter').disabled = true;
-  fetch(API + '/owner/hello', { headers: { 'x-ng-owner': k } }).then(function(r){ $('enter').disabled = false; $('ok').value = '';
-    if (r.status === 429){ say('Locked for 15 minutes after too many wrong tries.'); return; }
-    if (!r.ok){ say('That key is not right.'); return; }
-    KEY = k; $('signin').style.display = 'none'; $('app').style.display = 'block'; document.title = 'Owner | NeshamaGazine'; loadAll(); }, function(){ $('enter').disabled = false; say('No internet. Try again.'); }); }
+function enter(){ var k = $('ok').value; if (!k){ say('Type your owner code.'); return; } $('enter').disabled = true; say('Checking\u2026');
+  fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: k, returnSecureToken: true }) })
+  .then(function(r){ return r.json(); }).then(function(j){ $('ok').value = '';
+    if (!j.idToken){ $('enter').disabled = false; say(/TOO_MANY/.test((j.error || {}).message || '') ? 'Too many tries. Wait a few minutes.' : 'That code is not right.'); return null; }
+    var tk = j.idToken; return fetch(API + '/owner/hello', { headers: { 'x-ng-owner-id': tk } }).then(function(r){ return { r: r, tk: tk }; }); })
+  .then(function(o){ if (!o) return; $('enter').disabled = false; var r = o.r;
+    if (!r.ok){ say(r.status === 401 ? 'Almost: the new server code has to be put in Cloudflare first.' : 'Something went wrong. Try again.'); return; }
+    KEY = o.tk; $('signin').style.display = 'none'; $('app').style.display = 'block'; document.title = 'Owner | NeshamaGazine'; loadAll(); }).catch(function(){ $('enter').disabled = false; say('No internet. Try again.'); }); }
 $('enter').onclick = enter; $('ok').onkeydown = function(e){ if (e.key === 'Enter') enter(); };
 $('out').onclick = function(){ KEY = null; location.reload(); };
 
@@ -213,7 +216,7 @@ function loadAlerts(){ get('/owner/alerts').then(function(j){ ALERTS = (j && j.a
   function row(a){ var em = a.email || ''; return '<div class="row"><span class="who">' + esc(a.what || a.why || a.title || 'Alarm') + (em ? ' &middot; ' + esc(em) : '') + '</span><span>' + when(a.at) + '</span>' + (a.isNew ? '<span class="tag bad">New</span>' : '') + (em && a.now && a.now.blocked ? '<button class="btn" data-e="' + esc(em) + '" data-a="unblock">Unblock</button>' : '') + '</div>'; }
   $('alist').innerHTML = ALERTS.length ? ALERTS.map(row).join('') : '<p class="empty">No alarms. All quiet.</p>';
   $('homeAl').innerHTML = ALERTS.length ? ALERTS.slice(0, 5).map(row).join('') : '<p class="empty">No alarms. All quiet.</p>'; }); }
-document.querySelector('.tab[data-r="safety"]').addEventListener('click', function(){ fetch(API + '/owner/alerts', { method: 'POST', headers: { 'x-ng-owner': KEY } }).then(function(){ $('nNew').textContent = '0'; $('cNew').classList.remove('alarm'); }); });
+document.querySelector('.tab[data-r="safety"]').addEventListener('click', function(){ fetch(API + '/owner/alerts', { method: 'POST', headers: { 'x-ng-owner-id': KEY } }).then(function(){ $('nNew').textContent = '0'; $('cNew').classList.remove('alarm'); }); });
 
 function loadVault(){ get('/owner/issues').then(function(j){ var all = (j && j.issues) || [], metas = {}; ((j && j.metas) || []).forEach(function(m){ metas[m.slug] = m; }); $('nIss').textContent = all.length;
   $('vlist').innerHTML = all.length ? all.sort().map(function(s){ var m = metas[s]; return '<div class="row"><span class="who">' + esc(m ? m.title : s) + '</span>' + (m ? '<span>' + m.pages + ' pages &middot; ' + day(m.at) + '</span>' : '') + '</div>'; }).join('') : '<p class="empty">Nothing in the vault yet.</p>'; }); }
