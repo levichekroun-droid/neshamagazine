@@ -12263,7 +12263,7 @@ window.NG_BOOM = function(){
     var ph = (S.dist || 0) / 42;
     if (S.y > .5){
       if (S.dive){ P0.a = [2.9, -2.9]; P0.l = [0, 0]; return P0; }
-      if (S.vy > 0){ P0.a = [2.3, -2.3]; P0.l = [-.75, .35]; } else { P0.a = [1.45, -1.45]; P0.l = [-.3, .3]; }
+      if (S.vy > 0){ P0.a = [1.7, -1.5]; P0.l = [-.95, .55]; P0.lean = .12; } else { P0.a = [1.05, -.95]; P0.l = [-.35, .45]; P0.lean = .04; }
       if (S.moon > 0){ var mw = Math.sin(time * 2.5); P0.a = [1 + mw * .3, -1 - mw * .3]; P0.l = [-mw * .5, mw * .5]; }
       return P0;
     }
@@ -12445,11 +12445,19 @@ window.NG_BOOM = function(){
     var words = shown.split(' '), line = '', ly = by + 34; words.forEach(function(w2){ var tst = line ? line + ' ' + w2 : w2; if (g.measureText(tst).width > bw - 40){ g.fillText(line, bx + 20, ly); line = w2; ly += 26; } else line = tst; }); g.fillText(line, bx + 20, ly);
     // the demo
     var dx = Math.min(W - 160, cx + 110), base = GROUND, ph = (dt % 2.2) / 2.2;
-    g.fillStyle = 'rgba(245,228,204,.12)'; rr(dx - 120, base - 170, 250, 180, 14); g.fill();
-    if (it.demo === 'jump' || it.demo === 'flip'){ var bxx = dx + 60 - ph * 220; cardboard(bxx, base - 46, 46, 46, null); var j = Math.max(0, Math.sin(Math.min(1, Math.max(0, (ph - .25) / .5)) * Math.PI)); var rot = it.demo === 'flip' && ph > .3 && ph < .7 ? ((ph - .3) / .4) * Math.PI * 2 : 0; robo(dx - 60, base - j * 90, rot, false); }
-    else if (it.demo === 'slide'){ var pxx = dx + 80 - ph * 240; thing({ k: 'plane', x: pxx, y: 60, w: 56, h: 26 }); robo(dx - 60, base, 0, ph > .2 && ph < .75); }
-    else if (it.demo === 'rocket'){ for (var c = 0; c < 5; c++){ var ccx = dx + 70 - ((ph * 220 + c * 44) % 220); coinIcon(ccx, base - 40, 9); } g.fillStyle = 'rgba(245,228,204,.18)'; rr(dx - 100, base - 150, 200, 14, 7); g.fill(); g.fillStyle = GOLD; rr(dx - 100, base - 150, 200 * ph, 14, 7); g.fill(); rocketIcon(dx + 110, base - 143, .9); }
-    else { robo(dx - 30, base, Math.sin(time * 6) * .1, false); }
+    g.fillStyle = 'rgba(245,228,204,.12)'; rr(dx - 120, base - 235, 250, 245, 14); g.fill();
+    // a real little run: the hero keeps running, jumps or ducks right on time
+    var D = { dist: time * 260, y: 0, vy: 0, flipDir: 0, squash: 0 }, rot = 0, low = false, jt = (ph - .3) / .45;
+    if ((it.demo === 'jump' || it.demo === 'flip') && jt > 0 && jt < 1){ D.y = 4 * 80 * jt * (1 - jt); D.vy = jt < .5 ? 1 : -1; if (it.demo === 'flip' && jt > .12 && jt < .92){ var fe = (jt - .12) / .8; D.flipDir = 1; rot = Math.PI * 2 * (fe < .5 ? 2 * fe * fe : 1 - 2 * (1 - fe) * (1 - fe)); } }
+    if (it.demo === 'slide') low = ph > .28 && ph < .72;
+    g.save(); g.beginPath(); g.rect(dx - 120, base - 235, 250, 247); g.clip();
+    g.strokeStyle = 'rgba(245,228,204,.25)'; g.lineWidth = 2; for (var st = 0; st < 6; st++){ var sx = dx - 120 + ((st * 50 - time * 260) % 300 + 300) % 300; g.beginPath(); g.moveTo(sx, base + 4); g.lineTo(sx + 20, base + 4); g.stroke(); }
+    if (it.demo === 'jump' || it.demo === 'flip') cardboard(dx + 60 - ph * 220, base - 46, 46, 46, null);
+    else if (it.demo === 'slide') thing({ k: 'plane', x: dx + 80 - ph * 240, y: 58, w: 56, h: 26 });
+    else if (it.demo === 'rocket'){ for (var c = 0; c < 5; c++){ var ccx = dx + 110 - ((ph * 220 + c * 44) % 220); if (ccx > dx - 40) coinIcon(ccx, base - 40, 9); } }
+    var S0 = S, M0 = mode; S = D; mode = 'play'; try { robo(dx - 60, base - D.y, rot, low); } catch(e){} S = S0; mode = M0;
+    g.restore();
+    if (it.demo === 'rocket'){ g.fillStyle = 'rgba(245,228,204,.18)'; rr(dx - 100, base - 150, 200, 14, 7); g.fill(); g.fillStyle = GOLD; rr(dx - 100, base - 150, 200 * ph, 14, 7); g.fill(); rocketIcon(dx + 110, base - 143, .9); }
     // buttons
     button(cx - 160, H - 66, 150, 44, 'SKIP', function(){ ls('ng_rr_intro', '1'); go(startLv); }, { size: 18 });
     button(cx + 10, H - 66, 150, 44, introAt === INTRO.length - 1 ? 'LET\'S GO!' : 'NEXT', introNext, { gold: true, size: 20 });
@@ -16678,6 +16686,81 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
 .sbpg-free{margin:18px 0 0;font:700 .95rem Figtree,system-ui,sans-serif;color:#b3262e}
 @media (max-width:860px){#ng-sub.as-page.on{grid-template-columns:1fr}.sbpg-list li{grid-template-columns:1fr;gap:2px}}
 </style>
+<style id="ng-vend-css">
+/* the vending machine takes the belt's place */
+#belt-panel,.tape{display:none!important}
+#ng-vend{max-width:980px;margin:10px auto 28px;padding:0 max(16px,env(safe-area-inset-left,0px));color:#12294a}
+.vm{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:0;background:#12294a;border-radius:22px 22px 10px 10px;padding:18px;box-shadow:0 26px 50px -24px rgba(18,41,74,.7),inset 0 0 0 3px #1d3a64}
+.vm-top{grid-column:1/-1;background:none!important;min-height:0!important;height:auto!important;display:flex;justify-content:space-between;align-items:baseline;color:#f5e4cc;padding:2px 6px 14px}
+.vm-top b{font:800 clamp(1.2rem,2.6vw,1.7rem) Georgia,serif;letter-spacing:.02em}
+.vm-top span{font:700 .78rem Figtree,system-ui,sans-serif;letter-spacing:.16em;opacity:.75}
+.vm-glass{position:relative;background:linear-gradient(160deg,rgba(245,228,204,.16),rgba(245,228,204,.04) 40%,rgba(245,228,204,.1));border:3px solid #f5e4cc;border-radius:10px;padding:10px 10px 0;overflow:hidden}
+.vm-glass:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.12) 38%,transparent 46%);pointer-events:none}
+.vm-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px 4px 0;border-bottom:6px solid #0b1a30;margin-bottom:10px}
+.vm-slot{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative;padding-bottom:16px}
+.vm-slot img{width:100%;max-width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:3px;box-shadow:0 8px 14px -6px rgba(0,0,0,.6);transition:transform .25s}
+.vm-slot:hover img,.vm-slot:focus-visible img{transform:translateY(-4px)}
+.vm-slot .coil{position:absolute;bottom:2px;left:12%;right:12%;height:12px;background:repeating-linear-gradient(90deg,#c9cfd8 0 3px,transparent 3px 9px);border-radius:6px;opacity:.8}
+.vm-slot .code{position:absolute;bottom:-4px;background:#f5e4cc;color:#12294a;font:800 .7rem Figtree,system-ui,sans-serif;padding:1px 6px;border-radius:4px}
+.vm-slot.drop img{animation:vmDrop .9s cubic-bezier(.5,0,.8,.4) forwards}
+.vm-slot.spin .coil{animation:vmCoil .5s linear 2}
+@keyframes vmCoil{to{background-position:9px 0}}
+@keyframes vmDrop{0%{transform:translateY(0)}20%{transform:translateY(6px) rotate(2deg)}100%{transform:translateY(420px) rotate(14deg);opacity:0}}
+.vm-side{display:flex;flex-direction:column;gap:12px;padding-left:16px;color:#f5e4cc}
+.vm-screen{background:#0b1a30;border:2px solid #f5e4cc;border-radius:8px;padding:10px;font:700 1.25rem ui-monospace,Menlo,monospace;letter-spacing:.12em;min-height:3.1em;color:#f5e4cc}
+.vm-screen small{display:block;font:600 .72rem Figtree,system-ui,sans-serif;letter-spacing:.02em;opacity:.8;margin-top:4px}
+.vm-keys{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.vm-keys button:nth-child(-n+2){grid-column:span 1}
+.vm-keys button{all:unset;cursor:pointer;text-align:center;background:#f5e4cc;color:#12294a;border-radius:8px;padding:9px 0;font:800 1rem Figtree,system-ui,sans-serif;box-shadow:0 3px 0 #b9a888}
+.vm-keys button:active{transform:translateY(2px);box-shadow:0 1px 0 #b9a888}
+.vm-keys .ok{background:#1d3a64;color:#f5e4cc;box-shadow:0 3px 0 #08162a;border:2px solid #f5e4cc}
+.vm-coin{border:2px dashed rgba(245,228,204,.6);border-radius:8px;padding:8px;text-align:center;font:700 .78rem Figtree,system-ui,sans-serif;letter-spacing:.06em}
+.vm-tray{grid-column:1/-1;margin-top:14px;background:#0b1a30;border-radius:8px;min-height:92px;border-top:10px solid #1d3a64;display:flex;align-items:center;justify-content:center;gap:16px;padding:10px;color:#f5e4cc;font:700 .9rem Figtree,system-ui,sans-serif}
+.vm-tray img{height:110px;transform:rotate(-82deg);border-radius:3px;box-shadow:0 6px 12px rgba(0,0,0,.5);margin:-20px 10px}
+.vm-tray .go{all:unset;cursor:pointer;background:#f5e4cc;color:#12294a;font:800 1rem Figtree,system-ui,sans-serif;padding:10px 18px;border-radius:999px}
+.vm-pages{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.vm-pages button{all:unset;cursor:pointer;color:#f5e4cc;font:800 .85rem Figtree,system-ui,sans-serif;padding:4px 10px;border:2px solid #f5e4cc;border-radius:999px}
+.vm-pages button[disabled]{opacity:.3;cursor:default}
+@media (max-width:720px){.vm{grid-template-columns:1fr}.vm-side{padding:14px 0 0}.vm-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.vm-keys button{padding:11px 0}}
+</style>
+<section id="ng-vend" aria-label="Pick an issue">
+  <div class="vm">
+    <div class="vm-top"><b>NeshamaGazine</b><span>PICK AN ISSUE</span></div>
+    <div><div class="vm-glass" id="vm-glass"></div><div class="vm-pages"><button type="button" id="vm-prev">&larr; More</button><button type="button" id="vm-next">More &rarr;</button></div></div>
+    <div class="vm-side">
+      <div class="vm-screen" id="vm-scr">A1<small>Type a code or tap a magazine</small></div>
+      <div class="vm-keys" id="vm-keys"></div>
+      <div class="vm-coin">MEMBERS READ FREE</div>
+    </div>
+    <div class="vm-tray" id="vm-tray">Your issue comes out here</div>
+  </div>
+</section>
+<script id="ng-vend">
+(function(){
+  var host = document.getElementById('ng-vend'), belt = document.getElementById('belt-panel'); if (!host || !belt) return;
+  belt.parentNode.insertBefore(host, belt);
+  var ROWS = 'ABCDEF', PER = window.innerWidth < 720 ? 3 : 4, SH = 2, page = 0, items = [], typed = '', busy = false, AC = null;
+  function snd(f, d, type, v, f2){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v || .05, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02); } catch(e){} }
+  function load(){ items = [].slice.call(document.querySelectorAll('#issue-list .arch')).map(function(a){ var im = a.querySelector('img:not(.ng-crown)'); return { link: a.getAttribute('data-link'), title: a.getAttribute('title') || '', src: im ? (im.currentSrc || im.getAttribute('src') || im.getAttribute('data-src')) : '' }; }).filter(function(x){ return x.link && x.src; }); }
+  function per(){ return PER * SH; }
+  function code(i){ var k = i - page * per(); return ROWS[Math.floor(k / PER)] + (k % PER + 1); }
+  function draw(){ var g = document.getElementById('vm-glass'), from = page * per(), html = '';
+    for (var r = 0; r < SH; r++){ html += '<div class="vm-shelf">'; for (var c = 0; c < PER; c++){ var i = from + r * PER + c, it = items[i]; if (!it){ html += '<span></span>'; continue; } html += '<button type="button" class="vm-slot" data-i="' + i + '" aria-label="' + it.title.replace(/"/g, '') + '"><img alt="" src="' + it.src + '"><i class="coil"></i><span class="code">' + code(i) + '</span></button>'; } html += '</div>'; }
+    g.innerHTML = html; document.getElementById('vm-prev').disabled = page === 0; document.getElementById('vm-next').disabled = from + per() >= items.length; }
+  function screen(a, b){ document.getElementById('vm-scr').innerHTML = a + '<small>' + (b || '') + '</small>'; }
+  function vend(i){ if (busy || !items[i]) return; busy = true; var it = items[i], el = document.querySelector('.vm-slot[data-i="' + i + '"]'); screen(code(i), it.title);
+    snd(180, .9, 'sawtooth', .025, 140); if (el){ el.classList.add('spin'); setTimeout(function(){ el.classList.add('drop'); }, 700); }
+    setTimeout(function(){ snd(90, .25, 'triangle', .12, 50); var tr = document.getElementById('vm-tray'); tr.innerHTML = '<img alt="" src="' + it.src + '"><span></span><button type="button" class="go">Read it</button>'; tr.querySelector('span').textContent = it.title; tr.querySelector('.go').onclick = function(){ if (window.NG_OPEN_ISSUE) NG_OPEN_ISSUE(it.link); }; }, 1500);
+    setTimeout(function(){ busy = false; draw(); typed = ''; }, 1700); }
+  var keys = document.getElementById('vm-keys'); ['A', 'B', '1', '2', '3', '4', 'CLR', 'OK'].forEach(function(k){ var b = document.createElement('button'); b.type = 'button'; b.textContent = k; if (k === 'OK') b.className = 'ok'; b.onclick = function(){ snd(900, .05, 'square', .03);
+    if (k === 'CLR'){ typed = ''; screen('&nbsp;', 'Type a code or tap a magazine'); return; }
+    if (k === 'OK'){ var row = ROWS.indexOf(typed[0]), col = +typed[1] - 1, i = page * per() + row * PER + col; if (typed.length === 2 && row > -1 && row < SH && col >= 0 && col < PER && items[i]) vend(i); else { screen('ERROR', 'Try a code from the glass'); typed = ''; snd(200, .3, 'square', .04); } return; }
+    if (/[A-Z]/.test(k)) typed = k; else if (typed.length === 1) typed += k; screen(typed || '&nbsp;', 'Then press OK'); }; keys.appendChild(b); });
+  document.getElementById('vm-glass').addEventListener('click', function(e){ var b = e.target.closest('.vm-slot'); if (b) vend(+b.dataset.i); });
+  document.getElementById('vm-prev').onclick = function(){ if (page > 0){ page--; draw(); } };
+  document.getElementById('vm-next').onclick = function(){ if ((page + 1) * per() < items.length){ page++; draw(); } };
+  load(); draw(); if (!items.length) setTimeout(function(){ load(); draw(); }, 1500);
+})();
+</script>
 <div style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#b3262e;color:#fff;font:800 12px Figtree,system-ui,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:6px;pointer-events:none">PREVIEW &middot; NOT LIVE YET</div>
 </body>
 </html>
