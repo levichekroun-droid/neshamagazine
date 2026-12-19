@@ -11788,7 +11788,7 @@ window.NG_BOOM = function(){
   function hash(t){ var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0; i < t.length; i++){ var c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16); }
   function seal(d, em){ return hash(SEAL + em + '|' + JSON.stringify(d)); }
   function blank(){ return { bank: 0, own: {}, skin: 'steel', best: 0, maxLv: 1, t: 0 }; }
-  function clean(d){ var b = blank(); d = d || {}; b.bank = Math.max(0, Math.min(99999, Math.floor(+d.bank || 0))); b.own = d.own && typeof d.own === 'object' ? d.own : {}; b.skin = typeof d.skin === 'string' ? d.skin : 'steel'; b.best = Math.max(0, Math.floor(+d.best || 0)); b.maxLv = Math.max(1, Math.min(99, Math.floor(+d.maxLv || 1))); b.t = +d.t || 0; return b; }
+  function clean(d){ var b = blank(); d = d || {}; b.bank = Math.max(0, Math.min(99999, Math.floor(+d.bank || 0))); b.own = d.own && typeof d.own === 'object' ? d.own : {}; b.skin = typeof d.skin === 'string' ? d.skin : 'steel'; b.best = Math.max(0, Math.floor(+d.best || 0)); b.maxLv = Math.max(1, Math.min(99, Math.floor(+d.maxLv || 1))); b.t = +d.t || 0; if (d.gift && typeof d.gift === 'object') b.gift = { n: Math.floor(+d.gift.n || 0), from: String(d.gift.from || '').slice(0, 40) }; return b; }
   function readLocal(em){ try { var x = JSON.parse(localStorage.getItem('ng_w_' + pk(em)) || 'null'); if (x && x.d && x.s === seal(x.d, em)) return clean(x.d); } catch(e){} return null; }
   function writeLocal(em, d){ try { localStorage.setItem('ng_w_' + pk(em), JSON.stringify({ d: d, s: seal(d, em) })); } catch(e){} }
   var cache = {}, cloudT = 0;
@@ -11801,7 +11801,8 @@ window.NG_BOOM = function(){
   function pull(){ var em = who(); if (!em) return;
     fetch(DB + '/visitors/' + pk(em) + '?mask.fieldPaths=game&key=' + KEY, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       var g = j && j.fields && j.fields.game && j.fields.game.stringValue; if (!g) return; var x = JSON.parse(g); if (!x || !x.d || x.s !== seal(x.d, em)) return;
-      var here = load(); if ((+x.d.t || 0) > (here.t || 0)){ var d = clean(x.d); cache[em] = d; writeLocal(em, d); if (window.NG_WALLET_CHANGED) NG_WALLET_CHANGED(); } }).catch(function(){}); }
+      var here = load(); if ((+x.d.t || 0) > (here.t || 0)){ var d = clean(x.d), gf = d.gift; delete d.gift; cache[em] = d; writeLocal(em, d); if (window.NG_WALLET_CHANGED) NG_WALLET_CHANGED();
+        if (gf && gf.n > 0){ put(d); var msg = (gf.from || 'A friend') + ' sent you ' + gf.n + ' coins!'; if (window.NG && NG.toast) NG.toast(msg); if (window.NG_COINS_GOT) NG_COINS_GOT(msg); } } }).catch(function(){}); }
   // old coins from before accounts: moved into this account once (up to 1000)
   function migrate(){ var em = who(); if (!em) return; try { if (localStorage.getItem('ng_w_moved_' + pk(em)) || readLocal(em)) return; var b = Math.min(1000, +localStorage.getItem('ng_rr_bank') || 0), own = JSON.parse(localStorage.getItem('ng_rr_own') || '{}'), d = blank(); d.bank = b; d.own = own; d.skin = localStorage.getItem('ng_rr_skin') || 'steel'; d.best = +localStorage.getItem('ng_rr_best') || 0; d.maxLv = +localStorage.getItem('ng_rr_maxlv') || 1; put(d); localStorage.setItem('ng_w_moved_' + pk(em), '1'); ['ng_rr_bank', 'ng_rr_own', 'ng_rr_skin', 'ng_rr_best', 'ng_rr_maxlv'].forEach(function(k){ localStorage.removeItem(k); }); } catch(e){} }
   // only the games (which load with the page) get the keys to add coins or save; after the page loads nobody else can
@@ -11813,21 +11814,31 @@ window.NG_BOOM = function(){
     var d = load(); if (n < 1) return Promise.resolve('amount'); if (n > d.bank) return Promise.resolve('poor');
     var id = 'gift_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), f = {}; f[id] = { stringValue: JSON.stringify({ n: n, from: String(from || '').slice(0, 40), by: em }) };
     var body = { writes: [{ update: { name: 'projects/neshamagazine/databases/(default)/documents/visitors/' + pk(to), fields: f }, updateMask: { fieldPaths: [id] } }] };
-    return fetch(DB + ':commit?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ if (!r.ok) return 'net';
-      var d2 = load(); d2.bank = Math.max(0, d2.bank - n); put(d2); if (window.NG_WALLET_CHANGED) NG_WALLET_CHANGED(); return 'ok'; }, function(){ return 'net'; }); }
+    function paid(){ var d2 = load(); d2.bank = Math.max(0, d2.bank - n); put(d2); if (window.NG_WALLET_CHANGED) NG_WALLET_CHANGED(); return 'ok'; }
+    /* plan B: put the coins straight into the friend's own coin record */
+    function direct(){ return fetch(DB + '/visitors/' + pk(to) + '?mask.fieldPaths=game&key=' + KEY, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : (r.status === 404 ? {} : null); }).then(function(j){ if (!j) return 'net';
+        var x = null; try { var gs = j.fields && j.fields.game && j.fields.game.stringValue; if (gs){ x = JSON.parse(gs); if (!x || !x.d || x.s !== seal(x.d, to)) x = null; } } catch(e){ x = null; }
+        var fd = clean(x ? x.d : null); fd.bank = Math.min(99999, fd.bank + n); fd.t = Date.now(); fd.gift = { n: n, from: String(from || '').slice(0, 40) };
+        var b2 = { writes: [{ update: { name: 'projects/neshamagazine/databases/(default)/documents/visitors/' + pk(to), fields: { game: { stringValue: JSON.stringify({ d: fd, s: seal(fd, to) }) } } }, updateMask: { fieldPaths: ['game'] } }] };
+        return fetch(DB + ':commit?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b2) }).then(function(r){ return r.ok ? paid() : 'net'; }); }).catch(function(){ return 'net'; }); }
+    return fetch(DB + ':commit?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.ok ? paid() : direct(); }, function(){ return direct(); }); }
   var inboxBusy = false;
   function inbox(){ var em = who(); if (!em || inboxBusy) return; inboxBusy = true;
     fetch(DB + '/visitors/' + pk(em) + '?key=' + KEY, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       var fs = (j && j.fields) || {}, ids = Object.keys(fs).filter(function(k){ return /^gift_[a-z0-9]+$/.test(k); }); if (!ids.length){ inboxBusy = false; return; }
       var tot = 0, names = []; ids.forEach(function(k){ try { var x = JSON.parse(fs[k].stringValue); var n = Math.max(0, Math.min(99999, Math.floor(+x.n || 0))); tot += n; if (x.from && names.indexOf(x.from) < 0) names.push(x.from); } catch(e){} });
       var body = { writes: [{ update: { name: 'projects/neshamagazine/databases/(default)/documents/visitors/' + pk(em), fields: {} }, updateMask: { fieldPaths: ids }, currentDocument: { updateTime: j.updateTime } }] };
-      return fetch(DB + ':commit?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ inboxBusy = false; if (!r.ok || !tot) return;
+      var seenK = 'ng_gifts_' + pk(em), seen = []; try { seen = JSON.parse(localStorage.getItem(seenK) || '[]'); } catch(e){}
+      var fresh = ids.filter(function(k){ return seen.indexOf(k) < 0; }); if (!fresh.length){ inboxBusy = false; return; }
+      tot = 0; names = []; fresh.forEach(function(k){ try { var x = JSON.parse(fs[k].stringValue); tot += Math.max(0, Math.min(99999, Math.floor(+x.n || 0))); if (x.from && names.indexOf(x.from) < 0) names.push(x.from); } catch(e){} });
+      try { localStorage.setItem(seenK, JSON.stringify(seen.concat(fresh).slice(-200))); } catch(e){}
+      return fetch(DB + ':commit?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function(){}).then(function(){ inboxBusy = false; if (!tot) return;
         var d = load(); d.bank = Math.min(99999, d.bank + tot); put(d); if (window.NG_WALLET_CHANGED) NG_WALLET_CHANGED();
         var msg = (names.length ? names.join(' and ') : 'A friend') + ' sent you ' + tot + ' coins!'; if (window.NG && NG.toast) NG.toast(msg); if (window.NG_COINS_GOT) NG_COINS_GOT(msg); });
     }).catch(function(){ inboxBusy = false; }); }
-  setInterval(function(){ if (!document.hidden) inbox(); }, 45000);
+  setInterval(function(){ if (!document.hidden){ inbox(); pull(); } }, 30000);
   window.NG_WALLET = {
-    gift: gift, check: function(){ setTimeout(inbox, 800); },
+    gift: gift, check: function(){ setTimeout(function(){ inbox(); pull(); }, 800); },
     load: function(){ migrate(); return load(); },
     bank: function(){ return load().bank; },
     keys: function(){ return open ? keys : null; },
