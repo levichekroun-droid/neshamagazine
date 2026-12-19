@@ -12538,7 +12538,7 @@ window.NG_BOOM = function(){
     g.save(); g.translate(fx, fy - (P.bob || 0));
     if (P.slide){ g.rotate(-1.2); }
     else if (P.lean) g.rotate(P.lean);
-    g.scale(sc, sc);
+    g.scale(sc, sc); if (R.who === 'mimi') g.scale(-1, 1);   /* Mimi's picture faces left: turn her to face the way she runs */
     if (P.tuck){ g.translate(0, -feet * .3); g.scale(.86, .86); g.translate(0, feet * .3); }
     g.translate(-R.W / 2, -feet);
     costume(R, 'back', P);
@@ -12711,18 +12711,19 @@ window.NG_BOOM = function(){
     robo(Math.max(40, cx - 300), GROUND, Math.sin(time * 2) * .05, false); robo(Math.min(W - 90, cx + 252), GROUND, -Math.sin(time * 2) * .05, false);
     var bw = 200, by = H * .44;
     button(cx - bw / 2, by, bw, 50, 'PLAY', function(){ if (ls('ng_rr_intro') !== '1') startIntro(); else go(startLv); }, { gold: true, size: 26 });
-    button(cx - 160, by + 62, 154, 40, 'GARAGE', function(){ mode = 'garage'; }, { size: 18 });
-    button(cx + 6, by + 62, 154, 40, 'PLAY A FRIEND', rmMenu, { size: 16 });
-    button(cx - bw / 2, by + 108, bw, 36, 'RUNNER: ' + heroName(), function(){ setHero(HERO === 'mimi' ? 'shimi' : 'mimi'); }, { size: 17 });
+    var rw = Math.min(450, W - 40), cw = (rw - 16) / 3, rx0 = cx - rw / 2;
+    button(rx0, by + 66, cw, 40, 'GARAGE', function(){ mode = 'garage'; }, { size: 16 });
+    button(rx0 + cw + 8, by + 66, cw, 40, '2 PLAYERS', rmMenu, { size: 16 });
+    button(rx0 + 2 * (cw + 8), by + 66, cw, 40, 'PLAY AS ' + (HERO === 'mimi' ? 'SHIMI' : 'MIMI'), function(){ setHero(HERO === 'mimi' ? 'shimi' : 'mimi'); }, { size: 14 });
     if (SAVE.maxLv > 1){ txt('START AT LEVEL ' + startLv, cx, by - 18, 18, BEI); button(cx - bw / 2 - 52, by - 46, 40, 34, '<', function(){ startLv = Math.max(1, startLv - 1); }, { size: 20 }); button(cx + bw / 2 + 12, by - 46, 40, 34, '>', function(){ startLv = Math.min(SAVE.maxLv, startLv + 1); }, { size: 20 }); }
-    txt('BEST ' + SAVE.best + '     COINS ' + SAVE.bank, cx, H - 26, 16, BEI);
+    txt('BEST ' + SAVE.best + '   \u00b7   COINS ' + SAVE.bank, cx, by + 136, 16, BEI);
     if (gifted()){ var opened = ls('ng_rr_gift') === '1';
       if (!opened && !giftShow){ var gy = Math.min(by - 70, -80 + ((time * 260) % 2000 > by + 10 ? by + 10 : (time * 260) % 2000)), bob = Math.sin(time * 6) * 3, bxx = cx + bw / 2 + 40;
         g.save(); g.translate(bxx + 30, by + 30 + bob); g.rotate(Math.sin(time * 5) * .08); g.fillStyle = GOLD; rr(-30, -24, 60, 50, 8); g.fill(); g.strokeStyle = NAV; g.lineWidth = 3; g.stroke(); g.fillStyle = NAV; g.fillRect(-5, -24, 10, 50); g.fillRect(-30, -4, 60, 9); g.beginPath(); g.arc(-9, -30, 9, 0, 7); g.arc(9, -30, 9, 0, 7); g.fill(); g.restore();
-        button(cx + bw / 2 + 14, by + 64, 112, 36, 'OPEN IT!', function(){ ls('ng_rr_gift', '1'); giftShow = time; SAVE.skin = 'thunder'; save(); tune([523, 659, 784, 1046, 1318, 1568], 80); }, { gold: true, size: 16 }); }
-      else if (!giftShow) txt('SUPER BOX: ON', cx + bw / 2 + 70, by + 88, 12, GOLD);
+        button(cx - bw / 2 - 126, by + 7, 112, 36, 'OPEN IT!', function(){ ls('ng_rr_gift', '1'); giftShow = time; SAVE.skin = 'thunder'; save(); tune([523, 659, 784, 1046, 1318, 1568], 80); }, { gold: true, size: 16 }); }
+      else if (!giftShow) txt('SUPER BOX: ON', cx + bw / 2 + 70, by + 30, 12, GOLD);
 }
-    button(cx - 70, H - 76, 140, 30, 'HOW TO PLAY', startIntro, { size: 14 });
+    button(14, H - 44, 120, 30, 'HOW TO PLAY', startIntro, { size: 13 });
     if (gifted()){
       if (giftShow){ var u2 = (window.NG && NG.getUser && NG.getUser()) || {}, pw2 = Math.min(440, W - 30), ph2 = 250, px2 = cx - pw2 / 2, py2 = Math.max(20, H / 2 - ph2 / 2);
         g.fillStyle = 'rgba(8,20,38,.8)'; g.fillRect(0, 0, W, H); btns = [];
