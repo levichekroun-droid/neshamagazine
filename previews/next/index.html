@@ -11807,14 +11807,34 @@ window.NG_BOOM = function(){
   // only the games (which load with the page) get the keys to add coins or save; after the page loads nobody else can
   var open = true; window.addEventListener('load', function(){ setTimeout(function(){ open = false; }, 0); });
   var keys = { save: function(d){ var old = load(); d = clean(d); if (d.bank > old.bank + 2000) d.bank = old.bank + 2000; put(d); }, add: function(n){ n = Math.max(0, Math.min(2000, Math.floor(+n || 0))); var d = load(); d.bank += n; put(d); return d.bank; } };
+  /* coins sent to a friend wait on the friend's record until their page picks them up */
+  function gift(to, n, from){ var em = who(); to = String(to || '').trim().toLowerCase(); n = Math.floor(+n || 0);
+    if (!em) return Promise.resolve('login'); if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)) return Promise.resolve('email'); if (to === em) return Promise.resolve('self');
+    var d = load(); if (n < 1) return Promise.resolve('amount'); if (n > d.bank) return Promise.resolve('poor');
+    var id = 'gift_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), f = {}; f[id] = { stringValue: JSON.stringify({ n: n, from: String(from || '').slice(0, 40), by: em }) };
+    var body = { writes: [{ update: { name: 'projects/neshamagazine/databases/(default)/documents/visitors/' + pk(to), fields: f }, updateMask: { fieldPaths: [id] } }] };
+    return fetch(DB + ':commit?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ if (!r.ok) return 'net';
+      var d2 = load(); d2.bank = Math.max(0, d2.bank - n); put(d2); if (window.NG_WALLET_CHANGED) NG_WALLET_CHANGED(); return 'ok'; }, function(){ return 'net'; }); }
+  var inboxBusy = false;
+  function inbox(){ var em = who(); if (!em || inboxBusy) return; inboxBusy = true;
+    fetch(DB + '/visitors/' + pk(em) + '?key=' + KEY, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      var fs = (j && j.fields) || {}, ids = Object.keys(fs).filter(function(k){ return /^gift_[a-z0-9]+$/.test(k); }); if (!ids.length){ inboxBusy = false; return; }
+      var tot = 0, names = []; ids.forEach(function(k){ try { var x = JSON.parse(fs[k].stringValue); var n = Math.max(0, Math.min(99999, Math.floor(+x.n || 0))); tot += n; if (x.from && names.indexOf(x.from) < 0) names.push(x.from); } catch(e){} });
+      var body = { writes: [{ update: { name: 'projects/neshamagazine/databases/(default)/documents/visitors/' + pk(em), fields: {} }, updateMask: { fieldPaths: ids }, currentDocument: { updateTime: j.updateTime } }] };
+      return fetch(DB + ':commit?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ inboxBusy = false; if (!r.ok || !tot) return;
+        var d = load(); d.bank = Math.min(99999, d.bank + tot); put(d); if (window.NG_WALLET_CHANGED) NG_WALLET_CHANGED();
+        var msg = (names.length ? names.join(' and ') : 'A friend') + ' sent you ' + tot + ' coins!'; if (window.NG && NG.toast) NG.toast(msg); if (window.NG_COINS_GOT) NG_COINS_GOT(msg); });
+    }).catch(function(){ inboxBusy = false; }); }
+  setInterval(function(){ if (!document.hidden) inbox(); }, 45000);
   window.NG_WALLET = {
+    gift: gift, check: function(){ setTimeout(inbox, 800); },
     load: function(){ migrate(); return load(); },
     bank: function(){ return load().bank; },
     keys: function(){ return open ? keys : null; },
     loggedIn: function(){ return !!who(); }
   };
-  document.addEventListener('ng:login', function(){ cache = {}; migrate(); if (window.NG_WALLET_CHANGED) NG_WALLET_CHANGED(); pull(); });
-  setTimeout(function(){ migrate(); pull(); }, 1500);
+  document.addEventListener('ng:login', function(){ cache = {}; migrate(); if (window.NG_WALLET_CHANGED) NG_WALLET_CHANGED(); pull(); setTimeout(inbox, 2500); });
+  setTimeout(function(){ migrate(); pull(); setTimeout(inbox, 2500); }, 1500);
 })();
 </script>
 <!-- ===== ROBO RUNNER (a game on the fixing screen) ===== -->
@@ -11987,6 +12007,7 @@ window.NG_BOOM = function(){
     if (S.shield > 0){ if (t.k === 'gap'){ S.y = .5; S.vy = 0; if (!t.bridged){ t.bridged = 1; pop(t.x + t.w / 2, GROUND - 60, 'SAFE!', true); snd(500, 1000, .2, .06, 'square'); } return; } t.dead = true; t.fly = { vx: 650 + Math.random() * 350, vy: 520 + Math.random() * 260, rot: 0, spin: (Math.random() < .5 ? -1 : 1) * (9 + Math.random() * 6) }; burst(t.x + t.w / 2, GROUND - t.y - t.h / 2, 24, BEI); pop(t.x, GROUND - t.y - t.h - 10, ['POW!', 'BAM!', 'SMASH!', 'BOOM!'][Math.floor(Math.random() * 4)], true); snd(900, 300, .3, .07, 'square'); shake = 8; S.smash = (S.smash || 0) + 1; return; }
     if (gifted() && !S.revived){ S.revived = 1; S.shield = Math.max(S.shield, 5); S.inv = 1; if (t.k === 'gap'){ S.y = .5; S.vy = 620; S.air = 1; } else { t.dead = true; t.fly = { vx: 700, vy: 560, rot: 0, spin: 12 }; }
       pop(RX, GROUND - S.y - 110, 'SECOND CHANCE!', true); tune([523, 659, 784, 1046], 70); burst(RX + 24, GROUND - S.y - 30, 40, GOLD); flash = .3; return; }
+    if (RM.on && !RM.fin){ if (t.k === 'gap'){ S.y = .5; S.vy = 620; S.air = 1; } else { t.dead = true; t.fly = { vx: 650, vy: 520, rot: 0, spin: 10 }; } rmSlow(t.k === 'gap' ? 'WHOA!' : 'BONK!', 1.3); return; }
     S.by = (TAGS[tagKey(t)] || [''])[0]; crash(t.k === 'gap' ? 'YOU FELL!' : 'CRASH!');
   }
   /* ---- play a friend: a room code, race at the same time, see their score live, and send them coins ---- */
@@ -12001,14 +12022,14 @@ window.NG_BOOM = function(){
   function rmCode(){ var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
   function rmReady(){ var nm = RM.other ? rmEsc(RM.other.name) : 'your friend';
     rmUI('<h3>Connected!</h3><p>You and <b>' + nm + '</b> are in the room.</p>' + (RM.host ? '<button type="button" data-rm="go">START THE RACE</button>' : '<p>Waiting for ' + nm + ' to start\u2026</p>') +
-      '<p style="margin-top:14px">Send coins to ' + nm + ' (you have ' + SAVE.bank + ')</p><div class="row"><input id="rm-n" inputmode="numeric" maxlength="4" placeholder="50"><button type="button" data-rm="gift">SEND</button></div>' + (RM.msg ? '<p>' + rmEsc(RM.msg) + '</p>' : '')); }
+      '<p style="margin-top:14px">Send coins to ' + nm + ' (you have ' + NG_WALLET.bank() + ')</p><div class="row"><input id="rm-n" inputmode="numeric" maxlength="5" placeholder="50"><button type="button" data-rm="gift">SEND</button></div>' + (RM.msg ? '<p>' + rmEsc(RM.msg) + '</p>' : '')); }
   function rmWire(c){ RM.conn = c;
-    c.on('open', function(){ rmSend({ t: 'hi', name: rmName() }); });
+    c.on('open', function(){ var u = (window.NG && NG.getUser && NG.getUser()) || window.NG_READER || {}; rmSend({ t: 'hi', name: rmName(), e: String(u.email || '').toLowerCase().slice(0, 160) }); });
     c.on('data', function(m){ if (!m || typeof m !== 'object') return;
-      if (m.t === 'hi'){ RM.other = { name: String(m.name || 'Friend').slice(0, 14) }; rmReady(); }
+      if (m.t === 'hi'){ RM.other = { name: String(m.name || 'Friend').slice(0, 14), e: String(m.e || '').slice(0, 160) }; rmReady(); }
       else if (m.t === 'go'){ rmStart(); }
       else if (m.t === 'st'){ RM.them = { d: +m.d || 0, sc: +m.sc || 0, alive: !!m.alive }; }
-      else if (m.t === 'gift'){ var n = Math.max(0, Math.min(500, Math.floor(+m.n || 0))); if (n && WK){ WK.add(n); fresh(); RM.msg = (RM.other ? RM.other.name : 'Your friend') + ' sent you ' + n + ' coins!'; tune([784, 1046, 1318], 70); if (!rmBox.hidden) rmReady(); } } });
+      else if (m.t === 'gift'){ NG_WALLET.check(); } else if (m.t === 'hit'){ rmGotHit(String(m.k)); } else if (m.t === 'fin'){ rmEnd(false); } });
     c.on('close', function(){ RM.conn = null; RM.on = false; RM.msg = ''; if (!rmBox.hidden) rmUI('<h3>Your friend left</h3>'); }); }
   function rmHost(){ rmLib(function(){ RM.host = true; RM.code = rmCode(); rmUI('<p>Making a room\u2026</p>');
     try { RM.peer = new Peer('ngrr-' + RM.code.toLowerCase()); } catch(e){ rmUI('<h3>Could not make a room</h3>'); return; }
@@ -12021,27 +12042,78 @@ window.NG_BOOM = function(){
       RM.peer.on('open', function(){ rmWire(RM.peer.connect('ngrr-' + code.toLowerCase())); setTimeout(function(){ if (!RM.other) rmJoinUI('No room with that code.'); }, 9000); });
       RM.peer.on('error', function(){ rmJoinUI('No room with that code.'); }); }); }
   function rmJoinUI(err){ rmUI('<h3>Join a friend</h3><p>Type their room code.</p><div class="row"><input id="rm-code" maxlength="4" placeholder="CODE" autocomplete="off"><button type="button" data-rm="join">JOIN</button></div>' + (err ? '<p style="color:#ff9a8f">' + err + '</p>' : '')); setTimeout(function(){ var i = document.getElementById('rm-code'); if (i) i.focus(); }, 30); }
-  function rmLeave(){ try { if (RM.peer) RM.peer.destroy(); } catch(e){} RM = { peer: null, conn: null, host: false, code: '', other: null, on: false, sendT: 0, them: null, msg: '' }; rmBox.hidden = true; }
-  function rmStart(){ rmBox.hidden = true; RM.on = true; RM.them = { d: 0, sc: 0, alive: true }; go(startLv); }
-  function rmMenu(){ rmUI('<h3>Play a friend</h3><p>Race at the same time. Whoever gets the higher score wins.</p><button type="button" data-rm="host">HOST A GAME</button><button type="button" data-rm="joinui">JOIN A GAME</button>'); }
+  function rmLeave(){ try { if (RM.peer) RM.peer.destroy(); } catch(e){} RM = { peer: null, conn: null, host: false, code: '', other: null, on: false, sendT: 0, them: null, msg: '', boxes: [], fx: [] }; useBtn.hidden = true; rmBox.hidden = true; }
+  var RACE_D = 75000, PWS = { challah: 'CHALLAH', stack: 'MAGAZINE STACK', ink: 'INK SPLAT', flame: 'GOLD FLAME', crown: 'SPIKY CROWN' }, PWK = ['challah', 'stack', 'ink', 'flame', 'crown'];
+  var useBtn = document.createElement('button'); useBtn.type = 'button'; useBtn.className = 'rr-use'; useBtn.hidden = true; stage.appendChild(useBtn);
+  (function(){ var st = document.createElement('style'); st.textContent = '.rr-use{position:absolute;right:14px;top:64px;z-index:4;border:4px solid #12294a;outline:3px solid #f5e4cc;background:#e0b552;color:#12294a;border-radius:14px;padding:10px 16px;font:400 1.1rem "Lilita One",Figtree,sans-serif;letter-spacing:.04em;cursor:pointer;touch-action:none}.rr-use small{display:block;font:700 .7rem Figtree,sans-serif;letter-spacing:0}'; document.head.appendChild(st); })();
+  useBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); rmUse(); });
+  function rmStart(){ rmBox.hidden = true; RM.on = true; RM.fin = false; RM.res = ''; RM.pw = null; RM.boxes = []; RM.fx = []; RM.boxT = 2.5; RM.inkT = 0; RM.them = { d: 0, sc: 0, alive: true, y: 0, h: 'shimi' }; go(1); S.raceD0 = S.dist; S.slowT = 0; S.boostT = 0; }
+  function rmMy(){ return S ? Math.max(0, S.dist - (S.raceD0 || 0)) : 0; }
+  function rmSlow(why, sec){ if (!S || mode !== 'play') return; S.slowT = Math.max(S.slowT || 0, sec || 1.3); S.inv = Math.max(S.inv, (sec || 1.3) + .4); shake = 10; pop(RX, GROUND - S.y - 110, why, true); snd(300, 90, .3, .07, 'sawtooth'); }
+  function rmUse(){ if (!RM.on || mode !== 'play' || !RM.pw || !S || S.count > .55) return; var k = RM.pw; RM.pw = null; useBtn.hidden = true;
+    if (k === 'flame'){ S.boostT = 3; S.inv = Math.max(S.inv, 3); pop(RX, GROUND - S.y - 110, 'GOLD FLAME!', true); tune([523, 784, 1046], 50); burst(RX + 20, GROUND - S.y - 30, 30, GOLD); return; }
+    rmSend({ t: 'hit', k: k }); RM.fx.push({ k: k, x: RX + 40, y: GROUND - S.y - 60, life: 1 }); pop(RX, GROUND - S.y - 110, k === 'crown' ? 'CROWN THROWN!' : 'THROWN!', true); tune([880, 660], 60); }
+  function rmGotHit(k){ if (!RM.on || !S || mode !== 'play' || RM.fin) return;
+    if (S.boostT > 0){ pop(RX, GROUND - S.y - 110, 'TOO FAST TO HIT!', true); return; }
+    if (RM.pw === 'crown' && k !== 'crown'){ RM.pw = null; useBtn.hidden = true; pop(RX, GROUND - S.y - 110, 'CROWN BLOCKED IT!', true); tune([1046, 1318], 60); return; }
+    RM.fx.push({ k: k, x: W + 30, y: GROUND - S.y - 60, life: .6, inc: 1 });
+    if (k === 'ink'){ RM.inkT = 3; snd(200, 80, .3, .07, 'sawtooth'); pop(RX, GROUND - S.y - 110, 'INK SPLAT!', true); }
+    else if (k === 'stack'){ S.things.push({ k: 'box', w: 54, h: 60, y: 0, x: W + 20, c: null, stack: 1 }); pop(W - 120, GROUND - 120, 'STACK DROPPED!', true); }
+    else rmSlow(k === 'crown' ? 'OUCH! SPIKY CROWN!' : 'CHALLAH HIT!', k === 'crown' ? 2 : 1.3); }
+  function rmEnd(win){ if (RM.fin) return; RM.fin = true; RM.res = win ? 'win' : 'lose'; useBtn.hidden = true; if (win){ S.pts += 500; tune([523, 659, 784, 1046, 1318, 1568], 80); } crash(win ? 'YOU WIN!' : 'YOU LOST THE RACE'); }
+  function rmMenu(){ if (RM.conn && RM.other){ rmReady(); return; } rmUI('<h3>2 players</h3><p>Race your friend through the whole level. Grab the gold ? boxes for powers and use them with F or the USE button. Getting hit only slows you down. First to the finish wins!</p><button type="button" data-rm="host">HOST A GAME</button><button type="button" data-rm="joinui">JOIN A GAME</button>'); }
   rmBox.addEventListener('click', function(e){ var b = e.target.closest('[data-rm]'); if (!b) return; var a = b.getAttribute('data-rm');
     if (a === 'close'){ if (RM.conn) rmLeave(); else { rmLeave(); } }
     else if (a === 'host'){ rmHost(); } else if (a === 'joinui'){ rmJoinUI(''); } else if (a === 'join'){ rmJoin((document.getElementById('rm-code') || {}).value); }
     else if (a === 'go'){ rmSend({ t: 'go' }); rmStart(); }
-    else if (a === 'gift'){ var n = Math.max(0, Math.min(500, Math.floor(+((document.getElementById('rm-n') || {}).value) || 0))); if (!n){ RM.msg = 'Type how many coins.'; rmReady(); return; } if (SAVE.bank < n){ RM.msg = 'You only have ' + SAVE.bank + ' coins.'; rmReady(); return; }
-      SAVE.bank -= n; save(); rmSend({ t: 'gift', n: n }); RM.msg = 'Sent ' + n + ' coins!'; tune([1046, 784], 60); rmReady(); } });
+    else if (a === 'gift'){ var n = Math.floor(+((document.getElementById('rm-n') || {}).value) || 0); save();
+      if (!RM.other || !RM.other.e){ RM.msg = 'Your friend needs to sign in first.'; rmReady(); return; }
+      NG_WALLET.gift(RM.other.e, n, rmName()).then(function(r){ RM.msg = giftWhy(r, n, RM.other.name); if (r === 'ok'){ rmSend({ t: 'gift' }); tune([1046, 784], 60); } rmReady(); }); }
+    else if (a === 'send'){ var to = (document.getElementById('gf-to') || {}).value, n2 = Math.floor(+((document.getElementById('gf-n') || {}).value) || 0); save();
+      NG_WALLET.gift(to, n2, rmName()).then(function(r){ giftUI(giftWhy(r, n2, String(to || '').trim()), r === 'ok'); if (r === 'ok') tune([1046, 784], 60); }); } });
+  function giftWhy(r, n, to){ return r === 'ok' ? 'Sent ' + n + ' coins to ' + to + '!' : r === 'login' ? 'Sign in first.' : r === 'email' ? 'That email does not look right.' : r === 'self' ? 'That is your own email.' : r === 'amount' ? 'Type how many coins.' : r === 'poor' ? 'You only have ' + NG_WALLET.bank() + ' coins.' : 'That did not send. Check the internet and try again.'; }
+  function giftUI(msg, ok){ var have = NG_WALLET.bank();
+    rmUI('<h3>Send coins</h3><p>You have <b>' + have + '</b> coins. Send as many as you want.</p><div class="row"><input id="gf-to" type="email" placeholder="Friend\'s email" style="width:230px;text-transform:none;letter-spacing:0;font-size:1rem" autocomplete="off"></div><div class="row"><input id="gf-n" inputmode="numeric" placeholder="How many"  style="width:120px;letter-spacing:0;font-size:1.1rem"><button type="button" data-rm="send">SEND</button></div>' +
+      (msg ? '<p style="color:' + (ok ? '#e3bd72' : '#ff9a8f') + '">' + rmEsc(msg) + '</p>' : '<p style="font-size:.85rem">They get them the next time they open NeshamaGazine.</p>')); }
+  window.NG_COINS_GOT = function(msg){ tune([784, 1046, 1318], 70); };
   rmBox.addEventListener('keydown', function(e){ e.stopPropagation(); if (e.key === 'Enter' && e.target.id === 'rm-code') rmJoin(e.target.value); });
-  function rmTick(dt){ if (!RM.on || !RM.conn || !S) return; RM.sendT -= dt; if (RM.sendT <= 0){ RM.sendT = .15; rmSend({ t: 'st', d: Math.floor(S.dist || 0), sc: score(), alive: mode === 'play' }); } }
-  function rmHud(){ if (!RM.on || !RM.them || !S) return; var me = score(), th = RM.them.sc, nm = RM.other ? RM.other.name : 'Friend', x = W / 2 - 150, y = H - 34;
-    g.fillStyle = 'rgba(8,20,38,.7)'; rr(x, y, 300, 26, 13); g.fill(); txt('YOU ' + me, x + 14, y + 18, 13, me >= th ? GOLD : BEI, 'left'); txt(nm.toUpperCase() + ' ' + th + (RM.them.alive ? '' : ' (OUT)'), x + 286, y + 18, 13, th > me ? GOLD : BEI, 'right'); }
-  function rmOver(){ if (!RM.on || !RM.them || !S || !S.end) return; var me = S.end.sc, th = RM.them.sc, nm = RM.other ? RM.other.name : 'Your friend';
-    var t = RM.them.alive ? nm + ' is still running\u2026' : me > th ? 'YOU BEAT ' + nm.toUpperCase() + '!' : me === th ? 'IT\'S A TIE!' : nm.toUpperCase() + ' WINS!';
-    txt(t, W / 2, 34, 22, RM.them.alive ? BEI : me >= th ? GOLD : '#ff9a8f'); }
+  function rmTick(dt){ if (!RM.on || !S) return;
+    if (mode === 'play' && !RM.fin){ S.slowT = Math.max(0, (S.slowT || 0) - dt); S.boostT = Math.max(0, (S.boostT || 0) - dt); RM.inkT = Math.max(0, RM.inkT - dt);
+      var v = S.v || S.speed; RM.boxT -= dt; if (RM.boxT <= 0 && S.count <= .55){ RM.boxT = 4 + Math.random() * 3; RM.boxes.push({ x: W + 30, h: S.sub ? 40 + Math.random() * (GROUND * .6) : (Math.random() < .5 ? 30 : 140), t: Math.random() * 6 }); }
+      RM.boxes.forEach(function(b){ b.x -= v * dt; b.t += dt; if (!b.got && !RM.pw && Math.abs(b.x - (RX + 24)) < 46 && Math.abs(b.h - (S.y + 40)) < 70){ b.got = true; RM.pw = PWK[Math.floor(Math.random() * PWK.length)]; useBtn.innerHTML = 'USE: ' + PWS[RM.pw] + '<small>' + (RM.pw === 'crown' ? 'or keep it to block a hit' : 'press F') + '</small>'; useBtn.hidden = false; pop(RX, GROUND - S.y - 120, PWS[RM.pw] + '!', true); tune([660, 990], 50); } });
+      RM.boxes = RM.boxes.filter(function(b){ return !b.got && b.x > -60; });
+      if (rmMy() >= RACE_D) rmEnd(true); }
+    RM.fx.forEach(function(f){ f.life -= dt; f.x += (f.inc ? -1 : 1) * 1400 * dt; }); RM.fx = RM.fx.filter(function(f){ return f.life > 0; });
+    if (!RM.conn) return; RM.sendT -= dt; if (RM.sendT <= 0){ RM.sendT = .1; rmSend({ t: 'st', d: Math.floor(rmMy()), sc: score(), alive: mode === 'play', y: Math.round(S.y), h: HERO }); } }
+  function rmIcon(k, x, y, s){ g.save(); g.translate(x, y); g.scale(s, s);
+    if (k === 'challah'){ g.fillStyle = '#c98a3a'; g.strokeStyle = '#7a4a18'; g.lineWidth = 2; for (var i = -1; i <= 1; i++){ g.beginPath(); g.ellipse(i * 11, 0, 9, 7, 0, 0, 7); g.fill(); g.stroke(); } }
+    else if (k === 'stack'){ for (var j = 0; j < 4; j++){ g.fillStyle = j % 2 ? BEI : '#12294a'; g.fillRect(-14, 8 - j * 6, 28, 5); } }
+    else if (k === 'ink'){ g.fillStyle = '#12294a'; g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill(); for (var q = 0; q < 6; q++){ g.beginPath(); g.arc(Math.cos(q) * 15, Math.sin(q * 1.7) * 13, 4, 0, 7); g.fill(); } }
+    else if (k === 'flame'){ g.fillStyle = GOLD; g.beginPath(); g.moveTo(0, -16); g.quadraticCurveTo(14, 2, 0, 14); g.quadraticCurveTo(-14, 2, 0, -16); g.fill(); }
+    else { g.fillStyle = GOLD; g.strokeStyle = '#12294a'; g.lineWidth = 2; g.beginPath(); g.moveTo(-14, 8); g.lineTo(-14, -6); g.lineTo(-7, 2); g.lineTo(0, -12); g.lineTo(7, 2); g.lineTo(14, -6); g.lineTo(14, 8); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#12294a'; for (var c = -1; c <= 1; c++){ g.beginPath(); g.moveTo(c * 9 - 3, -8); g.lineTo(c * 9, -16); g.lineTo(c * 9 + 3, -8); g.fill(); } }
+    g.restore(); }
+  function rmHud(){ if (!RM.on || !RM.them || !S) return; var my = rmMy(), th = RM.them.d || 0, nm = RM.other ? RM.other.name : 'Friend';
+    // the friend, running right next to you
+    var gx = RX + (th - my) * .45; if (gx > -80 && gx < W + 80 && window.NG_RIG_DRAW){ g.save(); g.globalAlpha = .6; NG_RIG_DRAW(g, RM.them.h === 'mimi' ? 'mimi' : 'shimi', gx + 24, GROUND - (RM.them.y || 0), { walk: time, moving: true }); g.restore(); txt(nm.toUpperCase(), gx + 24, GROUND - (RM.them.y || 0) - 112, 13, GOLD); }
+    else if (gx >= W + 80) txt(nm.toUpperCase() + ' AHEAD \u25B6', W - 90, GROUND - 120, 14, GOLD); else txt('\u25C0 ' + nm.toUpperCase() + ' BEHIND', 100, GROUND - 120, 14, BEI);
+    // ? boxes
+    RM.boxes.forEach(function(b){ var bx = b.x, by = GROUND - b.h - Math.sin(b.t * 4) * 5; g.fillStyle = GOLD; rr(bx - 18, by - 18, 36, 36, 8); g.fill(); g.strokeStyle = '#12294a'; g.lineWidth = 3; g.stroke(); txt('?', bx, by + 9, 24, '#12294a'); });
+    RM.fx.forEach(function(f){ rmIcon(f.k, f.x, f.y, 1.4); });
+    if (RM.inkT > 0){ g.save(); g.globalAlpha = Math.min(1, RM.inkT) * .92; g.fillStyle = '#0b1a30'; [[.3, .35, 120], [.62, .5, 150], [.45, .7, 100], [.78, .3, 90]].forEach(function(a){ g.beginPath(); g.arc(W * a[0], H * a[1], a[2], 0, 7); g.fill(); for (var q = 0; q < 7; q++){ g.beginPath(); g.arc(W * a[0] + Math.cos(q * 2.3) * a[2] * 1.2, H * a[1] + Math.sin(q * 1.9) * a[2] * 1.1, a[2] * .2, 0, 7); g.fill(); } }); g.restore(); }
+    // the race bar
+    var bx0 = W / 2 - 170, by0 = H - 28, bw0 = 340; g.fillStyle = 'rgba(8,20,38,.75)'; rr(bx0 - 10, by0 - 14, bw0 + 20, 28, 14); g.fill(); g.fillStyle = 'rgba(245,228,204,.3)'; g.fillRect(bx0, by0 - 2, bw0, 4);
+    g.fillStyle = GOLD; g.fillRect(bx0 + bw0 - 3, by0 - 10, 6, 20); var mx = bx0 + bw0 * Math.min(1, my / RACE_D), tx2 = bx0 + bw0 * Math.min(1, th / RACE_D);
+    g.fillStyle = BEI; g.beginPath(); g.arc(tx2, by0, 7, 0, 7); g.fill(); g.fillStyle = GOLD; g.beginPath(); g.arc(mx, by0, 8, 0, 7); g.fill(); g.strokeStyle = '#12294a'; g.lineWidth = 2; g.stroke();
+    txt('YOU', mx, by0 - 16, 11, GOLD); txt(nm.toUpperCase(), tx2, by0 + 24, 11, BEI);
+    if (RM.pw) { g.fillStyle = 'rgba(8,20,38,.75)'; rr(W - 64, 128, 50, 50, 12); g.fill(); rmIcon(RM.pw, W - 39, 153, 1); } }
+  function rmOver(){ if (!RM.them || !S || !S.end || !RM.res) return; var nm = RM.other ? RM.other.name : 'Your friend';
+    g.fillStyle = 'rgba(8,20,38,.6)'; g.fillRect(0, 10, W, 40); txt(RM.res === 'win' ? 'YOU BEAT ' + nm.toUpperCase() + '!' : nm.toUpperCase() + ' WON THE RACE!', W / 2, 40, 24, RM.res === 'win' ? GOLD : BEI); }
   function crash(why){
+    if (RM.on && !RM.fin && mode === 'play'){ if (S.sub && S.sfuel <= 0) S.sfuel = 60; rmSlow(why === 'OUT OF FUEL!' ? 'MORE FUEL!' : 'BONK!', 1.3); return; }
     mode = 'over'; shake = 16; flash = .6; snd(440, 50, .6, .09, 'sawtooth'); burst(RX + 22, GROUND - S.y - 30, 40, '#e4493c');
     var sc = score(), nb = sc > SAVE.best; if (nb) SAVE.best = sc; SAVE.bank += Math.min(2000, S.coins); if (S.lv > SAVE.maxLv) SAVE.maxLv = Math.min(S.lv, 99); save();
     S.end = { why: why, sc: sc, nb: nb, by: S.by }; S.endT = 0;
-    if (RM.on) rmSend({ t: 'st', d: Math.floor(S.dist || 0), sc: sc, alive: false });
+    if (RM.on){ rmSend({ t: 'st', d: Math.floor(rmMy()), sc: sc, alive: false, y: 0, h: HERO }); if (RM.res === 'win') rmSend({ t: 'fin' }); }
   }
   // ---------- pause ----------
   var paused = false;
@@ -12071,7 +12143,7 @@ window.NG_BOOM = function(){
   }
   function update(dt){ rmTick(dt);
     if (skin().fire && S.shield > 0) S.shield = 0;   // Fire Bot never gets the shield
-    var v = S.speed * (S.slip > 0 ? .55 : 1) * (S.rocket > 0 ? 1.25 : 1) * (S.buggy ? 1.2 : 1);
+    var v = S.speed * (S.slip > 0 ? .55 : 1) * (S.rocket > 0 ? 1.25 : 1) * (S.buggy ? 1.2 : 1) * (S.slowT > 0 ? .45 : 1) * (S.boostT > 0 ? 1.6 : 1); S.v = v;
     S.speed = Math.min(S.speed + dt * 6, 320 + (S.lv - 1) * 28 + 160); S.dist += v * dt;
     // next level
     var lvNow = lvAt(S.dist);
@@ -12724,6 +12796,7 @@ window.NG_BOOM = function(){
       else if (!giftShow) txt('SUPER BOX: ON', cx + bw / 2 + 70, by + 30, 12, GOLD);
 }
     button(14, H - 44, 120, 30, 'HOW TO PLAY', startIntro, { size: 13 });
+    button(W - 134, H - 44, 120, 30, 'SEND COINS', function(){ save(); giftUI(''); }, { size: 13 });
     if (gifted()){
       if (giftShow){ var u2 = (window.NG && NG.getUser && NG.getUser()) || {}, pw2 = Math.min(440, W - 30), ph2 = 250, px2 = cx - pw2 / 2, py2 = Math.max(20, H / 2 - ph2 / 2);
         g.fillStyle = 'rgba(8,20,38,.8)'; g.fillRect(0, 0, W, H); btns = [];
@@ -13060,7 +13133,7 @@ window.NG_BOOM = function(){
     if (mode === 'title') screenTitle(); else if (mode === 'intro') screenIntro(); else if (mode === 'over'){ screenOver(); rmOver(); } else if (mode === 'garage') screenGarage();
   }
   // ---------- flow ----------
-  function go(lv){ fresh(); newRun(lv || 1); mode = 'play'; tune([392, 523, 659], 80); }
+  function go(lv){ if (RM.fin){ RM.on = false; RM.res = ''; RM.fin = false; } fresh(); newRun(lv || 1); mode = 'play'; tune([392, 523, 659], 80); }
   function primary(){ if (mode === 'intro'){ introNext(); return; } if (mode === 'title' && ls('ng_rr_intro') !== '1'){ startIntro(); return; } if (mode === 'title' || mode === 'over') go(startLv); else if (mode === 'garage') mode = S && S.end ? 'over' : 'title'; }
   function full(on){ stage.classList.toggle('full', on); stage.querySelector('[data-a=size]').textContent = on ? 'SMALL SCREEN' : 'FULL SCREEN'; setTimeout(fit, 30); fit(); }
   function closeRR(){ mode = 'title'; stage.hidden = true; full(false); stage.classList.remove('full'); }
@@ -13078,7 +13151,7 @@ window.NG_BOOM = function(){
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev){ pad.addEventListener(ev, function(){ hold = false; }); });
   window.addEventListener('keydown', function(e){   // listens first, so nothing else can swallow the keys
     if ((ov.hidden && stage.hidden) || (e.target && e.target.closest && e.target.closest('#ngf-door'))) return;
-    var k = e.key; if (!/^(Enter| |ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Escape|p|P)$/.test(k)) return;
+    var k = e.key; if ((k === 'f' || k === 'F') && RM.on && !stage.hidden && rmBox.hidden){ e.preventDefault(); if (!e.repeat) rmUse(); return; } if (!/^(Enter| |ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Escape|p|P)$/.test(k)) return;
     if (document.activeElement && document.activeElement !== document.body && !ov.contains(document.activeElement)) document.activeElement.blur();
     if (stage.hidden) return;
     e.preventDefault(); e.stopPropagation();
@@ -13091,7 +13164,7 @@ window.NG_BOOM = function(){
     if (k === 'ArrowLeft') backflip(); else { hold = true; jump(); }
   }, true);
   window.addEventListener('keyup', function(e){ if (/^( |ArrowUp|Enter|ArrowDown)$/.test(e.key)) hold = false; }, true);
-  window.NG_RR = { garage: function(){ mode = 'garage'; }, paused: function(){ return paused; }, pause: setPause, state: function(){ return location.protocol === 'file:' || location.hostname === 'localhost' ? S : null; }, testSkin: function(id){ if (location.protocol !== 'file:' && location.hostname !== 'localhost') return; previewSkin = SKINS.filter(function(k){ return k.id === id; })[0] || null; }, mode: function(){ return mode; }, go: go, launch: function(){ launch(); } };
+  window.NG_RR = { race: function(){ if (location.hostname !== 'localhost') return null; return { start: rmStart, hit: rmGotHit, RM: function(){ return RM; }, end: rmEnd, use: rmUse }; }, garage: function(){ mode = 'garage'; }, paused: function(){ return paused; }, pause: setPause, state: function(){ return location.protocol === 'file:' || location.hostname === 'localhost' ? S : null; }, testSkin: function(id){ if (location.protocol !== 'file:' && location.hostname !== 'localhost') return; previewSkin = SKINS.filter(function(k){ return k.id === id; })[0] || null; }, mode: function(){ return mode; }, go: go, launch: function(){ launch(); } };
   fit(); requestAnimationFrame(function(n){ last = n; step(n); });
 })();
 </script>
