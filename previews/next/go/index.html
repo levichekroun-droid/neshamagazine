@@ -100,7 +100,39 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a1729;color:#fff;fon
 #menu .how{display:none}
 @media (max-width:700px){#menu{background:rgba(8,14,30,.86)}#menu .panel{margin:0 auto}}
 </style>
+<style id="pro-look">
+/* ---------- the pro look: brand colors, a clean menu card, a clear HUD ---------- */
+:root{--navy:#12294a;--beige:#f5e4cc}
+#menu{background:linear-gradient(90deg,rgba(9,22,42,.92) 0,rgba(9,22,42,.78) 36%,rgba(9,22,42,0) 68%)!important}
+#menu .panel{background:linear-gradient(180deg,rgba(18,41,74,.94),rgba(12,28,52,.94))!important;border:2px solid rgba(245,228,204,.22)!important;border-radius:22px!important;padding:22px 22px 18px!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important;max-height:calc(100vh - 36px);overflow:auto;scrollbar-width:none}
+#menu .panel::-webkit-scrollbar{display:none}
+#menu .logo{font-size:clamp(28px,3.4vw,42px)!important;color:var(--beige)!important;letter-spacing:.02em;line-height:.95;margin-bottom:16px!important}
+#menu .logo span{color:#e0b552!important;display:block}
+#menu .lbl{font-family:Figtree,system-ui,sans-serif;font-weight:800;font-size:11px;letter-spacing:.14em;color:var(--beige);opacity:.6!important;margin:16px 0 8px!important}
+#menu .me{display:flex;align-items:center;gap:10px}
+#menu .mename input{background:rgba(245,228,204,.95)!important;color:var(--navy)!important;border:0!important;border-radius:10px!important;font-weight:700}
+#menu .racers{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px!important;overflow:visible!important}
+#menu .racers button{width:auto!important;font-size:0!important;opacity:.6}
+#menu .racers button img{width:46px!important;border-radius:50%}
+#menu .racers button.on{font-size:11px!important;color:#e0b552!important}
+#menu .row{display:grid!important;grid-template-columns:repeat(2,1fr);gap:8px!important}
+#menu .opt{border:2px solid rgba(245,228,204,.25)!important;background:rgba(245,228,204,.06)!important;border-radius:12px!important;padding:10px 12px!important;text-align:left!important;font-size:13px!important;letter-spacing:.04em;color:var(--beige)!important;transition:border-color .15s,background .15s,transform .15s}
+#menu .opt small{display:block!important;opacity:.7;font-size:11px;margin-top:2px;letter-spacing:0;text-transform:none;font-family:Figtree,system-ui,sans-serif}
+#menu .opt:hover{transform:translateY(-1px);border-color:rgba(245,228,204,.55)!important}
+#menu .opt.on{border-color:#e0b552!important;background:rgba(224,181,82,.16)!important;color:#fff!important}
+#menu .play{background:linear-gradient(180deg,#f0cf75,#e0b552)!important;color:var(--navy)!important;border:0!important;border-radius:14px!important;box-shadow:0 6px 0 #a5812f,0 14px 24px rgba(0,0,0,.35)!important;letter-spacing:.06em}
+#menu .play:active{transform:translateY(4px);box-shadow:0 2px 0 #a5812f!important}
+#menu .mp .sm{border:2px solid rgba(245,228,204,.4)!important;background:transparent!important;color:var(--beige)!important;border-radius:12px!important;font-size:14px!important}
+.msg{color:#f0cf75!important;-webkit-text-stroke:0!important;text-shadow:0 8px 0 #12294a,0 16px 28px rgba(0,0,0,.35)!important}
+#spd{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));text-align:right;color:#fff;font:900 46px/1 Figtree,system-ui,sans-serif;text-shadow:0 3px 0 #12294a,0 6px 14px rgba(0,0,0,.35);pointer-events:none}
+#spd small{display:block;font-size:12px;letter-spacing:.2em;opacity:.8;margin-top:2px}
+#spd .bar{display:block;margin:8px 0 0 auto;width:150px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+#spd .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5e4cc,#e0b552);transition:width .1s}
+@media (hover:none){#spd{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 120px);font-size:30px}#spd .bar{width:90px}}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 55%,rgba(9,22,42,.38) 100%);z-index:1}
+</style>
 </head><body>
+<div id="vig"></div>
 <canvas id="gl"></canvas>
 <canvas id="ink"></canvas>
 <canvas id="lines" style="position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s"></canvas>
@@ -803,7 +835,7 @@ function mpTick(dt){ if (!MP.on || !MP.conn || !P) return; MP.sendT -= dt; if (M
 /* ================= loop ================= */
 buildWorld();
 var last = performance.now();
-function frame(now){ var dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+function frame(now){ var dt = Math.min(.05, (now - last) / 1000); last = now; var MS = window.__manual; if (MS && location.hostname === 'localhost'){ if (!MS.n){ requestAnimationFrame(frame); return; } MS.n--; dt = MS.dt; } T += dt;
   if (!paused){
     if (state === 'count'){ var prev = Math.ceil(countT - .6); countT -= dt; var c = Math.ceil(countT - .6); if (c !== prev && c >= 1 && c <= 3){ msg(String(c), true); beep(440, .18, 'square', .07); LIGHTS.forEach(function(m, li){ m.color.setHex(li < 4 - c ? 0xff3b3b : 0x552222); }); } if (countT <= .6 && prev >= 1){ msg('GO!', true); beep(880, .35, 'square', .08); LIGHTS.forEach(function(m){ m.color.setHex(0x3bff6a); }); state = 'race'; P.boost = .5; setTimeout(function(){ if (state === 'race') msg('', false); }, 900); } }
     if (state === 'race') raceT += dt;
@@ -825,6 +857,37 @@ function frame(now){ var dt = Math.min(.05, (now - last) / 1000); last = now; T 
   R.render(scene, cam); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 window.NG_GO = { state: function(){ return state; }, start: startRace, me: function(){ return P; }, racers: function(){ return RAC; }, give: function(k){ if (P){ P.item = k; drawItemIcon(k); } }, use: function(){ if (P) useItem(P); }, ink: function(){ inkT = 3.4; inkBlobs = []; }, truck: function(){ truck.t = 0; } };
+
+/* ---------- the pro feel: smooth on every computer, a better camera, real speed ---------- */
+(function(){
+  var hudEl = document.getElementById('hud'); if (hudEl){ var s = document.createElement('div'); s.id = 'spd'; s.innerHTML = '0<small>MPH</small><span class="bar"><i></i></span>'; hudEl.appendChild(s); }
+  /* the picture stays smooth: if the computer is slow, it draws a little softer; if it is fast, sharper */
+  var dpr = window.devicePixelRatio || 1, MAXPR = LOWPOWER ? Math.min(dpr, 2) : Math.min(dpr * 1.25, 2.5), MINPR = LOWPOWER ? .75 : 1, pr = LOWPOWER ? Math.min(dpr, 1.5) : Math.min(dpr, 2);
+  R.setPixelRatio(pr); resize();
+  var fr = 0, ft = performance.now(), lastChange = 0;
+  (function watch(n){ fr++; if (n - ft > 1000){ var fps = fr * 1000 / (n - ft); fr = 0; ft = n;
+      if (state === 'race' || state === 'count' || state === 'menu'){ if (fps < 46 && pr > MINPR && n - lastChange > 1500){ pr = Math.max(MINPR, pr - .25); R.setPixelRatio(pr); resize(); lastChange = n; if (pr <= 1.1 && sun.shadow.mapSize.x > 1024){ sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; } } }
+        else if (fps > 58 && pr < MAXPR && n - lastChange > 4000){ pr = Math.min(MAXPR, pr + .15); R.setPixelRatio(pr); resize(); lastChange = n; } } }
+    requestAnimationFrame(watch); })(performance.now());
+  /* camera: a bit higher and further back so your own driver never blocks the road, looking further ahead */
+  camTarget = function(){ var sp = P ? Math.min(1, P.v / VMAX) : 0, q = place(P.s - 11 - sp * 1.6, P.d * .9), a = place(P.s + 13 + sp * 4, P.d * .75); q.p.y += (state === 'count' ? 6.2 : 3.9) + sp * .4; a.p.y += 1.4; return [q.p, a.p]; };
+  var roll = 0, oldStep = camStep;
+  camStep = function(dt){ oldStep(dt); if (!P || state === 'menu') { roll = 0; return; }
+    RAC.forEach(function(r){ if (r !== P && r.k && r.k.g) r.k.g.visible = r.k.g.position.distanceTo(cam.position) > 7; });   /* a kart right on top of the camera would block the whole road */
+    var want = -(P.dvs || 0) * .004 + (P.drift > .35 ? -(P.driftDir || 0) * .03 : 0); roll += (want - roll) * Math.min(1, dt * 5); cam.rotateZ(roll);
+    var sp = Math.max(0, P.v - VMAX * .7) / (VMAX * .5); if (state === 'race' && sp > 0){ var k = sp * (P.boost > 0 ? .06 : .025); cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; } };
+  /* speed lines when you are really flying, stronger on a boost */
+  var LX = null;
+  speedLines = function(){ var c = $('lines'); if (!P || state !== 'race'){ c.style.opacity = 0; return; } var amt = Math.max(0, (P.v - VMAX * .82) / (VMAX * .45)) + (P.boost > 0 ? .7 : 0); amt = Math.min(1, amt); c.style.opacity = amt; if (amt <= 0) return;
+    if (c.width !== innerWidth || !LX){ c.width = innerWidth; c.height = innerHeight; LX = c.getContext('2d'); } var x = LX, W = c.width, H = c.height; x.clearRect(0, 0, W, H);
+    var n = 14 + Math.floor(amt * 26); for (var i = 0; i < n; i++){ var a = Math.random() * Math.PI * 2, r0 = Math.min(W, H) * (.42 + Math.random() * .25), r1 = r0 + 40 + Math.random() * 150 * amt;
+      x.strokeStyle = Math.random() < .25 ? 'rgba(240,207,117,.6)' : 'rgba(255,255,255,.5)'; x.lineWidth = 1 + Math.random() * 2.5; x.beginPath(); x.moveTo(W / 2 + Math.cos(a) * r0 * 1.5, H * .55 + Math.sin(a) * r0); x.lineTo(W / 2 + Math.cos(a) * r1 * 1.5, H * .55 + Math.sin(a) * r1); x.stroke(); } };
+  if (location.hostname === 'localhost') window.__go = function(){ return P ? { cam: cam.position.toArray().map(Math.round), kart: P.k.g.position.toArray().map(Math.round), s: Math.round(P.s), v: Math.round(P.v), state: state } : state; };
+  /* the speed number */
+  var oldHud = hud, spdN = 0;
+  hud = function(){ oldHud(); var el = document.getElementById('spd'); if (!el || !P) return; spdN += (P.v * 2.237 - spdN) * .25; el.firstChild.nodeValue = Math.round(spdN); var b = el.querySelector('.bar i'); if (b) b.style.width = Math.min(100, P.v / (VMAX + 22) * 100) + '%'; };
+})();
+
 })();
 </script>
 </body></html>
