@@ -3327,6 +3327,15 @@ html body #finder.fx2 .finder-msg:empty,html body #finder.fx2 .finder-chips:empt
 #vm-book .bkr-row.done{opacity:.7}
 #vm-book .bkr-keys{display:inline-block;border:2px solid currentColor;border-radius:6px;padding:0 6px;font-weight:800}
 .vm-tabs [data-v="book"] .bkr-badge{display:inline-block;min-width:18px;margin-left:6px;padding:1px 6px;border-radius:999px;background:#f5e4cc;color:#12294a;font-weight:800;font-size:.75em}
+
+/* the belt, done properly: a navy factory floor, a rubber belt with steel rails and rollers */
+html body .tape{background:linear-gradient(180deg,#12294a 0%,#0f2342 100%)!important;position:relative!important;padding-top:34px!important;padding-bottom:44px!important;margin:0!important}
+html body .tape + .tape{border-top:2px solid rgba(245,228,204,.08)}
+html body .tape::after{content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:8px!important;top:auto!important;height:26px!important;display:block!important;z-index:0!important;
+  background:radial-gradient(circle at 50% 50%,#c3ccd8 0 5px,#5b667a 5px 9px,transparent 10px) 0 0/90px 26px repeat-x,linear-gradient(180deg,#2b323d 0 3px,#14181f 3px 23px,#2b323d 23px)!important;
+  border-top:4px solid #8a96a8!important;border-bottom:6px solid transparent!important;border-image:repeating-linear-gradient(45deg,#f2c230 0 12px,#12294a 12px 24px) 0 0 6 0!important;box-shadow:0 8px 18px rgba(0,0,0,.35)!important}
+html body .tape .arch{z-index:1;filter:drop-shadow(0 10px 10px rgba(0,0,0,.4))}
+html body .tape .arch img{border-radius:3px}
 </style>
 </head>
 <body>
@@ -3554,11 +3563,12 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   </section>
 
 <div class="belt-panel bp-b" id="belt-panel">
-    <span class="bp2-name">Belt</span>
-    <div class="bp2" role="group" aria-label="Belt">
-      <button type="button" id="belt-off" class="bp2-b on">Off</button>
-      <button type="button" id="belt-power" class="bp2-b" aria-pressed="false"><span id="bp-text">Start</span></button>
-      <button type="button" id="belt-speed" class="bp2-b">Faster <b id="bp-speed">1x</b></button>
+    <span class="bp2-name">Speed</span>
+    <div class="bp2 bp-sp" role="group" aria-label="Belt speed">
+      <button type="button" id="belt-off" class="bp2-b on" aria-label="Pause">&#10074;&#10074;</button>
+      <button type="button" class="bp2-b" data-sp="0">1</button><button type="button" class="bp2-b" data-sp="1">2</button><button type="button" class="bp2-b" data-sp="2">3</button><button type="button" class="bp2-b" data-sp="3">4</button><button type="button" class="bp2-b" data-sp="4">5</button>
+      <button type="button" id="belt-power" class="bp2-b" aria-pressed="false" hidden><span id="bp-text">Start</span></button>
+      <button type="button" id="belt-speed" class="bp2-b" hidden>Faster <b id="bp-speed">1x</b></button>
     </div>
     <span id="bp-state" hidden>OFF</span>
   </div>
@@ -4907,6 +4917,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   var hunt = null;   // remembers belt settings to restore afterwards
   function ease(k){ return k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2; }
   function grab(title){
+    if (window.NG_CRANE && !reduce){ var s0 = issues().filter(function(el){ return el.title === title; })[0]; if (s0){ busy = true; if (NG_CRANE.go(s0, function(){ openView(s0); })) return; busy = false; } }
     if (window.NG_PICKER && !grab._pressed){      /* Shimi hits the red button first */
       grab._pressed = true; busy = true;
       window.NG_PICKER.press().then(function(){ busy = false; grab(title); });
@@ -5640,12 +5651,14 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     document.getElementById("bp-speed").textContent = (l + 1) + 'x';
     panel.setAttribute('data-level', l);
     [].forEach.call(panel.querySelectorAll('.bp-bars i'), function(b, i){ b.classList.toggle('on', !!window.NG_BELT_ON && i <= l); });
+    [].forEach.call(panel.querySelectorAll('[data-sp]'), function(b){ b.classList.toggle('on', !!window.NG_BELT_ON && +b.getAttribute('data-sp') === l); });
     document.body.classList.remove('belt-turbo');
   }
   document.getElementById('belt-speed').addEventListener('click', function(){
     if (!window.NG_BELT_ON){ set(true); setSpeed(1); return; }
     setSpeed((level + 1) % SPEEDS.length);
   });
+  [].forEach.call(panel.querySelectorAll('[data-sp]'), function(b){ b.addEventListener('click', function(){ var l = +b.getAttribute('data-sp'); if (!window.NG_BELT_ON){ set(true); window.NG_BELT_HALT = false; window.NG_BELT_PAUSED = false; } setSpeed(l); }); });
   window.NG_BELT_SET = set;
   set(false); setSpeed(0);
 })();
@@ -13922,6 +13935,7 @@ window.NG_BOOM = function(){
   var t = document.createElement('div'); t.className = 'fx-tabs'; t.setAttribute('role', 'tablist');
   t.innerHTML = '<b>Search</b><button type="button" role="tab" data-fx="issue" class="on" aria-selected="true">Issues</button><button type="button" role="tab" data-fx="comic" aria-selected="false">Comics</button><button type="button" role="tab" data-fx="recipe" aria-selected="false">Recipes</button>';
   box.insertBefore(t, box.firstChild);
+  [].forEach.call(t.querySelectorAll('[data-fx="comic"],[data-fx="recipe"]'), function(b){ b.remove(); });
   var parts = { issue: [rows[0], document.getElementById('finder-msg'), document.getElementById('finder-chips')], book: [rows[1], document.getElementById('book-msg')] };
   var PH = { issue: 'Search for an issue, like Chanukah or 13', comic: 'Search for a comic, like Hunt for Mengele', recipe: 'Search for a recipe, like latkes' };
   function show(k, focus){ if (k === 'book') k = 'comic'; var part = k === 'issue' ? 'issue' : 'book';
@@ -16830,6 +16844,7 @@ html body #belt-panel,html body #belt-panel.bp-b{display:flex!important;align-it
 .bp2{display:inline-flex;border:2px solid var(--navy,#12294a);border-radius:999px;overflow:hidden;background:#fffaf2}
 .bp2-b{all:unset;cursor:pointer;padding:9px 18px;font:800 .95rem Figtree,system-ui,sans-serif;color:var(--navy,#12294a)}
 .bp2-b + .bp2-b{border-left:2px solid var(--navy,#12294a)}
+.bp2-b[hidden]{display:none!important}.bp-sp .bp2-b{padding:9px 16px;min-width:14px;text-align:center}
 .bp2-b.on,.bp2-b:hover{background:var(--navy,#12294a);color:#f5e4cc}
 .bp2-b b{font-weight:800;opacity:.75;margin-left:4px;font-size:.8rem}
 /* the belt itself: magazines standing on a clean belt (no cardboard boxes) */
@@ -16892,7 +16907,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
 </style>
 <style id="ng-slider-css">
 /* a big slider in place of the belt */
-#belt-panel,.tape{display:none!important}
+
 #ng-slide{background:#12294a;color:#f5e4cc;padding:clamp(28px,5vw,56px) 0 clamp(24px,4vw,40px);margin:10px 0 24px;overflow:hidden;position:relative}
 .sl-head{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1180px;margin:0 auto 18px;padding:0 max(16px,env(safe-area-inset-left,0px))}
 .sl-head h2{margin:0;font:800 clamp(1.3rem,2.6vw,1.9rem) Georgia,serif;color:#f5e4cc}
@@ -16946,6 +16961,97 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
 })();
 </script>
 
+<script>
+/* Search: Shimi drives a tower crane, lowers the hook onto the issue on the belt and lifts the whole magazine out */
+(function(){
+  var NAVY = '#12294a', BEI = '#f5e4cc', GOLD = '#e0b552', YEL = '#f2c230';
+  var shimi = new Image(); shimi.src = 'characters/shimi-bust.png';
+  var cv, g, busy = false;
+  function img(u){ var i = new Image(); i.src = u; return i; }
+  function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function truss(x1, y1, x2, y2, th, col){ var hz = Math.abs(x2 - x1) > Math.abs(y2 - y1), len = hz ? x2 - x1 : y2 - y1, n = Math.max(2, Math.round(Math.abs(len) / th));
+    g.strokeStyle = col; g.lineCap = 'round';
+    g.lineWidth = Math.max(3, th * .16); g.beginPath();
+    if (hz){ g.moveTo(x1, y1); g.lineTo(x2, y2); g.moveTo(x1, y1 + th); g.lineTo(x2, y2 + th); } else { g.moveTo(x1, y1); g.lineTo(x2, y2); g.moveTo(x1 + th, y1); g.lineTo(x2 + th, y2); } g.stroke();
+    g.lineWidth = Math.max(2, th * .09); g.beginPath();
+    for (var i = 0; i < n; i++){ var a = len * i / n, b = len * (i + 1) / n;
+      if (hz){ g.moveTo(x1 + a, y1 + (i % 2 ? th : 0)); g.lineTo(x1 + b, y1 + (i % 2 ? 0 : th)); } else { g.moveTo(x1 + (i % 2 ? th : 0), y1 + a); g.lineTo(x1 + (i % 2 ? 0 : th), y1 + b); } }
+    g.stroke(); }
+  function cover(im, x, y, w, glow){ var h = w * 1.3; g.save(); if (glow){ g.shadowColor = GOLD; g.shadowBlur = 30; } g.fillStyle = '#fff'; g.fillRect(x - w / 2, y - h, w, h); g.restore();
+    if (im && im.complete && im.naturalWidth) g.drawImage(im, x - w / 2 + 3, y - h + 3, w - 6, h - 6); g.strokeStyle = glow ? GOLD : 'rgba(18,41,74,.5)'; g.lineWidth = glow ? 4 : 2; g.strokeRect(x - w / 2, y - h, w, h); }
+  function ease(k){ k = Math.max(0, Math.min(1, k)); return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+
+  function go(src, done){
+    if (busy) return true; var main = src && src.querySelector && src.querySelector('img'); if (!main) return false; busy = true;
+    var others = [].slice.call(document.querySelectorAll('#issue-list .arch img')).map(function(i){ return i.src; }).filter(function(u){ return u !== main.src; });
+    var tIm = img(main.src), oIm = others.slice(0, 12).map(img), title = src.title || 'your issue';
+    cv = document.createElement('canvas'); cv.className = 'ng-crane'; cv.setAttribute('aria-label', 'Shimi\'s crane is picking up ' + title);
+    cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147480000;cursor:pointer;opacity:0;transition:opacity .3s';
+    document.body.appendChild(cv); g = cv.getContext('2d'); requestAnimationFrame(function(){ cv.style.opacity = '1'; });
+    var dpr = Math.min(2, window.devicePixelRatio || 1), W, H, t0 = performance.now(), ended = false, belt = 0;
+    function size(){ W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); addEventListener('resize', size);
+    function finish(){ if (ended) return; ended = true; removeEventListener('resize', size); cv.style.opacity = '0'; setTimeout(function(){ cv.remove(); busy = false; }, 320); done(); }
+    cv.addEventListener('click', finish);
+    var T = { belt: 1.7, down: 2.5, grab: 2.75, up: 3.5, fly: 4.2 };
+    function frame(now){ if (ended) return; var t = (now - t0) / 1000;
+      var floor = H * .86, bw = Math.min(150, W * .16), beltY = floor - 40, top = H * .14, mastX = Math.max(40, W * .1), th = Math.max(14, Math.min(26, W * .022));
+      var stopX = W * .62, tx = t < T.belt ? stopX + (W * .55) * (1 - ease(t / T.belt)) : stopX;
+      if (t < T.belt) belt += (W * .55 / T.belt) * (1 / 60) * 1.6 * (1 - t / T.belt + .2);
+      // sky and building
+      var sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0d1f3a'); sky.addColorStop(1, '#1b3a66'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(245,228,204,.05)'; for (var w = 0; w < 7; w++){ var wx = W * (.12 + w * .14); rr(wx, H * .3, W * .08, H * .28, 6); g.fill(); }
+      g.fillStyle = '#0a172b'; g.fillRect(0, floor, W, H - floor);
+      // the belt
+      g.fillStyle = '#3c4656'; [W * .2, W * .45, W * .7, W * .93].forEach(function(lx){ g.fillRect(lx - 6, beltY + 18, 12, floor - beltY - 18); });
+      g.fillStyle = '#1a1f27'; rr(W * .14, beltY, W * .86, 20, 10); g.fill();
+      g.fillStyle = '#2b323d'; rr(W * .14, beltY + 2, W * .86, 8, 4); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; g.beginPath(); for (var c = -1; c < W / 28 + 1; c++){ var cx = W * .14 + ((c * 28 - belt) % 28 + 28) % 28 + c * 0; } g.stroke();
+      for (var c2 = 0; c2 < W / 28 + 2; c2++){ var lx2 = W * .14 + ((c2 * 28 - belt % 28) + 28); if (lx2 > W * .14 && lx2 < W) { g.beginPath(); g.moveTo(lx2, beltY + 3); g.lineTo(lx2, beltY + 9); g.stroke(); } }
+      g.fillStyle = YEL; g.fillRect(W * .14, beltY + 16, W * .86, 5); g.fillStyle = NAVY; for (var s = 0; s < W; s += 22) g.fillRect(W * .14 + s, beltY + 16, 11, 5);
+      [W * .14 + 10, W - 10].forEach(function(rx){ g.fillStyle = '#8a96a8'; g.beginPath(); g.arc(rx, beltY + 10, 10, 0, 7); g.fill(); g.fillStyle = '#3c4656'; g.beginPath(); g.arc(rx, beltY + 10, 4, 0, 7); g.fill(); });
+      // the other magazines riding along
+      var gap = bw * 1.35;
+      for (var k = 0; k < 9; k++){ var ox = tx + (k - 4) * gap; if (k === 4 || ox < W * .14 + bw * .4 || ox > W + bw) continue; cover(oIm[k % Math.max(1, oIm.length)], ox, beltY, bw * .92, false); }
+      // the crane: mast, cab, jib, counter-jib
+      truss(mastX, top, mastX, floor, th, YEL);
+      g.fillStyle = '#4a5466'; g.fillRect(mastX - 30, floor - 14, th + 60, 14);
+      var jibY = top - th * .2, jibL = mastX - W * .08, jibR = W * .97;
+      truss(mastX + th, jibY, jibR, jibY, th, YEL); truss(jibL, jibY, mastX, jibY, th, YEL);
+      g.fillStyle = '#5b667a'; rr(jibL - 8, jibY + th, W * .05, th * 2.2, 4); g.fill(); g.fillStyle = NAVY; g.font = '700 10px Figtree,sans-serif'; g.textAlign = 'center';
+      g.strokeStyle = YEL; g.lineWidth = 3; g.beginPath(); g.moveTo(mastX + th / 2, top - th * 2.6); g.lineTo(jibR - 10, jibY); g.moveTo(mastX + th / 2, top - th * 2.6); g.lineTo(jibL + 4, jibY); g.stroke();
+      truss(mastX, top - th * 2.6, mastX, top, th, YEL);
+      // the cab, with Shimi at the controls
+      var cabW = Math.max(130, W * .12), cabH = cabW * .82, cabX = mastX + th + 4, cabY = jibY + th + 4;
+      g.fillStyle = YEL; rr(cabX, cabY, cabW, cabH, 10); g.fill(); g.strokeStyle = NAVY; g.lineWidth = 3; g.stroke();
+      g.fillStyle = '#bfe3ff'; rr(cabX + 8, cabY + 8, cabW - 16, cabH * .62, 6); g.fill();
+      g.save(); rr(cabX + 8, cabY + 8, cabW - 16, cabH * .62, 6); g.clip(); if (shimi.complete && shimi.naturalWidth){ var sh = cabH * .62, sw = sh * shimi.naturalWidth / shimi.naturalHeight; g.drawImage(shimi, cabX + cabW / 2 - sw / 2 + Math.sin(t * 6) * 2, cabY + 10, sw, sh); } g.restore();
+      g.fillStyle = NAVY; for (var z = 0; z < 6; z++) g.fillRect(cabX + 6 + z * (cabW - 12) / 6, cabY + cabH - 12, (cabW - 12) / 12, 6);
+      // trolley moves out over the magazine
+      var trX = mastX + th + cabW + 30 + (tx - (mastX + th + cabW + 30)) * ease(t / T.belt);
+      g.fillStyle = '#4a5466'; rr(trX - 22, jibY + th - 2, 44, 16, 4); g.fill(); g.fillStyle = NAVY; [trX - 12, trX + 12].forEach(function(wx){ g.beginPath(); g.arc(wx, jibY + th + 14, 5, 0, 7); g.fill(); });
+      // the hook goes down, grabs the top of the magazine, and comes back up
+      var ch = bw * 1.3 * .92, hookTop = jibY + th + 30, hookLow = beltY - ch - 18, hy;
+      if (t < T.belt) hy = hookTop; else if (t < T.down) hy = hookTop + (hookLow - hookTop) * ease((t - T.belt) / (T.down - T.belt)); else if (t < T.grab) hy = hookLow; else hy = hookLow + (hookTop + 40 - hookLow) * ease((t - T.grab) / (T.up - T.grab));
+      var sway = t > T.grab && t < T.up + .4 ? Math.sin((t - T.grab) * 7) * 6 * (1 - (t - T.grab) / 1.4) : 0, hx = trX + sway;
+      g.strokeStyle = '#c3ccd8'; g.lineWidth = 3; g.beginPath(); g.moveTo(trX - 5, jibY + th + 14); g.lineTo(hx - 5, hy); g.moveTo(trX + 5, jibY + th + 14); g.lineTo(hx + 5, hy); g.stroke();
+      g.fillStyle = YEL; rr(hx - 20, hy, 40, 26, 5); g.fill(); g.strokeStyle = NAVY; g.lineWidth = 2.5; g.stroke(); g.fillStyle = NAVY; for (var q = 0; q < 4; q++){ g.beginPath(); g.moveTo(hx - 20 + q * 10, hy + 26); g.lineTo(hx - 14 + q * 10, hy); g.lineTo(hx - 10 + q * 10, hy); g.lineTo(hx - 16 + q * 10, hy + 26); g.fill(); }
+      var closed = t >= T.grab - .05; g.strokeStyle = '#8a96a8'; g.lineWidth = 5; g.beginPath(); g.moveTo(hx - 14, hy + 26); g.lineTo(hx - (closed ? 10 : 18), hy + 42); g.moveTo(hx + 14, hy + 26); g.lineTo(hx + (closed ? 10 : 18), hy + 42); g.stroke();
+      // the magazine itself: on the belt, then on the hook, then up to you
+      var mx = tx, my = beltY, mw = bw * .92;
+      if (t >= T.grab){ mx = hx; my = hy + 38 + ch; }
+      if (t < T.up){ cover(tIm, mx, my, mw, true); }
+      else { var f = ease((t - T.up) / (T.fly - T.up)), fw = mw + (Math.min(W * .45, H * .55 / 1.3) - mw) * f, fx = mx + (W / 2 - mx) * f, fy = my + (H * .5 + fw * .65 - my) * f; cover(tIm, fx, fy, fw, true); }
+      // label
+      g.fillStyle = 'rgba(8,20,38,.8)'; var lab = t < T.grab ? 'Shimi is getting ' + title + '\u2026' : 'Got it! ' + title; g.font = '800 ' + Math.max(18, Math.min(30, W * .028)) + 'px Figtree,system-ui,sans-serif'; var lw = g.measureText(lab).width + 40;
+      rr(W / 2 - lw / 2, H * .035, lw, 50, 25); g.fill(); g.fillStyle = t < T.grab ? BEI : GOLD; g.textAlign = 'center'; g.fillText(lab, W / 2, H * .035 + 34);
+      g.font = '600 13px Figtree,sans-serif'; g.fillStyle = 'rgba(245,228,204,.6)'; g.fillText('Tap to skip', W / 2, H - 16);
+      if (t >= T.fly + .15) finish(); else requestAnimationFrame(frame); }
+    requestAnimationFrame(frame);
+    return true; }
+  window.NG_CRANE = { go: go };
+})();
+</script>
 <div style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#b3262e;color:#fff;font:800 12px Figtree,system-ui,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:6px;pointer-events:none">PREVIEW &middot; NOT LIVE YET</div>
 </body>
 </html>
