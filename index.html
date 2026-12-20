@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797789749';
+window.NG_BUILD = '1797790003';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -13823,7 +13823,7 @@ window.NG_BOOM = function(){
     [].forEach.call(promo.querySelectorAll('.arc-card canvas'), function(c){ var id = c.parentNode.dataset.g, hero = id === 'robo', w = hero ? 450 : id === 'go' ? 460 : 230, h = hero ? 165 : 150, xx = canvasSize(c, w, h), D2 = mk(xx);
       /* real game pictures: a slow camera move across a real moment of the game */
       /* a real recording of the game playing, looping; the picture shows until it is ready */
-      var gv = GPVID[id]; if (gv === undefined){ gv = GPVID[id] = null; if (id !== 'go'){ gv = GPVID[id] = document.createElement('video'); gv.muted = true; gv.loop = true; gv.playsInline = true; gv.setAttribute('playsinline', ''); gv.preload = 'auto'; gv.src = NG_ASSET('characters/gp/' + id + '.mp4?v=1'); } }
+      var gv = GPVID[id]; if (gv === undefined){ gv = GPVID[id] = null; { gv = GPVID[id] = document.createElement('video'); gv.muted = true; gv.loop = true; gv.playsInline = true; gv.setAttribute('playsinline', ''); gv.preload = 'auto'; gv.src = NG_ASSET('characters/gp/' + id + '.mp4?v=1'); } }
       if (gv){ if (gv.paused) { var pr = gv.play(); if (pr && pr.catch) pr.catch(function(){}); } }
       var gp = GPIMG[id]; if (!gp){ gp = GPIMG[id] = new Image(); gp.src = NG_ASSET('characters/gp/' + id + '.jpg'); }
       if (gv && gv.readyState >= 2 && gv.videoWidth){ var vs = Math.max(w / gv.videoWidth, h / gv.videoHeight) * 1.06, vw = gv.videoWidth * vs, vh = gv.videoHeight * vs, ph3 = (Math.sin(tt * .22 + id.length) + 1) / 2;
