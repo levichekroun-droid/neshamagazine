@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797789354';
+window.NG_BUILD = '1797789555';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3335,6 +3335,32 @@ html body .tape::after{content:""!important;position:absolute!important;left:0!i
   border-top:4px solid #8a96a8!important;border-bottom:6px solid transparent!important;border-image:repeating-linear-gradient(45deg,#f2c230 0 12px,#12294a 12px 24px) 0 0 6 0!important;box-shadow:0 8px 18px rgba(0,0,0,.35)!important}
 html body .tape .arch{z-index:1;filter:drop-shadow(0 10px 10px rgba(0,0,0,.4))}
 html body .tape .arch img{border-radius:3px}
+
+/* ===== Owner's Panel: new look, and its own button on the left edge (only the owner sees it) ===== */
+#own-tab{display:none}
+html.ng-owner #own-tab{display:flex;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:1190;flex-direction:column;align-items:center;gap:10px;padding:14px 9px 16px 7px;border:0;cursor:pointer;
+  background:linear-gradient(160deg,#1b3a66,#12294a 55%,#0b1a30);color:#f5e4cc;border-radius:0 18px 18px 0;box-shadow:4px 6px 22px rgba(8,20,38,.35),inset -2px 0 0 #e0b552;transition:padding .25s ease,box-shadow .25s}
+html.ng-owner #own-tab:hover{padding-left:14px;box-shadow:6px 8px 28px rgba(8,20,38,.45),inset -3px 0 0 #e0b552}
+#own-tab .ot-ic{width:30px;height:30px;border-radius:50%;background:#e0b552;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(224,181,82,.25)}
+#own-tab .ot-ic svg{width:18px;height:18px}
+#own-tab .ot-tx{writing-mode:vertical-rl;transform:rotate(180deg);font:800 .78rem Figtree,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+#own-tab .ot-dot{width:8px;height:8px;border-radius:50%;background:#7ac943;box-shadow:0 0 8px #7ac943;animation:otPulse 2s ease-in-out infinite}
+@keyframes otPulse{50%{opacity:.35}}
+html.ng-owner #owner-btn{display:none!important}
+html.ng-owner.ng-panel-open #own-tab,html.ed-dash-open #own-tab,html.ng-editing #own-tab{display:none}
+html .owner-panel .op-head{background:linear-gradient(135deg,#1b3a66,#12294a);color:#f5e4cc;padding:16px 18px;display:flex;align-items:center;gap:8px;border-radius:16px}
+html .owner-panel .op-head b{font:800 1.15rem Figtree,system-ui,sans-serif;letter-spacing:.02em;margin-right:auto}
+html .owner-panel .op-head button{color:#f5e4cc!important;border-color:rgba(245,228,204,.5)!important;background:transparent!important}
+html .owner-panel .op-hi{font:800 1.05rem Figtree,system-ui,sans-serif;color:#12294a}
+html .owner-panel .op-sec{background:#fffaf2;border:1px solid rgba(18,41,74,.12);border-radius:14px;padding:4px 14px;margin:10px 0;box-shadow:0 2px 8px rgba(18,41,74,.06)}
+html .owner-panel .op-sec>summary{font:800 .98rem Figtree,system-ui,sans-serif;color:#12294a;padding:10px 0;cursor:pointer}
+html .owner-panel input,html .owner-panel textarea,html .owner-panel select{border:1.5px solid rgba(18,41,74,.25)!important;border-radius:10px!important;padding:8px 10px!important;background:#fff!important}
+html .owner-panel #np-forget{all:unset;cursor:pointer;display:inline-block;margin-top:6px;font:600 .78rem Figtree,sans-serif;color:rgba(18,41,74,.6);text-decoration:underline}
+html .owner-panel #np-forget[hidden]{display:none}
+.ed-pdfbox{display:flex!important;align-items:center;justify-content:center;min-height:110px;border:2px dashed rgba(18,41,74,.35);border-radius:14px;text-align:center;cursor:pointer;margin:10px 0}
+.ed-pdfbox.has{border-style:solid;border-color:#e0b552;background:rgba(224,181,82,.08)}
+.ed-pdfbox span{display:flex;flex-direction:column;gap:4px}.ed-pdfbox i{font-style:normal;opacity:.7;font-size:.9rem}
+.ed-banner .ed-bn-cd{margin-left:12px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -9903,8 +9929,9 @@ window.NG_BOOM = function(){
     return (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + m + 'm ' + (d ? '' : ('0' + x).slice(-2) + 's'); }
 
   // ---------- the parts of the site you can pause ----------
+  (function(){ if (document.getElementById('belt-zone')) return; var t = document.querySelectorAll('.tape'), bp = document.getElementById('belt-panel'); if (!t.length) return; var z = document.createElement('div'); z.id = 'belt-zone'; var first = bp && bp.parentNode === t[0].parentNode ? bp : t[0]; first.parentNode.insertBefore(z, first); if (bp && bp.parentNode === t[0].parentNode) z.appendChild(bp); [].forEach.call(t, function(x){ z.appendChild(x); }); })();
   var PARTS = [
-    ['countdown', '#countdown', 'Countdown'], ['chanukah', '#ch-band', 'Chanukah'], ['finder', '#finder', 'Search'], ['wh', '#wh', 'Conveyor belt'],
+    ['countdown', '#countdown', 'Countdown'], ['chanukah', '#ch-band', 'Chanukah'], ['finder', '#finder', 'Search'], ['wh', '#belt-zone', 'Conveyor belt'],
     ['sponsor', '#sponsor', 'Sponsor'], ['story', '#story', 'Our Story'],
     ['team', '#team', 'Meet the Team'], ['tzedaka', '#tzedaka', 'Tzedaka Box'], ['contact', '#contact', 'Contact Us'], ['footer', 'footer.nf2', 'Footer']
   ];
@@ -10091,7 +10118,7 @@ window.NG_BOOM = function(){
     w.innerHTML = '<div><i class="ed-spin"></i><b>' + esc(title || 'Waiting to load…') + '</b><span>' + esc(sub || '') + '</span></div>'; w.hidden = false;
   }
 
-  var TABS = [['page', 'Edit the page'], ['pause', 'Pause something'], ['mag', 'Add a magazine'], ['video', 'Videos'], ['banner', 'Announcement'], ['list', 'My changes']];
+  var TABS = [['page', 'Edit the page'], ['pause', 'Pause something'], ['mag', 'Add a magazine'], ['banner', 'Announcement'], ['list', 'My changes']];
   function dash(tab){
     var d = $('ed-dash');
     if (!d){
@@ -10151,33 +10178,32 @@ window.NG_BOOM = function(){
   // tab 3: add a magazine
   function tabMag(B){
     var list = draft.issues.map(function(x, i){ return '<li><img alt="" src="' + x.cover + '"><span><b>' + esc(x.title) + '</b>' + (x.opens && x.opens > Date.now() ? 'Opens ' + whenText(x.opens) : 'Out now') + '</span><button type="button" class="ed-btn" data-rmi="' + i + '">Remove</button></li>'; }).join('');
-    var c = card(B, '<h2>Add a magazine</h2>' +
-      '<div class="ed-two"><div><label>Title<input id="is-title" placeholder="Issue 14 Noach"></label>' +
-      '<div class="ed-row"><label>Number<input id="is-num" placeholder="14" inputmode="numeric"></label><label>Parsha or Yom Tov<input id="is-sub" placeholder="Parshas Noach"></label></div>' +
-      '<label>Link to the magazine (Google Drive)<input id="is-link" placeholder="https://drive.google.com/file/d/..."></label>' +
-      '<label class="ed-sw"><input type="checkbox" id="is-blur"> Blur the cover until it opens</label>' + timerField('is-t', 'Timer (it opens by itself when the time is up)', '') + '</div>' +
-      '<div><label class="ed-upload" id="is-drop"><input id="is-cover" type="file" accept="image/*" hidden><img id="is-prev" alt="" hidden><span><b>Upload the cover</b>Click here or drop a picture</span></label></div></div>' +
-      '<label class="ed-pdf">The magazine itself (PDF)<input id="is-pdf" type="file" accept="application/pdf,.pdf"><span class="ed-tip">Upload the PDF and readers flip through it right on the website. No PDF? The Drive link is used. Skip the cover and page 1 becomes the cover.</span></label><div class="ed-prog" id="is-prog" hidden><i></i><span></span></div>' +
-      '<p class="ed-err" id="is-err"></p><button type="button" class="ed-btn ed-black ed-big" id="is-add">Add a magazine</button>' +
+    var c = card(B, '<h2>Add a magazine</h2><p class="ed-tip">Type the title and upload the PDF. The site works out the issue number and the Parsha or Yom Tov, makes the cover from page 1, and puts it on the belt, the home page and everywhere else.</p>' +
+      '<label>Title<input id="is-title" placeholder="Issue 14 \u2013 Vayechi"></label><p class="ed-tip" id="is-read"></p>' +
+      '<label class="ed-upload ed-pdfbox" id="is-drop"><input id="is-pdf" type="file" accept="application/pdf,.pdf" hidden><span><b>Upload the PDF</b><i id="is-fname">Click here or drop the PDF</i></span></label>' +
+      '<label class="ed-sw"><input type="checkbox" id="is-blur"> Blur the cover until it opens</label>' + timerField('is-t', 'Timer (it opens by itself when the time is up)', '') +
+      '<div class="ed-prog" id="is-prog" hidden><i></i><span></span></div>' +
+      '<p class="ed-err" id="is-err"></p><button type="button" class="ed-btn ed-black ed-big" id="is-add">Publish the magazine</button>' +
       (list ? '<h3>Added in Edit Mode</h3><ul class="ed-ilist">' + list + '</ul>' : ''));
-    var getT = hookTimer(c, 'is-t'), file = null, prev = c.querySelector('#is-prev'), drop = c.querySelector('#is-drop');
-    function pick(f){ if (!f || !/^image\//.test(f.type)) return; file = f; prev.src = URL.createObjectURL(f); prev.hidden = false; drop.classList.add('has'); }
-    c.querySelector('#is-cover').onchange = function(){ pick(this.files[0]); };
+    var getT = hookTimer(c, 'is-t'), pdf = null, drop = c.querySelector('#is-drop'), ti = c.querySelector('#is-title');
+    function parse(t){ var m = String(t).match(/(\d+)/), num = m ? m[1] : '', sub = String(t).replace(/^\s*(issue|gilyon)\s*/i, '').replace(/^\s*#?\d+\s*/, '').replace(/^[\s\-\u2013\u2014:|,.]+/, '').trim(); return { num: num, sub: sub }; }
+    ti.oninput = function(){ var r = parse(ti.value); c.querySelector('#is-read').textContent = ti.value.trim() ? 'Issue number: ' + (r.num || '?') + '   \u00b7   Parsha or Yom Tov: ' + (r.sub || '?') : ''; };
+    function pick(f){ if (!f || !/pdf$/i.test(f.type || f.name)) return; pdf = f; c.querySelector('#is-fname').textContent = f.name; drop.classList.add('has'); if (!ti.value.trim()){ ti.value = f.name.replace(/\.pdf$/i, '').replace(/[_]+/g, ' '); ti.oninput(); } }
+    c.querySelector('#is-pdf').onchange = function(){ pick(this.files[0]); };
     drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('over'); });
     drop.addEventListener('dragleave', function(){ drop.classList.remove('over'); });
     drop.addEventListener('drop', function(e){ e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files[0]); });
     c.querySelectorAll('[data-rmi]').forEach(function(b){ b.onclick = function(){ draft.issues.splice(+b.getAttribute('data-rmi'), 1); saveDraft(); ss('ng_ed_tab', 'mag'); location.reload(); }; });
     c.querySelector('#is-add').onclick = function(){
-      var t = c.querySelector('#is-title').value.trim(), err = c.querySelector('#is-err'), btn = this;
-      var pdf = c.querySelector('#is-pdf').files[0], link = c.querySelector('#is-link').value.trim();
-      if (!t || (!file && !pdf)){ err.textContent = 'Type a title and upload the cover or the PDF.'; return; }
-      if (!pdf && !link){ err.textContent = 'Upload the PDF or paste the Drive link, so readers can read it.'; return; }
-      var blur = c.querySelector('#is-blur').checked, ms = getT(); btn.disabled = true; btn.textContent = 'Getting it ready…';
-      (pdf ? uploadPdf(pdf, c.querySelector('#is-prog')) : Promise.resolve(null)).then(function(up){ if (!file && up) file = up.coverFile; return readImage(file, 440, blur).then(function(img){ return [img, up]; }); }).then(function(r){ var img = r[0], up = r[1];
-        draft.issues.unshift({ title: t, num: c.querySelector('#is-num').value.trim(), sub: c.querySelector('#is-sub').value.trim(), link: link, pid: up ? up.pid : '', pages: up ? up.n : 0, ratio: up ? up.ratio : 0, cover: img.clear, coverBlur: img.blur, blur: blur, opens: ms ? Date.now() + ms : 0 });
+      var t = ti.value.trim(), err = c.querySelector('#is-err'), btn = this, r = parse(t);
+      if (!t){ err.textContent = 'Type the title, like Issue 14 \u2013 Vayechi.'; return; }
+      if (!pdf){ err.textContent = 'Upload the PDF.'; return; }
+      var blur = c.querySelector('#is-blur').checked, ms = getT(); btn.disabled = true; btn.textContent = 'Getting it ready\u2026';
+      uploadPdf(pdf, c.querySelector('#is-prog')).then(function(up){ return readImage(up.coverFile, 440, blur).then(function(img){ return [img, up]; }); }).then(function(rr2){ var img = rr2[0], up = rr2[1];
+        draft.issues.unshift({ title: t, num: r.num, sub: r.sub, link: '', pid: up.pid, pages: up.n, ratio: up.ratio, cover: img.clear, coverBlur: img.blur, blur: blur, opens: ms ? Date.now() + ms : 0 });
         saveDraft(); ss('ng_ed_tab', 'mag');
         $('ed-dash').hidden = true; window.NG_ADD_ANIM ? NG_ADD_ANIM(blur && img.blur ? img.blur : img.clear, function(){ location.reload(); }) : location.reload();
-      }).catch(function(e){ btn.disabled = false; btn.textContent = 'Add a magazine'; err.textContent = e && e.message ? why(e) : 'That picture did not work. Try a JPG or PNG.'; });
+      }).catch(function(e){ btn.disabled = false; btn.textContent = 'Publish the magazine'; err.textContent = e && e.message ? why(e) : 'That PDF did not work. Try again.'; });
     };
   }
   // a PDF becomes page pictures; each page is saved on its own (so even a 68-page issue fits)
@@ -10255,7 +10281,7 @@ window.NG_BOOM = function(){
     var bn = cur().banner, on = bn && bn.text && (!bn.until || bn.until > Date.now()), el = $('ed-banner');
     if (!on){ if (el) el.remove(); return; }
     if (!el){ el = document.createElement('div'); el.id = 'ed-banner'; el.className = 'ed-banner'; document.body.insertBefore(el, document.body.firstChild); }
-    el.textContent = bn.text;
+    el.textContent = bn.text; if (bn.until){ var cd = document.createElement('b'); cd.className = 'ed-bn-cd'; el.appendChild(cd); (function tick(){ var l = bn.until - Date.now(); if (l <= 0){ el.remove(); return; } var h = Math.floor(l / 36e5), m = Math.floor(l / 6e4) % 60, sec = Math.floor(l / 1e3) % 60; cd.textContent = (h > 47 ? Math.floor(h / 24) + 'd ' + String(h % 24).padStart(2, '0') : String(h).padStart(2, '0')) + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0'); if (document.body.contains(el)) setTimeout(tick, 1000); })(); }
   }
   var _drawAll = drawAll; drawAll = function(){ _drawAll(); drawBanner(); }; drawBanner();
   setTimeout(drawBanner, 1500);
@@ -16912,7 +16938,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
 <style id="ng-slider-css">
 /* a big slider in place of the belt */
 
-#ng-slide{background:#12294a;color:#f5e4cc;padding:clamp(28px,5vw,56px) 0 clamp(24px,4vw,40px);margin:10px 0 24px;overflow:hidden;position:relative}
+#ng-slide{isolation:isolate;z-index:0;background:#12294a;color:#f5e4cc;padding:clamp(28px,5vw,56px) 0 clamp(24px,4vw,40px);margin:10px 0 24px;overflow:hidden;position:relative}
 .sl-head{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1180px;margin:0 auto 18px;padding:0 max(16px,env(safe-area-inset-left,0px))}
 .sl-head h2{margin:0;font:800 clamp(1.3rem,2.6vw,1.9rem) Georgia,serif;color:#f5e4cc}
 .sl-ctl{display:flex;gap:8px}
@@ -16962,6 +16988,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   var sx = null; stage.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; }, { passive: true }); stage.addEventListener('touchend', function(e){ if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(at + (dx < 0 ? 1 : -1)); sx = null; });
   addEventListener('resize', place);
   load(); build(); restart(); if (!items.length) setTimeout(function(){ load(); build(); }, 1500);
+  var il = document.getElementById('issue-list'), mt = 0; if (il && window.MutationObserver) new MutationObserver(function(){ clearTimeout(mt); mt = setTimeout(function(){ var n = items.length; load(); if (items.length !== n){ at = 0; build(); } }, 300); }).observe(il, { childList: true });
 })();
 </script>
 
@@ -17056,5 +17083,9 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   window.NG_CRANE = { go: go };
 })();
 </script>
+<button type="button" id="own-tab" aria-label="Owner's Panel"><span class="ot-ic"><svg viewBox="0 0 24 24" fill="#12294a"><path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z"/><rect x="3" y="19.5" width="18" height="2" rx="1"/></svg></span><span class="ot-tx">Owner&#39;s Panel</span><span class="ot-dot"></span></button>
+<script>(function(){ var t = document.getElementById('own-tab'), p = document.getElementById('owner-panel'); if (!t) return;
+  t.addEventListener('click', function(){ var b = document.getElementById('owner-btn'); if (b) b.click(); });
+  if (p && window.MutationObserver) new MutationObserver(function(){ document.documentElement.classList.toggle('ng-panel-open', p.classList.contains('open')); }).observe(p, { attributes: true, attributeFilter: ['class'] }); })();</script>
 </body>
 </html>
