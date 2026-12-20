@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797790003';
+window.NG_BUILD = '1797790554';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3328,23 +3328,35 @@ html body #finder.fx2 .finder-msg:empty,html body #finder.fx2 .finder-chips:empt
 .vm-tabs [data-v="book"] .bkr-badge{display:inline-block;min-width:18px;margin-left:6px;padding:1px 6px;border-radius:999px;background:#f5e4cc;color:#12294a;font-weight:800;font-size:.75em}
 
 /* the belt, done properly: a navy factory floor, a rubber belt with steel rails and rollers */
-html body .tape{background:linear-gradient(180deg,#12294a 0%,#0f2342 100%)!important;position:relative!important;padding-top:34px!important;padding-bottom:44px!important;margin:0!important}
+html body .tape{background:radial-gradient(120% 90% at 50% 0%,#1b3a66 0%,#12294a 55%,#0c1d36 100%)!important;position:relative!important;padding-top:34px!important;padding-bottom:30px!important;margin:0!important}
 html body .tape + .tape{border-top:2px solid rgba(245,228,204,.08)}
-html body .tape::after{content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:8px!important;top:auto!important;height:26px!important;display:block!important;z-index:0!important;
-  background:radial-gradient(circle at 50% 50%,#c3ccd8 0 5px,#5b667a 5px 9px,transparent 10px) 0 0/90px 26px repeat-x,linear-gradient(180deg,#2b323d 0 3px,#14181f 3px 23px,#2b323d 23px)!important;
-  border-top:4px solid #8a96a8!important;border-bottom:6px solid transparent!important;border-image:repeating-linear-gradient(45deg,#f2c230 0 12px,#12294a 12px 24px) 0 0 6 0!important;box-shadow:0 8px 18px rgba(0,0,0,.35)!important}
+html body .tape::after{content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:6px!important;top:auto!important;height:40px!important;display:block!important;z-index:0!important;border:0!important;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0)) 0 0/100% 3px no-repeat,
+    linear-gradient(90deg,#2c323c 0 34px,#3a414d 34px 36px,#1a1e25 36px 40px) var(--bx,0px) 0/40px 18px repeat-x,
+    radial-gradient(circle at 50% 50%,#e7ecf2 0 2px,#4a5466 2.5px 3.5px,transparent 4px) 30px 27px/120px 8px repeat-x,
+    linear-gradient(180deg,#0e1116 0 18px,#dfe5ec 18px,#a9b3c1 24px,#6f7a8c 33px,#3d4553 40px) 0 0/100% 40px no-repeat!important;
+  box-shadow:0 14px 22px rgba(0,0,0,.45),inset 0 -2px 0 rgba(0,0,0,.35)!important}
 html body .tape .arch{z-index:1;filter:drop-shadow(0 10px 10px rgba(0,0,0,.4))}
 html body .tape .arch img{border-radius:3px}
 
 /* ===== Owner's Panel: new look, and its own button on the left edge (only the owner sees it) ===== */
 #own-tab{display:none}
-html.ng-owner #own-tab{display:grid;place-items:center;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:1190;width:46px;height:58px;padding:0 0 0 2px;border:0;cursor:pointer;color:#e3bd72;
-  background:linear-gradient(135deg,#c9a24a,#f2d58a 50%,#c9a24a);clip-path:polygon(0 0,78% 0,100% 22%,100% 78%,78% 100%,0 100%);transition:width .2s ease,filter .2s}
-html.ng-owner #own-tab::after{content:"";position:absolute;z-index:2;left:0;right:0;height:2px;top:0;background:linear-gradient(90deg,transparent,#f2d58a,transparent);opacity:.8;animation:otScan 2.6s linear infinite}
-html.ng-owner #own-tab:hover{width:54px;filter:drop-shadow(0 0 10px rgba(242,213,138,.55))}
-#own-tab .ot-ic{position:absolute;inset:2px 2px 2px 0;display:grid;place-items:center;background:linear-gradient(135deg,#1c1c25,#0b0b10);clip-path:polygon(0 0,78% 0,100% 22%,100% 78%,78% 100%,0 100%)}
+html.ng-owner #own-tab{display:grid;place-items:center;position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:1190;width:58px;height:58px;padding:0;border:0;border-radius:50%;cursor:pointer;color:#f2d58a;background:none;transition:transform .25s ease,filter .25s}
+html.ng-owner #own-tab::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,#f2d58a 0 2deg,transparent 2deg 15deg),conic-gradient(#c9a24a,#f7e3a6,#8a6a22,#f2d58a,#c9a24a);
+  -webkit-mask:radial-gradient(circle,transparent 0 23px,#000 24px);mask:radial-gradient(circle,transparent 0 23px,#000 24px);animation:otSpin 14s linear infinite}
+html.ng-owner #own-tab::after{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3a48,#111118 60%,#050507);box-shadow:inset 0 2px 4px rgba(255,255,255,.12),inset 0 -4px 8px rgba(0,0,0,.6),0 6px 18px rgba(0,0,0,.45)}
+html.ng-owner #own-tab:hover{transform:translateY(-50%) scale(1.08);filter:drop-shadow(0 0 12px rgba(242,213,138,.6))}
+html.ng-owner #own-tab:hover::before{animation-duration:2.5s}
+#own-tab .ot-ic{position:relative;z-index:1;display:grid;place-items:center}
 #own-tab .ot-ic svg{width:24px;height:24px}
-@keyframes otScan{0%{top:6%}50%{top:92%}100%{top:6%}}
+@keyframes otSpin{to{transform:rotate(360deg)}}
+html body .ng-frozen-bar{left:16px!important;right:auto!important;bottom:16px!important;border-radius:14px!important;border:2px solid #f2c230!important;padding:8px 10px!important;gap:8px!important;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+html body .ng-frozen-bar .fzb-txt{display:none}
+html body .ng-frozen-bar:hover .fzb-txt{display:inline}
+/* one belt only */
+html body .tape.b,html body .tape.c{display:none!important}
+html body .tape .belt{display:none!important}
 html.ng-owner #owner-btn{display:none!important}
 html.ng-owner.ng-panel-open #own-tab,html.ed-dash-open #own-tab,html.ng-editing #own-tab{display:none}
 html .owner-panel .op-head{background:linear-gradient(135deg,#1b3a66,#12294a);color:#f5e4cc;padding:16px 18px;display:flex;align-items:center;gap:8px;border-radius:16px}
@@ -17086,5 +17098,8 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
 <script>(function(){ var t = document.getElementById('own-tab'), p = document.getElementById('owner-panel'); if (!t) return;
   t.addEventListener('click', function(){ var b = document.getElementById('owner-btn'); if (b) b.click(); });
   if (p && window.MutationObserver) new MutationObserver(function(){ document.documentElement.classList.toggle('ng-panel-open', p.classList.contains('open')); }).observe(p, { attributes: true, attributeFilter: ['class'] }); })();</script>
+<script>/* the belt surface moves with the magazines */
+(function(){ var tapes = [].slice.call(document.querySelectorAll('.tape')); if (!tapes.length) return;
+  (function f(){ tapes.forEach(function(t){ var tr = t.querySelector('.track'); if (!tr) return; var m = getComputedStyle(tr).transform, x = 0; if (m && m !== 'none'){ var v = m.match(/matrix(3d)?\(([^)]+)\)/); if (v){ var n = v[2].split(','); x = parseFloat(n[v[1] ? 12 : 4]) || 0; } } t.style.setProperty('--bx', (x % 40).toFixed(1) + 'px'); }); requestAnimationFrame(f); })(); })();</script>
 </body>
 </html>
