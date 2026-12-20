@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1797789555';
+window.NG_BUILD = '1797789749';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3338,14 +3338,13 @@ html body .tape .arch img{border-radius:3px}
 
 /* ===== Owner's Panel: new look, and its own button on the left edge (only the owner sees it) ===== */
 #own-tab{display:none}
-html.ng-owner #own-tab{display:flex;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:1190;flex-direction:column;align-items:center;gap:10px;padding:14px 9px 16px 7px;border:0;cursor:pointer;
-  background:linear-gradient(160deg,#1b3a66,#12294a 55%,#0b1a30);color:#f5e4cc;border-radius:0 18px 18px 0;box-shadow:4px 6px 22px rgba(8,20,38,.35),inset -2px 0 0 #e0b552;transition:padding .25s ease,box-shadow .25s}
-html.ng-owner #own-tab:hover{padding-left:14px;box-shadow:6px 8px 28px rgba(8,20,38,.45),inset -3px 0 0 #e0b552}
-#own-tab .ot-ic{width:30px;height:30px;border-radius:50%;background:#e0b552;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(224,181,82,.25)}
-#own-tab .ot-ic svg{width:18px;height:18px}
-#own-tab .ot-tx{writing-mode:vertical-rl;transform:rotate(180deg);font:800 .78rem Figtree,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase}
-#own-tab .ot-dot{width:8px;height:8px;border-radius:50%;background:#7ac943;box-shadow:0 0 8px #7ac943;animation:otPulse 2s ease-in-out infinite}
-@keyframes otPulse{50%{opacity:.35}}
+html.ng-owner #own-tab{display:grid;place-items:center;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:1190;width:46px;height:58px;padding:0 0 0 2px;border:0;cursor:pointer;color:#e3bd72;
+  background:linear-gradient(135deg,#c9a24a,#f2d58a 50%,#c9a24a);clip-path:polygon(0 0,78% 0,100% 22%,100% 78%,78% 100%,0 100%);transition:width .2s ease,filter .2s}
+html.ng-owner #own-tab::after{content:"";position:absolute;z-index:2;left:0;right:0;height:2px;top:0;background:linear-gradient(90deg,transparent,#f2d58a,transparent);opacity:.8;animation:otScan 2.6s linear infinite}
+html.ng-owner #own-tab:hover{width:54px;filter:drop-shadow(0 0 10px rgba(242,213,138,.55))}
+#own-tab .ot-ic{position:absolute;inset:2px 2px 2px 0;display:grid;place-items:center;background:linear-gradient(135deg,#1c1c25,#0b0b10);clip-path:polygon(0 0,78% 0,100% 22%,100% 78%,78% 100%,0 100%)}
+#own-tab .ot-ic svg{width:24px;height:24px}
+@keyframes otScan{0%{top:6%}50%{top:92%}100%{top:6%}}
 html.ng-owner #owner-btn{display:none!important}
 html.ng-owner.ng-panel-open #own-tab,html.ed-dash-open #own-tab,html.ng-editing #own-tab{display:none}
 html .owner-panel .op-head{background:linear-gradient(135deg,#1b3a66,#12294a);color:#f5e4cc;padding:16px 18px;display:flex;align-items:center;gap:8px;border-radius:16px}
@@ -17083,7 +17082,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   window.NG_CRANE = { go: go };
 })();
 </script>
-<button type="button" id="own-tab" aria-label="Owner's Panel"><span class="ot-ic"><svg viewBox="0 0 24 24" fill="#12294a"><path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z"/><rect x="3" y="19.5" width="18" height="2" rx="1"/></svg></span><span class="ot-tx">Owner&#39;s Panel</span><span class="ot-dot"></span></button>
+<button type="button" id="own-tab" aria-label="Owner's Panel" title="Owner's Panel"><span class="ot-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="4" x2="5" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="19" y1="4" x2="19" y2="20"/><rect x="2.5" y="13" width="5" height="3.2" rx=".6" fill="#0d0d12"/><rect x="9.5" y="6.5" width="5" height="3.2" rx=".6" fill="#0d0d12"/><rect x="16.5" y="15" width="5" height="3.2" rx=".6" fill="#0d0d12"/></svg></span></button>
 <script>(function(){ var t = document.getElementById('own-tab'), p = document.getElementById('owner-panel'); if (!t) return;
   t.addEventListener('click', function(){ var b = document.getElementById('owner-btn'); if (b) b.click(); });
   if (p && window.MutationObserver) new MutationObserver(function(){ document.documentElement.classList.toggle('ng-panel-open', p.classList.contains('open')); }).observe(p, { attributes: true, attributeFilter: ['class'] }); })();</script>
