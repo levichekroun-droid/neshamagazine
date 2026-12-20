@@ -13777,7 +13777,7 @@ window.NG_BOOM = function(){
   // ---------- the lobby comes alive ----------
   function canvasSize(c, w, h){ if (c.width !== w * 2 || c.height !== h * 2){ c.width = w * 2; c.height = h * 2; } var x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); return x; }
   var floaters = []; for (var fi = 0; fi < 14; fi++) floaters.push({ x: Math.random(), y: Math.random(), s: .5 + Math.random() * .7, v: .01 + Math.random() * .02, r: Math.random() * 6, c: fi });
-  var GPIMG = {};
+  var GPIMG = {}, GPVID = {};
   function drawCards(){
     var tt = performance.now() / 1000;
     document.getElementById('arc-bank').textContent = bank();
@@ -13798,7 +13798,12 @@ window.NG_BOOM = function(){
     // live game scenes on the cards
     [].forEach.call(promo.querySelectorAll('.arc-card canvas'), function(c){ var id = c.parentNode.dataset.g, hero = id === 'robo', w = hero ? 450 : id === 'go' ? 460 : 230, h = hero ? 165 : 150, xx = canvasSize(c, w, h), D2 = mk(xx);
       /* real game pictures: a slow camera move across a real moment of the game */
+      /* a real recording of the game playing, looping; the picture shows until it is ready */
+      var gv = GPVID[id]; if (gv === undefined){ gv = GPVID[id] = null; if (id !== 'go'){ gv = GPVID[id] = document.createElement('video'); gv.muted = true; gv.loop = true; gv.playsInline = true; gv.setAttribute('playsinline', ''); gv.preload = 'auto'; gv.src = NG_ASSET('characters/gp/' + id + '.mp4?v=1'); } }
+      if (gv){ if (gv.paused) { var pr = gv.play(); if (pr && pr.catch) pr.catch(function(){}); } }
       var gp = GPIMG[id]; if (!gp){ gp = GPIMG[id] = new Image(); gp.src = NG_ASSET('characters/gp/' + id + '.jpg'); }
+      if (gv && gv.readyState >= 2 && gv.videoWidth){ var vs = Math.max(w / gv.videoWidth, h / gv.videoHeight) * 1.06, vw = gv.videoWidth * vs, vh = gv.videoHeight * vs, ph3 = (Math.sin(tt * .22 + id.length) + 1) / 2;
+        xx.drawImage(gv, -(vw - w) * ph3, -(vh - h) * .5, vw, vh); var vg2 = xx.createLinearGradient(0, h * .55, 0, h); vg2.addColorStop(0, 'rgba(8,20,38,0)'); vg2.addColorStop(1, 'rgba(8,20,38,.55)'); xx.fillStyle = vg2; xx.fillRect(0, 0, w, h); return; }
       if (gp.complete && gp.naturalWidth){ var sc = Math.max(w / gp.naturalWidth, h / gp.naturalHeight) * 1.18, iw = gp.naturalWidth * sc, ih = gp.naturalHeight * sc, ph2 = (Math.sin(tt * .25 + id.length) + 1) / 2;
         xx.drawImage(gp, -(iw - w) * ph2, -(ih - h) * (1 - ph2) * .6, iw, ih); var vg = xx.createLinearGradient(0, h * .55, 0, h); vg.addColorStop(0, 'rgba(8,20,38,0)'); vg.addColorStop(1, 'rgba(8,20,38,.55)'); xx.fillStyle = vg; xx.fillRect(0, 0, w, h); return; }
       if (id === 'go'){ var vy = h * .36, vx = w / 2, sky = xx.createLinearGradient(0, 0, 0, vy); sky.addColorStop(0, '#3f8fe0'); sky.addColorStop(1, '#bfe6ff'); xx.fillStyle = sky; xx.fillRect(0, 0, w, vy);
