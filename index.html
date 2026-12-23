@@ -67,9 +67,9 @@ window.NG_SAY = function(text, cls){
 <script>/* no other website may show NeshamaGazine inside a frame (to trick readers into clicking) */ try { if (window.top !== window.self) window.top.location.replace(window.self.location.href); } catch(e){ document.documentElement.style.display = 'none'; }</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest?v=2">
 <meta name="theme-color" content="#12294a">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NeshamaGazine">
@@ -17151,7 +17151,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
 @media (prefers-reduced-motion: reduce){#ng-appnews,#ng-appnews .an-card{animation:none}}
 </style>
 <div id="ng-appnews" hidden role="dialog" aria-modal="true" aria-labelledby="an-t"><div class="an-card">
-<div class="an-icon"><img src="/app-icon-192.png" alt="" width="84" height="84" style="width:84px;height:84px;border-radius:20px;display:block"></div>
+<div class="an-icon"><img src="/app-icon-192-v2.png" alt="" width="84" height="84" style="width:84px;height:84px;border-radius:20px;display:block"></div>
 <p class="an-k">NEW</p>
 <h2 id="an-t">NeshamaGazine is now an app!</h2>
 <p class="an-b">Put it right on your phone or computer. One tap, and the newest issue is open.</p>
@@ -17165,7 +17165,9 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   box.querySelector('.an-no').onclick = done;
   box.addEventListener('click', function(e){ if (e.target === box) done(); });
   box.querySelector('.an-go').onclick = function(){ done(); var b = document.getElementById('nav-app'); if (b) b.click(); };
-  setTimeout(function(){ var h = document.documentElement; var busyNow = h.classList.contains('ng-frozen-lock') || [].some.call(document.querySelectorAll('#ng-sub,.ng-fixing-screen,#ng-fixing'), function(el){ return el.offsetWidth > 0 && !el.hidden; }); if (busyNow){ setTimeout(arguments.callee, 8000); return; } box.hidden = false; }, 5000);
+  var shown = false; function show(){ if (shown) return; shown = true; box.hidden = false; }
+  document.addEventListener('ng:login', function(){ setTimeout(show, 300); });
+  setTimeout(function(){ var h = document.documentElement; var busyNow = h.classList.contains('ng-frozen-lock') || [].some.call(document.querySelectorAll('#ng-sub,.ng-fixing-screen,#ng-fixing'), function(el){ return el.offsetWidth > 0 && !el.hidden; }); if (busyNow){ setTimeout(arguments.callee, 8000); return; } show(); }, 5000);
 })();</script>
 </body>
 </html>
