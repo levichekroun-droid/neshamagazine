@@ -17135,5 +17135,37 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
     else tip('<b>Get the NeshamaGazine app:</b> open the browser menu and pick <b>Install NeshamaGazine</b> (or <b>Add to Home screen</b> on a phone).');
   });
 })();</script>
+<style>
+#ng-appnews{position:fixed;inset:0;z-index:2147480050;display:grid;place-items:center;background:rgba(8,20,38,.55);padding:16px;animation:anFade .35s ease}
+#ng-appnews[hidden]{display:none!important}
+#ng-appnews .an-card{width:min(400px,100%);box-sizing:border-box;background:#12294a;color:#f5e4cc;border-radius:22px;padding:30px 26px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:anPop .45s cubic-bezier(.2,1.4,.4,1)}
+#ng-appnews .an-icon{width:84px;height:84px;margin:0 auto 14px;border-radius:20px;box-shadow:0 0 0 2px rgba(245,228,204,.25)}
+#ng-appnews .an-k{margin:0;font:800 .72rem Figtree,system-ui,sans-serif;letter-spacing:.24em;color:rgba(245,228,204,.75)}
+#ng-appnews h2{margin:6px 0 8px;font:600 2rem/1.05 "Cormorant Garamond",Georgia,serif;color:#f5e4cc}
+#ng-appnews p.an-b{margin:0 0 20px;font:500 1rem/1.45 Figtree,system-ui,sans-serif;color:rgba(245,228,204,.9)}
+#ng-appnews .an-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#ng-appnews button{all:unset;cursor:pointer;padding:12px 22px;border-radius:999px;font:800 .95rem Figtree,system-ui,sans-serif}
+#ng-appnews .an-go{background:#f5e4cc;color:#12294a}
+#ng-appnews .an-no{color:#f5e4cc;box-shadow:inset 0 0 0 2px rgba(245,228,204,.45)}
+@keyframes anFade{from{opacity:0}}@keyframes anPop{from{transform:scale(.85);opacity:0}}
+@media (prefers-reduced-motion: reduce){#ng-appnews,#ng-appnews .an-card{animation:none}}
+</style>
+<div id="ng-appnews" hidden role="dialog" aria-modal="true" aria-labelledby="an-t"><div class="an-card">
+<div class="an-icon"><img src="/app-icon-192.png" alt="" width="84" height="84" style="width:84px;height:84px;border-radius:20px;display:block"></div>
+<p class="an-k">NEW</p>
+<h2 id="an-t">NeshamaGazine is now an app!</h2>
+<p class="an-b">Put it right on your phone or computer. One tap, and the newest issue is open.</p>
+<div class="an-row"><button type="button" class="an-go">Get the app</button><button type="button" class="an-no">Not now</button></div>
+</div></div>
+<script>(function(){
+  var box = document.getElementById('ng-appnews'); if (!box) return;
+  var seen = false; try { seen = localStorage.getItem('ng_app_news') === '1'; } catch(e){}
+  if (seen || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
+  function done(){ box.hidden = true; try { localStorage.setItem('ng_app_news', '1'); } catch(e){} }
+  box.querySelector('.an-no').onclick = done;
+  box.addEventListener('click', function(e){ if (e.target === box) done(); });
+  box.querySelector('.an-go').onclick = function(){ done(); var b = document.getElementById('nav-app'); if (b) b.click(); };
+  setTimeout(function(){ var h = document.documentElement; var busyNow = h.classList.contains('ng-frozen-lock') || [].some.call(document.querySelectorAll('#ng-sub,.ng-fixing-screen,#ng-fixing'), function(el){ return el.offsetWidth > 0 && !el.hidden; }); if (busyNow){ setTimeout(arguments.callee, 8000); return; } box.hidden = false; }, 5000);
+})();</script>
 </body>
 </html>
