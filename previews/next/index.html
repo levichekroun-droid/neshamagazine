@@ -17099,6 +17099,16 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
     return true; }
   /* the real thing: Shimi steers the claw down onto the magazine on the home page belt */
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  var bucket = new Image(); bucket.src = (window.NG_ASSET ? NG_ASSET('characters/cherry-bucket-clean.png') : 'characters/cherry-bucket-clean.png');
+  function drawLift(x, by, bw, bh, floorY){ // Shimi and Mimi's lift: a truck on the ground and a scissor arm up to the bucket
+    var tw = bw * 1.15, tx = x + bw / 2 - tw / 2, ty = floorY - 46;
+    var top = by + bh * .9, n = 4, seg = Math.max(8, (ty - top) / n);
+    g.strokeStyle = '#d4a514'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath();
+    for (var i = 0; i < n; i++){ var y0 = ty - i * seg, y1 = ty - (i + 1) * seg; g.moveTo(x + bw * .15, y0); g.lineTo(x + bw * .85, y1); g.moveTo(x + bw * .85, y0); g.lineTo(x + bw * .15, y1); }
+    g.stroke(); g.fillStyle = '#8a96a8'; for (i = 0; i <= n; i++){ var yy = ty - i * seg; g.beginPath(); g.arc(x + bw * .15, yy, 5, 0, 7); g.arc(x + bw * .85, yy, 5, 0, 7); g.fill(); }
+    g.fillStyle = '#12294a'; rr(tx, ty, tw, 40, 8); g.fill(); g.fillStyle = '#f5e4cc'; g.font = '800 ' + Math.max(10, tw * .06) + 'px Figtree,sans-serif'; g.textAlign = 'center'; g.fillText('NESHAMAGAZINE', tx + tw / 2, ty + 25);
+    g.fillStyle = '#1a1a22'; [tx + tw * .2, tx + tw * .8].forEach(function(wx){ g.beginPath(); g.arc(wx, ty + 42, 13, 0, 7); g.fill(); g.fillStyle = '#8a96a8'; g.beginPath(); g.arc(wx, ty + 42, 5, 0, 7); g.fill(); g.fillStyle = '#1a1a22'; });
+    if (bucket.complete && bucket.naturalWidth) g.drawImage(bucket, x, by, bw, bh); }
   function goBelt(src, done){
     var title = src && src.title, tape = document.querySelector('.tape.a'); if (!title || !tape || busy || !tape.offsetHeight) return false; busy = true;
     var spOn = document.querySelector('#belt-panel [data-sp].on'), wasSp = window.NG_BELT_ON && spOn ? spOn.getAttribute('data-sp') : null;
@@ -17121,7 +17131,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
         var railY = Math.max(70, aTop - Math.min(220, H * .28)), sc = Math.max(.75, Math.min(1.2, aw / 150));
         var T1 = .9, T2 = 1.6, T3 = 1.9, T4 = 2.6, T5 = 3.2;
         // Shimi slides in at the bottom left with his remote
-        var sh = Math.min(H * .42, 360), sw = sh * .74, slide = Math.min(1, t / .5), out = t > T5 ? Math.min(1, (t - T5) / .4) : 0, rightSide = ax < W * .5, sx0 = -sw + (sw + 10) * ease(slide) - (sw + 20) * ease(out), sx = rightSide ? W - sw - sx0 : sx0, sy = H - sh + 4 + Math.sin(t * 5) * 2;
+        var sh = Math.min(H * .36, 300), sw = sh * 613 / 745, slide = Math.min(1, t / .6), out = t > T5 ? Math.min(1, (t - T5) / .4) : 0, rightSide = ax < W * .5, sx0 = -sw * 1.2 + (sw * 1.2 + 16) * ease(slide) - (sw * 1.3) * ease(out), sx = rightSide ? W - sw - sx0 : sx0, sy = H - sh - Math.min(H * .14, 120) * ease(Math.min(1, t / .9)) + Math.sin(t * 5) * 1.5;
         // the rail
         var rail = g.createLinearGradient(0, railY - 12, 0, railY + 12); rail.addColorStop(0, '#9aa4b2'); rail.addColorStop(.5, '#e4e9ef'); rail.addColorStop(1, '#5b667a'); g.globalAlpha = Math.min(1, t * 3) * (1 - out); g.fillStyle = rail; g.fillRect(0, railY - 10, W, 20); g.fillStyle = '#3c4656'; g.fillRect(0, railY - 12, W, 3); g.fillRect(0, railY + 9, W, 3); g.fillStyle = '#f2c230'; for (var hz = 0; hz < W; hz += 28) g.fillRect(hz, railY + 12, 14, 4); g.globalAlpha = 1;
         // the claw rides over, drops, grabs, lifts
@@ -17135,9 +17145,9 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
           else { var f = ease(Math.min(1, (t - T4) / (T5 - T4))), fw = aw + (Math.min(W * .45, H * .7 / 1.3) - aw) * f, fh = fw * ah / aw, fx = hx + (W / 2 - hx) * f, fy = (aTop + lift) + ((H - fh) / 2 - (aTop + lift)) * f; g.save(); g.shadowColor = '#e0b552'; g.shadowBlur = 30 * f; if (cimg.complete && cimg.naturalWidth) g.drawImage(cimg, fx - fw / 2, fy, fw, fh); g.restore(); } }
         if (t < T4 + .05) claw(hx, hy, open, sc);
         // the gold signal from Shimi's remote to the claw
-        var rx = rightSide ? sx + sw * .44 : sx + sw * .56, ry = sy + sh * .42;
+        var rx = sx + sw * .36, ry = sy + sh * .48;
         if (t > .3 && t < T4){ g.save(); g.strokeStyle = 'rgba(242,213,138,.85)'; g.lineWidth = 2.5; g.setLineDash([6, 8]); g.lineDashOffset = -t * 60; g.beginPath(); g.moveTo(rx, ry); g.quadraticCurveTo((rx + hx) / 2, Math.min(ry, hy) - 140, hx, hy - 40 * sc); g.stroke(); g.restore(); }
-        if (shimi.complete && shimi.naturalWidth){ if (rightSide){ g.save(); g.translate(sx + sw, sy); g.scale(-1, 1); g.drawImage(shimi, 0, 0, sw, sh); g.restore(); } else g.drawImage(shimi, sx, sy, sw, sh); }
+        drawLift(sx, sy, sw, sh, H + 10);
         if (t < T5 + .45) requestAnimationFrame(frame); else { ended = true; cv.remove(); busy = false; setTimeout(function(){ arch.style.visibility = ''; if (wasSp != null) click('#belt-panel [data-sp="' + wasSp + '"]'); }, 600); }
         if (t >= T5 && !frame.opened){ frame.opened = 1; done(); } }
       frame.opened = 0; requestAnimationFrame(frame);
