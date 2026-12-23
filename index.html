@@ -17159,15 +17159,16 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
 </div></div>
 <script>(function(){
   var box = document.getElementById('ng-appnews'); if (!box) return;
-  var seen = false; try { seen = localStorage.getItem('ng_app_news') === '1'; } catch(e){}
-  if (seen || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;
-  function done(){ box.hidden = true; try { localStorage.setItem('ng_app_news', '1'); } catch(e){} }
-  box.querySelector('.an-no').onclick = done;
-  box.addEventListener('click', function(e){ if (e.target === box) done(); });
-  box.querySelector('.an-go').onclick = function(){ done(); var b = document.getElementById('nav-app'); if (b) b.click(); };
-  var shown = false; function show(){ if (shown) return; shown = true; box.hidden = false; }
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return;   /* already in the app */
+  function hide(){ box.hidden = true; }
+  function show(){ box.hidden = false; }
+  box.querySelector('.an-no').onclick = hide;
+  box.querySelector('.an-go').onclick = function(){ hide(); var b = document.getElementById('nav-app'); if (b) b.click(); };
+  /* the moment someone signs in */
   document.addEventListener('ng:login', function(){ setTimeout(show, 300); });
-  setTimeout(function(){ var h = document.documentElement; var busyNow = h.classList.contains('ng-frozen-lock') || [].some.call(document.querySelectorAll('#ng-sub,.ng-fixing-screen,#ng-fixing'), function(el){ return el.offsetWidth > 0 && !el.hidden; }); if (busyNow){ setTimeout(arguments.callee, 8000); return; } show(); }, 5000);
+  /* not signed in: after 5 seconds, once per visit */
+  var once = false; try { once = sessionStorage.getItem('ng_app_news') === '1'; } catch(e){}
+  if (!once) setTimeout(function(){ try { sessionStorage.setItem('ng_app_news', '1'); } catch(e){} show(); }, 5000);
 })();</script>
 </body>
 </html>
