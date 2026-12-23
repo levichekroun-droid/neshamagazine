@@ -67,6 +67,13 @@ window.NG_SAY = function(text, cls){
 <script>/* no other website may show NeshamaGazine inside a frame (to trick readers into clicking) */ try { if (window.top !== window.self) window.top.location.replace(window.self.location.href); } catch(e){ document.documentElement.style.display = 'none'; }</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#12294a">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NeshamaGazine">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>NeshamaGazine | The magazine you can't put down</title>
 <meta name="description" content="Read to grow. Spark the glow. NeshamaGazine is the magazine you can't put down: true stories of spies and heroes, comics, interviews, riddles, recipes and games. Every issue is free at neshamagazine.com.">
 <link rel="canonical" href="https://neshamagazine.com/">
@@ -3373,6 +3380,14 @@ html .owner-panel #np-forget[hidden]{display:none}
 .ed-pdfbox.has{border-style:solid;border-color:#e0b552;background:rgba(224,181,82,.08)}
 .ed-pdfbox span{display:flex;flex-direction:column;gap:4px}.ed-pdfbox i{font-style:normal;opacity:.7;font-size:.9rem}
 .ed-banner .ed-bn-cd{margin-left:12px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+
+/* Get the app */
+.nav-app{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#12294a;color:#f5e4cc;font:700 .8rem Figtree,system-ui,sans-serif;letter-spacing:.02em}
+.nav-app[hidden]{display:none!important}
+.nav-app:hover{background:#1b3a66}
+#ng-app-tip{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147480100;width:min(360px,calc(100vw - 32px));background:#12294a;color:#f5e4cc;border:2px solid #e0b552;border-radius:16px;padding:16px 18px;font:500 .95rem/1.45 Figtree,system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+#ng-app-tip b{color:#f2d58a}
+#ng-app-tip button{all:unset;cursor:pointer;float:right;font:800 1.1rem Figtree;margin:-6px -4px 0 8px;padding:4px 8px}
 </style>
 </head>
 <body>
@@ -3398,6 +3413,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     <a class="dl" id="nav-mag" href="https://drive.google.com/drive/folders/1vYJaBebvh1LZad_ZM7D4HN4SnpwEWELZ?usp=drive_link" target="_blank" rel="noopener"><span class="nm-text">Read a Magazine</span><span class="nm-curtain l"></span><span class="nm-curtain r"></span></a>
     <a href="#contact" id="nav-contact">Contact Us</a>
     <a href="feedback/" id="nav-feedback" target="_blank" rel="noopener">Feedback</a>
+    <button type="button" id="nav-app" class="nav-app" hidden>Get the app</button>
     <a href="#" id="nav-login">Log in</a>
     <a href="#" id="nav-signup" class="dl">Sign up</a>
     <a href="#" id="nav-streak" hidden title="Reading streak"></a>
@@ -17102,5 +17118,22 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
 <script>/* the belt surface moves with the magazines */
 (function(){ var tapes = [].slice.call(document.querySelectorAll('.tape')); if (!tapes.length) return;
   (function f(){ tapes.forEach(function(t){ var tr = t.querySelector('.track'); if (!tr) return; var m = getComputedStyle(tr).transform, x = 0; if (m && m !== 'none'){ var v = m.match(/matrix(3d)?\(([^)]+)\)/); if (v){ var n = v[2].split(','); x = parseFloat(n[v[1] ? 12 : 4]) || 0; } } t.style.setProperty('--bx', (x % 40).toFixed(1) + 'px'); }); requestAnimationFrame(f); })(); })();</script>
+<script>/* NeshamaGazine as an app you can install on a computer or a phone */
+(function(){
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
+  var btn = document.getElementById('nav-app'), ask = null;
+  var installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (!btn || installed) return;
+  var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); ask = e; btn.hidden = false; });
+  window.addEventListener('appinstalled', function(){ btn.hidden = true; tip('<b>NeshamaGazine is installed!</b> Open it from your home screen or apps.'); });
+  if (ios) btn.hidden = false;
+  function tip(h){ var o = document.getElementById('ng-app-tip'); if (o) o.remove(); o = document.createElement('div'); o.id = 'ng-app-tip'; o.innerHTML = '<button type="button" aria-label="Close">\u00d7</button>' + h; document.body.appendChild(o); o.querySelector('button').onclick = function(){ o.remove(); }; setTimeout(function(){ if (o.parentNode) o.remove(); }, 15000); }
+  btn.addEventListener('click', function(){
+    if (ask){ ask.prompt(); ask.userChoice.then(function(){ ask = null; btn.hidden = true; }); return; }
+    if (ios) tip('<b>Get the NeshamaGazine app:</b> tap the <b>Share</b> button at the bottom of Safari, then tap <b>Add to Home Screen</b>.');
+    else tip('<b>Get the NeshamaGazine app:</b> open the browser menu and pick <b>Install NeshamaGazine</b> (or <b>Add to Home screen</b> on a phone).');
+  });
+})();</script>
 </body>
 </html>
