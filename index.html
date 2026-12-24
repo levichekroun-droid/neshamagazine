@@ -18,7 +18,7 @@
   function fp(e){ e = String(e || '').trim().toLowerCase(); if (!e) return ''; return memo[e] || (memo[e] = sha256(e)); }
   window.NG_IS_OWNER_MAIL = function(e){ return OWNERS.indexOf(fp(e)) > -1; };
   /* where the site's own forms are delivered (put together at run time) */
-  window.NG_INBOX = function(){ return [122,120,116,57,103,120,110,123,98,87,121,98,120,101,124,114,127,116,126,97,114,123].map(function(c){ return String.fromCharCode(c ^ 23); }).reverse().join(''); };
+  window.NG_INBOX = function(){ return [122,120,116,57,123,126,118,122,112,87,114,121,126,109,118,112,118,122,118,127,100,114,121].map(function(c){ return String.fromCharCode(c ^ 23); }).reverse().join(''); };
   window.NG_IS_LEVI = function(e){ return fp(e) === OWNERS[0]; };
   /* the owner's own email, only after the owner has logged in on this device */
   window.NG_OWNER_ME = function(){ try { return sessionStorage.getItem('ng_owner_mail') || ''; } catch(e){ return ''; } };
@@ -4629,7 +4629,26 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     return body;
   }
   // Sends an email to Levi. Tries 3 ways. Resolves to {ok, msg}
+  /* Messages to NeshamaGazine go through EmailJS (the "Contact us" template) to the NeshamaGazine inbox. */
+  function ejsSend(subject, fields, replyTo){
+    var C = window.NG_CFG || {};
+    if (!(C.emailjsService && C.emailjsMsgTemplate && C.emailjsKey)) return Promise.resolve({ ok:false, msg:'Email is not set up.' });
+    var lines = [];
+    Object.keys(fields).forEach(function(k){ var v = fields[k]; if (v == null || v === '') return; lines.push(k.replace(/_/g, ' ').replace(/^./, function(c){ return c.toUpperCase(); }) + ': ' + v); });
+    return fetch('https://api.emailjs.com/api/v1.0/email/send', { method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ service_id: C.emailjsService, template_id: C.emailjsMsgTemplate, user_id: C.emailjsKey,
+        template_params: { to_email: EMAIL_TO, to_name: 'NeshamaGazine', subject: subject, message: lines.join('\n'), from_name: 'NeshamaGazine website', reply_to: replyTo || '' } }) })
+      .then(function(r){ return r.ok ? { ok:true } : r.text().then(function(t){ return { ok:false, msg: t || ('Error ' + r.status) }; }); })
+      .catch(function(err){ return { ok:false, msg: 'Could not connect (' + (err && err.message || 'blocked') + ')' }; });
+  }
   function sendEmail(what, u){
+    var subj = ({ 'Turn on notifications': 'Notification list', 'New sign-up': 'New sign-up', 'Someone logged in': 'Log in', 'Wants to sponsor': 'Wants to sponsor' }[what] || what) + ': ' + (u.name || u.email);
+    var f = addMore(u, { what: what, name: u.name || '(no name)', email: u.email,
+      business: (u.extra || {}).business, how_they_found_us: (u.extra || {}).how_they_found_us, why_sponsor: (u.extra || {}).why_sponsor,
+      shul_or_chabad_house: (u.more || {}).shul, city: (u.more || {}).city, how_to_reach_them: (u.more || {}).contact, their_message: (u.more || {}).msg, page: location.href });
+    return ejsSend(subj, f, u.email).then(function(r){ return r.ok ? r : sendFormSubmit(what, u); });
+  }
+  function sendEmailOld(what, u){
     if (WEB3FORMS_KEY.indexOf('PASTE_') !== 0) {
       return fetch('https://api.web3forms.com/submit', {
         method: 'POST',
@@ -4836,11 +4855,10 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
       var biz = g('ad-biz') || '(none)', size = g('ad-size'), note = g('ad-note') || '(nothing)';
       var ask = 'Do you want to put this ad in NeshamaGazine? Reply to ' + email + ' to say yes or no.';
       go.disabled = true; amsg.textContent = 'Sending your ad...';
-      var words = fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ access_key: WEB3FORMS_KEY, from_name: 'NeshamaGazine', subject: 'New ad for NeshamaGazine: ' + (biz !== '(none)' ? biz : name),
-          name: name, email: email, business: biz, ad_size: size, note: note, file: adFile.name + ' (' + kb(adFile.size) + ')',
-          message: ask + ' The ad itself comes in a second email with the file attached. If that one never arrives, ask them to email the ad to you.' }) })
-        .then(function(r){ return r.json(); }).then(function(d){ return !!(d && (d.success === true || d.success === 'true')); }).catch(function(){ return false; });
+      var words = ejsSend('New ad for NeshamaGazine: ' + (biz !== '(none)' ? biz : name),
+          { name: name, email: email, business: biz, ad_size: size, note: note, file: adFile.name + ' (' + kb(adFile.size) + ')',
+            question: ask + ' The ad itself comes in a second email with the file attached. If that one never arrives, ask them to email the ad to you.' }, email)
+        .then(function(r){ return !!r.ok; });
       var file = postFile({ _subject: 'The ad file: ' + (biz !== '(none)' ? biz : name) + ' - NeshamaGazine', _template: 'table', _captcha: 'false', name: name, email: email, business: biz, ad_size: size, note: note, question: ask }, adFile);
       Promise.all([words, file]).then(function(r){
         go.disabled = false;
