@@ -3565,13 +3565,13 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
       <div class="ng-band-main">
         <h2>Contact Us</h2>
         <dl class="ng-contact">
-          <dt>Email</dt><dd><a class="line" href="mailto:levichekroun@ulyop.com" target="_top">levichekroun@ulyop.com</a></dd>
+          <dt>Email</dt><dd><a class="line" href="mailto:neshamagazine@gmail.com" target="_top">neshamagazine@gmail.com</a></dd>
           <dt>Phone</dt><dd><a class="line" href="tel:+13476077885">347 607 7885</a> or <a class="line" href="tel:+13478827556">347 882 7556</a></dd>
         </dl>
       </div>
       <div class="ng-band-side">
         <button id="cp" type="button" class="btn">Copy email address</button>
-        <a class="ng-quiet" href="mailto:levichekroun@ulyop.com" target="_top">Open in my mail app</a>
+        <a class="ng-quiet" href="mailto:neshamagazine@gmail.com" target="_top">Open in my mail app</a>
         <span id="cpm" role="status"></span>
       </div>
     </div>
@@ -3700,7 +3700,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   // 1) Paste your Google Client ID here to turn on "Continue with Google".
   var GOOGLE_CLIENT_ID = 'PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com';
   // 2) Where notification sign-ups get emailed (uses FormSubmit, free, no account needed).
-  var NOTIFY_ENDPOINT = 'https://formsubmit.co/ajax/levichekroun@ulyop.com';
+  var NOTIFY_ENDPOINT = 'https://formsubmit.co/ajax/neshamagazine@gmail.com';
 
   var modal = document.getElementById('auth-modal');
   var form = document.getElementById('auth-form');
@@ -3777,8 +3777,8 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   }
 
   // Sends an email to Levi. Resolves to {ok:true/false, msg:'...'}
-  var EMAIL_TO = 'levichekroun@ulyop.com';
-  // Web3Forms key (free): get it at web3forms.com by typing levichekroun@ulyop.com - they email you the key.
+  var EMAIL_TO = 'neshamagazine@gmail.com';
+  // Web3Forms key (free): get it at web3forms.com by typing neshamagazine@gmail.com - they email you the key.
   // Paste it here. This works even when the site is opened as a file on your computer.
   var WEB3FORMS_KEY = '3ba7467a-1ddb-483c-a14f-6a2cafbb3d2f';
   function emailData(what, u){
@@ -7644,7 +7644,7 @@ window.NGFlipbook = function(host, pages, opts){
 </script>
 <script>
 document.getElementById('cp').addEventListener('click',function(){
-  var t='levichekroun@ulyop.com',m=document.getElementById('cpm');
+  var t='neshamagazine@gmail.com',m=document.getElementById('cpm');
   function ok(){m.textContent='Copied!';}
   function fb(){var i=document.createElement('input');i.value=t;document.body.appendChild(i);i.select();try{document.execCommand('copy');ok();}catch(e){m.textContent=t;}i.remove();}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb);}else{fb();}
@@ -7674,7 +7674,7 @@ document.getElementById('cp').addEventListener('click',function(){
   var banner = document.getElementById('notify-banner');
   var yesBtn = document.getElementById('notify-yes');
   var noBtn = document.getElementById('notify-no');
-  var NOTIFY_URL = 'https://mail.google.com/mail/?view=cm&fs=1&to=levichekroun@ulyop.com&su=Notify%20me%20about%20new%20NeshamaGazine%20stuff&body=Hi!%20Please%20add%20me%20to%20the%20notification%20list%20for%20new%20NeshamaGazine%20issues%2C%20merch%2C%20books%20and%20more.%0A%0AMy%20email%3A%20';
+  var NOTIFY_URL = 'https://mail.google.com/mail/?view=cm&fs=1&to=neshamagazine@gmail.com&su=Notify%20me%20about%20new%20NeshamaGazine%20stuff&body=Hi!%20Please%20add%20me%20to%20the%20notification%20list%20for%20new%20NeshamaGazine%20issues%2C%20merch%2C%20books%20and%20more.%0A%0AMy%20email%3A%20';
 
   function isOn(){
     try { var v = localStorage.getItem('ng_notify'); if (v) return v === 'on'; } catch(e){}
@@ -7981,9 +7981,9 @@ document.getElementById('cp').addEventListener('click',function(){
   // when the owner gets in, wipe any old strikes on this computer and on the owner's account
   function clearOwnerStrikes(){
     try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ng_sec_') === 0) localStorage.removeItem(k); }); } catch(e){}
-    var em = email() || 'levichekroun@ulyop.com';
+    var em = email() || 'neshamagazine@gmail.com';
     (window.NG_CLOUD_READY || Promise.resolve()).then(function(){ return token(); }).then(function(t){
-      ['levichekroun@ulyop.com', em].forEach(function(x){ fetch(DOCS + '/blocks/' + pkey(x) + '?key=' + KEY, { method:'DELETE', headers:{ Authorization:'Bearer ' + t } }).catch(function(){}); });
+      ['neshamagazine@gmail.com', em].forEach(function(x){ fetch(DOCS + '/blocks/' + pkey(x) + '?key=' + KEY, { method:'DELETE', headers:{ Authorization:'Bearer ' + t } }).catch(function(){}); });
     }).catch(function(){});
   }
   document.addEventListener('ng:owner', function(e){ if (e.detail){ clearOwnerStrikes(); setTimeout(check, 50); } });
@@ -8020,7 +8020,7 @@ document.getElementById('cp').addEventListener('click',function(){
         : forever ? '<p class="sx-count">Forever</p><p class="sx-big">You cannot come back to NeshamaGazine.</p>'
         : '<p class="sx-count">' + (r.strikes >= 3 ? '1 Month' : '1 Week') + '</p><p class="sx-big">You can come back on ' + esc(when(r.until)) + '</p>') +
       '';
-    html += '<p class="sx-small">Think this was a mistake? Email levichekroun@ulyop.com.</p>' +
+    html += '<p class="sx-small">Think this was a mistake? Email neshamagazine@gmail.com.</p>' +
       (ownerTest ? '<p class="sx-small">Owner test: nothing was saved.</p><details class="sx-own" hidden><summary>Skip (owner only)</summary><input id="sx-se" type="email" placeholder="Owner email" autocomplete="username"><input id="sx-sc" type="password" placeholder="Code" autocomplete="current-password"><button type="button" class="sx-btn" id="sx-skip">Skip</button><p class="sx-small" id="sx-sm"></p></details>'
         : '<details class="sx-own" hidden><summary>Owner</summary><input id="sx-oe" type="email" placeholder="Email" autocomplete="username"><input id="sx-oc" type="password" placeholder="Code" autocomplete="current-password"><button type="button" class="sx-btn" id="sx-og">Log in</button><p class="sx-small" id="sx-om"></p></details>');
     showModal(html, true);
@@ -8060,7 +8060,7 @@ document.getElementById('cp').addEventListener('click',function(){
     $('sx-bcount').textContent = '';
     if (me){
       showBlock(rec, true, true);
-      queue = []; seqT.push(setTimeout(function(){ alarm({ email: who || 'levichekroun@ulyop.com', name: 'Levi (you, not saved)', strikes: n, what: what, keep: true }); }, 1300));
+      queue = []; seqT.push(setTimeout(function(){ alarm({ email: who || 'neshamagazine@gmail.com', name: 'Levi (you, not saved)', strikes: n, what: what, keep: true }); }, 1300));
       return;
     }
     showBlock(rec, false, true);
@@ -8195,7 +8195,7 @@ document.getElementById('cp').addEventListener('click',function(){
     }).catch(function(){});
   }
   setInterval(watch, 12000); document.addEventListener('ng:owner', function(){ setTimeout(watch, 1500); });
-  if ($('sec-siren')) $('sec-siren').onclick = function(){ ensureAudio(); queue = []; alarm({ email: email() || 'levichekroun@ulyop.com', name: 'Owner test (no strike for you)', strikes: 0, what: 'siren test', test: true }); };
+  if ($('sec-siren')) $('sec-siren').onclick = function(){ ensureAudio(); queue = []; alarm({ email: email() || 'neshamagazine@gmail.com', name: 'Owner test (no strike for you)', strikes: 0, what: 'siren test', test: true }); };
   window.NG_TEST_SIREN = function(){ queue = []; alarm({ email:'test.reader@gmail.com', name:'Test reader', strikes:2, what:'screenshot' }); };
   // ---------- owner tools: blocked readers + find who leaked a picture ----------
   var tok = null, exp = 0;
