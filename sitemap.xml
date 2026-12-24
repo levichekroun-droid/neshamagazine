@@ -2,6 +2,12 @@
 <urlset xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://neshamagazine.com/</loc>
     <image:image><image:loc>https://neshamagazine.com/covers/neshamagazine-logo.png</image:loc></image:image>
+    <image:image><image:loc>https://neshamagazine.com/brand/neshamagazine-logo-navy-on-beige.png</image:loc></image:image>
+    <image:image><image:loc>https://neshamagazine.com/brand/neshamagazine-logo-beige-on-navy.png</image:loc></image:image>
+    <image:image><image:loc>https://neshamagazine.com/brand/neshamagazine-a-flame-navy.png</image:loc></image:image>
+    <image:image><image:loc>https://neshamagazine.com/brand/neshamagazine-a-flame-beige.png</image:loc></image:image>
+    <image:image><image:loc>https://neshamagazine.com/brand/neshamagazine-flame-navy.png</image:loc></image:image>
+    <image:image><image:loc>https://neshamagazine.com/brand/neshamagazine-flame-beige.png</image:loc></image:image>
     <image:image><image:loc>https://neshamagazine.com/covers/neshamagazine-all-covers.jpg</image:loc></image:image>
     <image:image><image:loc>https://neshamagazine.com/covers/neshamagazine-ad.jpg</image:loc></image:image>
     <image:image><image:loc>https://neshamagazine.com/covers/neshamagazine-issue-15-chanukah-cover.jpg</image:loc></image:image>
