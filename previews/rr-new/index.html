@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798155663';
+window.NG_BUILD = '1798155727';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3349,16 +3349,16 @@ html body .tape .arch img{border-radius:3px}
 
 /* ===== Owner's Panel: new look, and its own button on the left edge (only the owner sees it) ===== */
 #own-tab{display:none}
-html.ng-owner #own-tab{display:grid;place-items:center;position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:1190;width:52px;height:78px;padding:0;border:0;border-radius:26px;cursor:pointer;background:linear-gradient(160deg,#fbf0de,#ecd6b4);box-shadow:inset 0 0 0 2px #12294a,inset 0 0 0 5px #fbf0de,inset 0 0 0 6.5px rgba(18,41,74,.35),0 10px 24px rgba(10,23,41,.35);transition:transform .25s ease,box-shadow .25s ease}
-html.ng-owner #own-tab:hover,html.ng-owner #own-tab:focus-visible{transform:translateY(-50%) scale(1.07);box-shadow:inset 0 0 0 2px #12294a,inset 0 0 0 5px #fbf0de,inset 0 0 0 6.5px rgba(18,41,74,.35),0 14px 32px rgba(10,23,41,.45);outline:none}
+html.ng-own #own-tab{display:grid;place-items:center;position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:1190;width:52px;height:78px;padding:0;border:0;border-radius:26px;cursor:pointer;background:linear-gradient(160deg,#fbf0de,#ecd6b4);box-shadow:inset 0 0 0 2px #12294a,inset 0 0 0 5px #fbf0de,inset 0 0 0 6.5px rgba(18,41,74,.35),0 10px 24px rgba(10,23,41,.35);transition:transform .25s ease,box-shadow .25s ease}
+html.ng-own #own-tab:hover,html.ng-own #own-tab:focus-visible{transform:translateY(-50%) scale(1.07);box-shadow:inset 0 0 0 2px #12294a,inset 0 0 0 5px #fbf0de,inset 0 0 0 6.5px rgba(18,41,74,.35),0 14px 32px rgba(10,23,41,.45);outline:none}
 #own-tab .ot-ic{display:block;width:26px;height:44px;line-height:0}
 #own-tab .ot-ic svg{width:100%;height:100%;display:block;overflow:visible}
 #own-tab .ot-key{transform-origin:13px 15px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-html.ng-owner #own-tab:hover .ot-key{transform:rotate(90deg)}
+html.ng-own #own-tab:hover .ot-key{transform:rotate(90deg)}
 #own-tab .ot-glow{opacity:0;transition:opacity .3s}
-html.ng-owner #own-tab:hover .ot-glow{opacity:1}
+html.ng-own #own-tab:hover .ot-glow{opacity:1}
 #own-tab .ot-tx{position:absolute;right:calc(100% + 14px);top:50%;transform:translate(8px,-50%);opacity:0;pointer-events:none;white-space:nowrap;background:#12294a;color:#f5e4cc;font:800 12px/1 "Figtree",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:9px 13px;border-radius:999px;transition:opacity .2s,transform .2s}
-html.ng-owner #own-tab:hover .ot-tx,html.ng-owner #own-tab:focus-visible .ot-tx{opacity:1;transform:translate(0,-50%)}
+html.ng-own #own-tab:hover .ot-tx,html.ng-own #own-tab:focus-visible .ot-tx{opacity:1;transform:translate(0,-50%)}
 @keyframes otSpin{to{transform:rotate(360deg)}}
 html body .ng-frozen-bar{left:16px!important;right:auto!important;bottom:16px!important;border-radius:14px!important;border:2px solid #f2c230!important;padding:8px 10px!important;gap:8px!important;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 html body .ng-frozen-bar .fzb-txt{display:none}
@@ -3367,8 +3367,8 @@ html body .ng-frozen-bar:hover .fzb-txt{display:inline}
 /* one belt only */
 html body .tape.b,html body .tape.c{display:none!important}
 html body .tape .belt{display:none!important}
-html.ng-owner #owner-btn{display:none!important}
-html.ng-owner.ng-panel-open #own-tab,html.ed-dash-open #own-tab,html.ng-editing #own-tab{display:none}
+html.ng-own #owner-btn,html.ng-owner #owner-btn{display:none!important}
+html.ng-own.ng-panel-open #own-tab,html.ed-dash-open #own-tab,html.ng-editing #own-tab{display:none}
 html .owner-panel .op-head{background:linear-gradient(135deg,#1b3a66,#12294a);color:#f5e4cc;padding:16px 18px;display:flex;align-items:center;gap:8px;border-radius:16px}
 html .owner-panel .op-head b{font:800 1.15rem Figtree,system-ui,sans-serif;letter-spacing:.02em;margin-right:auto}
 html .owner-panel .op-head button{color:#f5e4cc!important;border-color:rgba(245,228,204,.5)!important;background:transparent!important}
@@ -17320,5 +17320,10 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
     while (f.firstChild) vb.insertBefore(f.firstChild, vbody); }
   var h2 = document.querySelector('#ng-vault h2'); if (h2){ h2.textContent = 'Gift a subscription'; var sp = h2.nextElementSibling; if (sp) sp.textContent = 'Type someone\u2019s email and give them a subscription. Below is everyone, tap to switch them on or off.'; }
 })();</script>
+<script id="ng-own-flag">(function(){ var r = document.documentElement;
+  function set(v){ r.classList.toggle('ng-own', !!v); }
+  document.addEventListener('ng:owner', function(e){ set(e.detail); });
+  function chk(){ set(window.NG_IS_OWNER && NG_IS_OWNER()); }
+  chk(); setTimeout(chk, 800); setTimeout(chk, 3000); })();</script>
 </body>
 </html>
