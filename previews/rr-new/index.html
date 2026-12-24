@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798155727';
+window.NG_BUILD = '1798156409';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -17325,5 +17325,92 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   document.addEventListener('ng:owner', function(e){ set(e.detail); });
   function chk(){ set(window.NG_IS_OWNER && NG_IS_OWNER()); }
   chk(); setTimeout(chk, 800); setTimeout(chk, 3000); })();</script>
+<style id="ng-vdesk-css">
+#op-quick .vd-badge{flex:0 0 auto;min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:#f5e4cc;color:#12294a;font:900 .85rem/26px Figtree,system-ui,sans-serif;text-align:center}
+#op-quick .vd-badge.zero{opacity:.35}
+#ng-vdesk{position:fixed;inset:0;z-index:2147480500;background:rgba(10,23,41,.72);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 14px}
+#ng-vdesk.on{display:flex}
+#ng-vdesk .box{width:100%;max-width:760px;background:#f5e4cc;color:#12294a;border-radius:16px;padding:24px;font:500 15px/1.5 Figtree,system-ui,sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#ng-vdesk h2{margin:0;font:800 1.6rem/1.1 Georgia,serif}
+#ng-vdesk .hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+#ng-vdesk .x{margin-left:auto;appearance:none;border:2px solid #12294a;background:none;color:#12294a;border-radius:999px;width:36px;height:36px;font-size:18px;cursor:pointer}
+#ng-vdesk .tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+#ng-vdesk .tabs button{appearance:none;border:1.5px solid #12294a;background:none;color:#12294a;border-radius:999px;padding:7px 13px;font:800 .82rem Figtree,sans-serif;cursor:pointer}
+#ng-vdesk .tabs button.on{background:#12294a;color:#f5e4cc}
+#ng-vdesk .it{background:#fffaf2;border:1px solid rgba(18,41,74,.15);border-radius:12px;padding:14px;margin-bottom:12px}
+#ng-vdesk .it h3{margin:0 0 2px;font:800 1.1rem Figtree,sans-serif}
+#ng-vdesk .it small{opacity:.65}
+#ng-vdesk video{width:100%;border-radius:8px;background:#000;margin-top:10px;max-height:380px}
+#ng-vdesk .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#ng-vdesk .b{appearance:none;border:0;border-radius:8px;background:#12294a;color:#f5e4cc;font:800 .88rem Figtree,sans-serif;padding:9px 14px;cursor:pointer}
+#ng-vdesk .b.o{background:none;color:#12294a;border:1.5px solid #12294a}
+#ng-vdesk input{flex:1 1 200px;padding:9px 12px;border:1.5px solid rgba(18,41,74,.3);border-radius:8px;font:500 .95rem Figtree,sans-serif;background:#fff;color:#12294a}
+#ng-vdesk .chat{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#ng-vdesk .bub{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;font-size:.92rem}
+#ng-vdesk .bub.me{align-self:flex-end;background:#12294a;color:#f5e4cc;border-bottom-right-radius:4px}
+#ng-vdesk .bub.them{align-self:flex-start;background:#fff;border:1px solid rgba(18,41,74,.15);border-bottom-left-radius:4px}
+#ng-vdesk .st{font:800 .66rem/1 Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:5px 8px;border-radius:4px;background:rgba(18,41,74,.12);margin-left:6px;vertical-align:middle}
+#ng-vdesk .st.live{background:#12294a;color:#f5e4cc}
+#ng-vdesk .msg{min-height:1.2em;font-weight:700;margin:6px 0 0}
+</style>
+<div id="ng-vdesk" role="dialog" aria-modal="true" aria-label="Video desk"><div class="box">
+  <div class="hd"><h2>Video desk</h2><button type="button" class="x" id="vd-x" aria-label="Close">×</button></div>
+  <div class="tabs" id="vd-tabs"><button type="button" class="on" data-t="waiting">To check</button><button type="button" data-t="live">On the site</button><button type="button" data-t="sent back">Sent back</button><button type="button" data-t="team">Team</button></div>
+  <p class="msg" id="vd-msg"></p>
+  <div id="vd-body"></div>
+</div></div>
+<script id="ng-vdesk-js">(function(){
+  var API = 'https://neshamagazine-api.levichekroun.workers.dev', KEY = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', $ = function(i){ return document.getElementById(i); };
+  var idt = null, idx = 0, all = [], team = [], tab = 'waiting', lastWait = -1, storage = true;
+  function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function tok(){ if (idt && Date.now() < idx - 60000) return Promise.resolve(idt);
+    var rt = ''; try { rt = localStorage.getItem('ng_fb_rt') || ''; } catch(e){}
+    if (!rt) return Promise.reject(new Error('Sign in as the owner again (Lock it again, then sign in).'));
+    return fetch('https://securetoken.googleapis.com/v1/token?key=' + KEY, { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(rt) })
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error('Sign in as the owner again (Lock it again, then sign in).'); idt = j.id_token; idx = Date.now() + (+j.expires_in || 3600) * 1000; return idt; }); }); }
+  function call(p, b){ return tok().then(function(t){ return fetch(API + p, { method: b ? 'POST' : 'GET', headers:{ 'content-type':'application/json', 'x-ng-owner-id': t }, body: b ? JSON.stringify(b) : undefined }); })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (r.status === 401) throw new Error('The video desk did not let you in. Sign in as the owner again.'); if (!j.ok) throw new Error(j.why || ('error ' + r.status)); return j; }); }); }
+  function load(){ return call('/videos/owner/list').then(function(j){ all = j.videos || []; team = j.team || []; storage = j.storage !== false; badge(); draw(); }); }
+  function waiting(){ return all.filter(function(v){ return v.status === 'waiting' || v.unread; }).length; }
+  function badge(){ var n = waiting(), b = document.querySelector('#oq-vd .vd-badge'); if (b){ b.textContent = n; b.classList.toggle('zero', !n); }
+    if (lastWait >= 0 && n > lastWait){ try { if (window.NG_SFX) NG_SFX('login'); else { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.2, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .6); o.start(); o.stop(a.currentTime + .6); } } catch(e){} }
+    lastWait = n; }
+  function draw(){ var b = $('vd-body'); if (!$('ng-vdesk').classList.contains('on')) return;
+    if (!storage) $('vd-msg').textContent = 'Video storage is not set up on Cloudflare yet, so the team cannot send videos.';
+    if (tab === 'team'){ b.innerHTML = '<div class="it"><h3>Who can send videos</h3><small>They sign in at neshamagazine.com/studio with their email and a code.</small>' +
+      team.map(function(t){ return '<div class="row"><b style="flex:1">' + esc(t) + '</b><button type="button" class="b o" data-tdel="' + esc(t) + '">Remove</button></div>'; }).join('') +
+      '<form class="row" id="vd-add"><input id="vd-em" type="email" placeholder="Their email" required><button class="b" type="submit">Add to the team</button></form></div>'; return; }
+    var list = all.filter(function(v){ return v.status === tab; });
+    if (!list.length){ b.innerHTML = '<p>Nothing here.</p>'; return; }
+    b.innerHTML = list.map(function(v){ return '<div class="it" data-id="' + esc(v.id) + '"><h3>' + esc(v.title) + (v.unread ? ' <span class="st live">New message</span>' : '') + '</h3><small>From ' + esc(v.by) + ' · ' + new Date(v.at).toLocaleString() + ' · ' + (v.size / 1048576).toFixed(1) + ' MB</small>' +
+      (v.desc ? '<p style="margin:6px 0 0">' + esc(v.desc) + '</p>' : '') + '<div class="vbox"></div>' +
+      '<div class="row"><button type="button" class="b o" data-watch>Watch</button>' + (v.status !== 'live' ? '<button type="button" class="b" data-yes>Yes, put it on the site</button>' : '') + (v.status !== 'sent back' ? '<button type="button" class="b o" data-no>' + (v.status === 'live' ? 'Take it off' : 'Send it back') + '</button>' : '') + '<button type="button" class="b o" data-del>Delete</button></div>' +
+      '<div class="chat">' + v.chat.map(function(c){ return '<div class="bub ' + (c.who === 'levi' ? 'me' : 'them') + '">' + esc(c.t) + '</div>'; }).join('') + '</div>' +
+      '<form class="row" data-say><input placeholder="Write to ' + esc(v.by.split('@')[0]) + '" maxlength="1000"><button class="b" type="submit">Send</button></form></div>'; }).join(''); }
+  function err(e){ $('vd-msg').textContent = e.message || 'Something went wrong.'; }
+  window.NG_VDESK_OPEN = function(){ $('ng-vdesk').classList.add('on'); $('vd-msg').textContent = 'Loading…'; load().then(function(){ $('vd-msg').textContent = ''; }).catch(err); };
+  $('vd-x').addEventListener('click', function(){ $('ng-vdesk').classList.remove('on'); [].forEach.call(document.querySelectorAll('#ng-vdesk video'), function(v){ v.pause(); }); });
+  $('vd-tabs').addEventListener('click', function(e){ var t = e.target.closest('[data-t]'); if (!t) return; tab = t.getAttribute('data-t'); [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === t); }); $('vd-msg').textContent = ''; draw(); });
+  $('vd-body').addEventListener('click', function(e){ var it = e.target.closest('.it'), id = it && it.getAttribute('data-id');
+    var td = e.target.closest('[data-tdel]'); if (td){ call('/videos/owner/team', { email: td.getAttribute('data-tdel'), on: false }).then(load).catch(err); return; }
+    if (!id) return;
+    if (e.target.closest('[data-watch]')){ call('/videos/owner/peek?id=' + id).then(function(j){ it.querySelector('.vbox').innerHTML = '<video controls autoplay src="' + API + '/video/watch?t=' + encodeURIComponent(j.pass) + '"></video>'; }).catch(err); if (all.some(function(v){ return v.id === id && v.unread; })) call('/videos/owner/seen', { id: id }).catch(function(){}); return; }
+    if (e.target.closest('[data-yes]')){ var n1 = it.querySelector('[data-say] input').value.trim(); call('/videos/owner/decide', { id: id, ok: true, note: n1 }).then(function(){ $('vd-msg').textContent = 'It is on the site now, and they got an email.'; return load(); }).catch(err); return; }
+    if (e.target.closest('[data-no]')){ var n2 = it.querySelector('[data-say] input').value.trim(); if (!n2){ $('vd-msg').textContent = 'Write what needs fixing in the box first, then press it again.'; it.querySelector('[data-say] input').focus(); return; }
+      call('/videos/owner/decide', { id: id, ok: false, note: n2 }).then(function(){ $('vd-msg').textContent = 'Sent back. They got an email with your note.'; return load(); }).catch(err); return; }
+    if (e.target.closest('[data-del]')){ if (it.getAttribute('data-sure') !== '1'){ it.setAttribute('data-sure', '1'); e.target.textContent = 'Press again to delete for good'; return; } call('/videos/owner/delete', { id: id }).then(load).catch(err); return; } });
+  $('vd-body').addEventListener('submit', function(e){ e.preventDefault(); var f = e.target;
+    if (f.id === 'vd-add'){ call('/videos/owner/team', { email: $('vd-em').value.trim(), on: true }).then(function(){ $('vd-msg').textContent = 'Added. They can sign in at neshamagazine.com/studio.'; return load(); }).catch(err); return; }
+    if (f.hasAttribute('data-say')){ var it = f.closest('.it'), i = f.querySelector('input'), t = i.value.trim(); if (!t) return; i.value = ''; call('/videos/owner/say', { id: it.getAttribute('data-id'), text: t }).then(load).catch(err); } });
+  /* the button on the Owner Panel, with how many are waiting */
+  function btn(){ var q = document.getElementById('op-quick'); if (!q) return false; if (document.getElementById('oq-vd')) return true;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'oq'; b.id = 'oq-vd';
+    b.innerHTML = '<span class="gift-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="#12294a"><path d="M8 5v14l11-7z"/></svg></span><span class="tx"><b>Video desk</b><small>Videos from the team to check.</small></span><span class="vd-badge zero">0</span>';
+    b.addEventListener('click', window.NG_VDESK_OPEN); q.appendChild(b); return true; }
+  if (!btn()){ var n = 0, iv = setInterval(function(){ if (btn() || ++n > 60) clearInterval(iv); }, 500); }
+  /* the ding: check every minute while the owner is here */
+  setInterval(function(){ if (window.NG_IS_OWNER && NG_IS_OWNER() && document.visibilityState === 'visible') load().catch(function(){}); }, 60000);
+  setTimeout(function(){ if (window.NG_IS_OWNER && NG_IS_OWNER()) load().catch(function(){}); }, 4000);
+})();</script>
 </body>
 </html>

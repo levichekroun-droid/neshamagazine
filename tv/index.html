@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeshamaGazine TV</title>
+<meta name="description" content="Videos from the NeshamaGazine team. Rent one for 3 days or keep it forever.">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-flame-192.png?v=3">
+<style>
+:root{--n:#12294a;--b:#f5e4cc;--n2:rgba(245,228,204,.7);--ln:rgba(245,228,204,.18)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--n);color:var(--b)}
+body{font:500 16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+.top{padding:16px 20px;border-bottom:1px solid var(--ln)}.top .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top a{color:var(--b);text-decoration:none;display:flex;align-items:center;gap:10px;font:700 1.05rem Georgia,serif}.top img{width:28px;height:28px}
+main{max-width:1080px;margin:0 auto;padding:44px 20px 80px}
+h1{margin:0 0 8px;font:700 clamp(2.2rem,7vw,4rem)/1 Georgia,serif}.lead{margin:0 0 36px;color:var(--n2);max-width:520px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.v{border:1.5px solid var(--ln);border-radius:12px;overflow:hidden;background:rgba(245,228,204,.04);display:flex;flex-direction:column}
+.v .scr{aspect-ratio:16/9;background:#0a1729;display:grid;place-items:center;position:relative}
+.v .scr .lock{width:54px;height:54px;border-radius:50%;background:var(--b);display:grid;place-items:center}
+.v .scr video{width:100%;height:100%;display:block;background:#000}
+.v .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.v h3{margin:0;font:700 1.3rem Georgia,serif}.v p{margin:0;color:var(--n2);font-size:.93rem;flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.btn{appearance:none;border:0;border-radius:8px;background:var(--b);color:var(--n);font:800 .95rem inherit;padding:11px 16px;cursor:pointer}
+.btn.o{background:transparent;color:var(--b);border:1.5px solid var(--b)}.btn[disabled]{opacity:.5}
+.tag{font:800 .68rem/1 inherit;letter-spacing:.12em;text-transform:uppercase;color:var(--n2)}
+.empty{padding:40px;border:1.5px dashed var(--ln);border-radius:12px;text-align:center;color:var(--n2)}
+.msg{min-height:1.3em;font-size:.88rem;font-weight:700}
+dialog{border:0;border-radius:12px;padding:24px;max-width:380px;width:calc(100% - 32px);background:var(--b);color:var(--n)}
+dialog::backdrop{background:rgba(10,23,41,.7)}dialog h3{margin:0 0 6px;font:700 1.3rem Georgia,serif}
+dialog input{display:block;width:100%;padding:12px;border:1.5px solid var(--n);border-radius:8px;margin:12px 0;font:500 1rem inherit}
+dialog .btn{background:var(--n);color:var(--b)}
+[hidden]{display:none!important}
+</style></head><body>
+<header class="top"><div class="in"><a href="/"><img src="/icon-flame-192.png?v=3" alt="">NeshamaGazine</a></div></header>
+<main>
+  <h1>NeshamaGazine TV</h1>
+  <p class="lead">Videos from the NeshamaGazine team. Rent one for 3 days, or keep it forever.</p>
+  <p class="msg" id="top-msg"></p>
+  <div class="grid" id="grid"><div class="empty">Loading…</div></div>
+</main>
+<dialog id="buy"><h3 id="b-t"></h3><p id="b-p"></p><form method="dialog" id="b-f"><input id="b-em" type="email" placeholder="Your email (we send you the link)" required><button class="btn" type="submit" id="b-go">Go to checkout</button></form><p class="msg" id="b-m"></p></dialog>
+<script>
+(function(){
+  var API = 'https://neshamagazine-api.levichekroun.workers.dev', $ = function(i){ return document.getElementById(i); }, vids = [], R = 299, BY = 499;
+  function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function passes(){ try { return JSON.parse(localStorage.getItem('ng_tv') || '{}'); } catch(e){ return {}; } }
+  function keep(id, pass, until){ var p = passes(); p[id] = { pass: pass, until: until }; try { localStorage.setItem('ng_tv', JSON.stringify(p)); } catch(e){} }
+  function mine(id){ var p = passes()[id]; return p && p.until > Date.now() ? p : null; }
+  function money(c){ return '$' + (c / 100).toFixed(2); }
+  /* came back from Square, or opened the emailed link */
+  var q = new URLSearchParams(location.search), vq = q.get('v'), order = q.get('orderId') || q.get('order_id');
+  if (vq && location.hash.length > 10){ var ps = decodeURIComponent(location.hash.slice(1)), ux = Date.now() + 3 * 86400000; try { ux = JSON.parse(atob(ps.split('.')[0])).x || ux; } catch(e){} keep(vq, ps, ux); history.replaceState(null, '', '/tv/?v=' + vq); }
+  function unlock(tries){ if (!order) return; $('top-msg').textContent = 'Unlocking your video…';
+    fetch(API + '/video/unlock', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ order: order }) }).then(function(r){ return r.json(); }).then(function(j){
+      if (j.ok){ keep(j.id, j.pass, j.until); $('top-msg').textContent = j.kind === 'buy' ? 'It is yours. Enjoy!' : 'Unlocked for 3 days. Enjoy!'; history.replaceState(null, '', '/tv/?v=' + j.id); order = null; draw(); }
+      else if (tries < 20) setTimeout(function(){ unlock(tries + 1); }, 3000); else $('top-msg').textContent = 'We are still waiting for Square. Check your email for the link.'; }).catch(function(){ if (tries < 20) setTimeout(function(){ unlock(tries + 1); }, 3000); }); }
+  function draw(){ var g = $('grid');
+    if (!vids.length){ g.innerHTML = '<div class="empty">No videos yet. They are coming soon.</div>'; return; }
+    g.innerHTML = vids.map(function(v){ var p = mine(v.id);
+      return '<div class="v" id="v-' + esc(v.id) + '"><div class="scr">' + (p ? '<video controls controlsList="nodownload noplaybackrate" disablePictureInPicture preload="metadata" src="' + API + '/video/watch?t=' + encodeURIComponent(p.pass) + '"></video>' : '<span class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12294a" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>') + '</div>' +
+        '<div class="body"><h3>' + esc(v.title) + '</h3><p>' + esc(v.desc || '') + '</p>' +
+        (p ? '<span class="tag">' + (p.until - Date.now() > 400 * 86400000 ? 'Yours' : 'Yours until ' + new Date(p.until).toLocaleDateString()) + '</span>'
+           : '<div class="row"><button class="btn" data-buy="rent" data-id="' + esc(v.id) + '">Rent 3 days · ' + money(R) + '</button><button class="btn o" data-buy="buy" data-id="' + esc(v.id) + '">Own it · ' + money(BY) + '</button></div>') + '</div></div>'; }).join('');
+    if (vq){ var el = $('v-' + vq); if (el) el.scrollIntoView({ block:'center' }); } }
+  var pick = null;
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-buy]'); if (!b) return;
+    var v = vids.filter(function(x){ return x.id === b.getAttribute('data-id'); })[0]; if (!v) return;
+    pick = { id: v.id, kind: b.getAttribute('data-buy') }; $('b-t').textContent = v.title;
+    $('b-p').textContent = pick.kind === 'buy' ? 'Keep it forever for ' + money(BY) + '.' : 'Watch it for 3 days for ' + money(R) + '.';
+    $('b-m').textContent = ''; try { $('b-em').value = (JSON.parse(localStorage.getItem('ng_reader_v') || '{}').email) || ''; } catch(x){} $('buy').showModal(); });
+  $('b-f').addEventListener('submit', function(e){ e.preventDefault(); if (!pick) return; $('b-go').disabled = true; $('b-m').textContent = 'Opening checkout…';
+    fetch(API + '/video/checkout', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ id: pick.id, kind: pick.kind, email: $('b-em').value.trim() }) })
+      .then(function(r){ return r.json(); }).then(function(j){ $('b-go').disabled = false; if (j.ok && j.url) location.href = j.url; else $('b-m').textContent = 'Checkout is not open yet. Try again soon.'; })
+      .catch(function(){ $('b-go').disabled = false; $('b-m').textContent = 'Could not connect. Try again.'; }); });
+  document.addEventListener('contextmenu', function(e){ if (e.target.tagName === 'VIDEO') e.preventDefault(); });
+  fetch(API + '/videos').then(function(r){ return r.json(); }).then(function(j){ vids = j.videos || []; if (j.rent) R = j.rent; if (j.buy) BY = j.buy; draw(); unlock(0); })
+    .catch(function(){ $('grid').innerHTML = '<div class="empty">NeshamaGazine TV is opening soon.</div>'; });
+})();
+</script>
+</body></html>

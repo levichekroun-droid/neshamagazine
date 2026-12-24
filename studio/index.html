@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Studio | NeshamaGazine</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-flame-192.png?v=3">
+<style>
+:root{--n:#12294a;--b:#f5e4cc;--n2:rgba(18,41,74,.65);--ln:rgba(18,41,74,.18)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--b);color:var(--n)}
+body{font:500 16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+.top{background:var(--n);color:var(--b);padding:14px 20px}.top .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top img{width:28px;height:28px}.top b{font:700 1.05rem Georgia,serif}.top button{margin-left:auto;background:none;border:1.5px solid rgba(245,228,204,.5);color:var(--b);border-radius:999px;padding:7px 14px;font:700 .8rem inherit;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1{margin:0 0 8px;font:700 clamp(2rem,6vw,3rem)/1.05 Georgia,serif}.lead{margin:0 0 28px;color:var(--n2)}
+.card{background:#fffaf2;border:1.5px solid var(--n);border-radius:10px;padding:22px;margin-bottom:22px}
+label{display:block;font:700 .72rem/1 inherit;letter-spacing:.14em;text-transform:uppercase;color:var(--n2);margin:0 0 6px}
+input,textarea{display:block;width:100%;padding:12px 14px;border:1.5px solid var(--ln);border-radius:8px;background:#fff;color:var(--n);font:500 1rem inherit;margin-bottom:14px}
+input:focus,textarea:focus{outline:0;border-color:var(--n)}
+.btn{appearance:none;border:0;border-radius:8px;background:var(--n);color:var(--b);font:800 1rem inherit;padding:13px 22px;cursor:pointer}
+.btn[disabled]{opacity:.5;cursor:default}.msg{min-height:1.4em;margin:10px 0 0;font-weight:700}
+.drop{border:2px dashed var(--n);border-radius:10px;padding:26px;text-align:center;cursor:pointer;margin-bottom:14px;background:#fff}
+.drop.on{background:rgba(18,41,74,.06)}
+.bar{height:10px;border-radius:999px;background:var(--ln);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--n);transition:width .2s}
+.vid{border-top:1px solid var(--ln);padding:18px 0}.vid:first-child{border-top:0;padding-top:0}
+.vid h3{margin:0 0 4px;font:700 1.25rem Georgia,serif}.st{display:inline-block;font:800 .68rem/1 inherit;letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:4px;background:var(--ln)}
+.st.live{background:var(--n);color:var(--b)}.st.back{background:#fff;border:1.5px solid var(--n)}
+.chat{margin:12px 0 0;display:flex;flex-direction:column;gap:6px}
+.bub{max-width:78%;padding:9px 12px;border-radius:14px;font-size:.95rem;white-space:pre-wrap;word-wrap:break-word}
+.bub.me{align-self:flex-end;background:var(--n);color:var(--b);border-bottom-right-radius:4px}
+.bub.them{align-self:flex-start;background:#fff;border:1px solid var(--ln);border-bottom-left-radius:4px}
+.say{display:flex;gap:8px;margin-top:10px}.say input{margin:0}.say .btn{padding:10px 16px}
+[hidden]{display:none!important}
+</style></head><body>
+<header class="top"><div class="in"><img src="/icon-flame-192.png?v=3" alt=""><b>NeshamaGazine Studio</b><button type="button" id="out" hidden>Sign out</button></div></header>
+<main>
+  <h1>Studio</h1>
+  <p class="lead">Send your videos to NeshamaGazine. Levi watches each one before it goes on the site.</p>
+
+  <section class="card" id="s-in">
+    <form id="f-email"><label for="em">Your email</label><input id="em" type="email" autocomplete="email" required><button class="btn" type="submit">Send me a code</button></form>
+    <form id="f-code" hidden><label for="cd">The code we emailed you</label><input id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required><button class="btn" type="submit">Sign in</button></form>
+    <p class="msg" id="m-in"></p>
+  </section>
+
+  <section id="s-desk" hidden>
+    <div class="card">
+      <form id="f-up">
+        <label for="ti">Name of the video</label><input id="ti" maxlength="90" required>
+        <label for="de">What is it about? (optional)</label><textarea id="de" rows="3" maxlength="600"></textarea>
+        <div class="drop" id="drop">Drop your video here, or click to pick it<br><small>mp4, mov or webm</small></div>
+        <input id="file" type="file" accept="video/mp4,video/quicktime,video/webm" hidden>
+        <button class="btn" type="submit" id="send">Send to Levi</button>
+        <div class="bar" hidden id="bar"><i></i></div>
+        <p class="msg" id="m-up"></p>
+      </form>
+    </div>
+    <div class="card"><label>Your videos</label><div id="list"><p>None yet.</p></div></div>
+  </section>
+</main>
+<script>
+(function(){
+  var API = 'https://neshamagazine-api.levichekroun.workers.dev', $ = function(i){ return document.getElementById(i); };
+  var tk = ''; try { tk = localStorage.getItem('ng_team_tk') || ''; } catch(e){}
+  var email = '', file = null;
+  function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function post(p, b){ return fetch(API + p, { method:'POST', headers:{ 'content-type':'application/json', authorization:'Bearer ' + tk }, body: JSON.stringify(b) }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ j.status = r.status; return j; }); }); }
+  function show(){ $('s-in').hidden = !!tk; $('s-desk').hidden = !tk; $('out').hidden = !tk; if (tk) load(); }
+  $('f-email').addEventListener('submit', function(e){ e.preventDefault(); email = $('em').value.trim().toLowerCase(); $('m-in').textContent = 'Sending…';
+    post('/team/code/send', { email: email }).then(function(j){ if (j.ok){ $('f-email').hidden = true; $('f-code').hidden = false; $('m-in').textContent = 'Check your email for the code.'; $('cd').focus(); }
+      else $('m-in').textContent = j.why === 'not on the team' ? 'That email is not on the NeshamaGazine team. Ask Levi to add you.' : j.why === 'too many' ? 'Too many tries. Wait an hour.' : 'That did not work. Try again.'; })
+      .catch(function(){ $('m-in').textContent = 'Could not connect. Try again.'; }); });
+  $('f-code').addEventListener('submit', function(e){ e.preventDefault(); $('m-in').textContent = 'Checking…';
+    post('/team/code/check', { email: email, code: $('cd').value.trim() }).then(function(j){ if (j.ok && j.ticket){ tk = j.ticket; try { localStorage.setItem('ng_team_tk', tk); } catch(x){} $('m-in').textContent = ''; show(); }
+      else $('m-in').textContent = j.why === 'wrong' ? 'Wrong code.' : j.why === 'expired' ? 'That code ran out. Start again.' : 'That did not work.'; }); });
+  $('out').addEventListener('click', function(){ tk = ''; try { localStorage.removeItem('ng_team_tk'); } catch(e){} $('f-email').hidden = false; $('f-code').hidden = true; show(); });
+  var drop = $('drop');
+  drop.addEventListener('click', function(){ $('file').click(); });
+  $('file').addEventListener('change', function(){ pick(this.files[0]); });
+  ['dragover','dragenter'].forEach(function(t){ drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.add('on'); }); });
+  ['dragleave','drop'].forEach(function(t){ drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.remove('on'); if (t === 'drop' && e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); }); });
+  function pick(f){ if (!f) return; if (!/^video\/(mp4|webm|quicktime)$/.test(f.type)){ $('m-up').textContent = 'Pick an mp4, mov or webm video.'; return; }
+    if (f.size > 95 * 1024 * 1024){ $('m-up').textContent = 'That video is too big (over 95 MB). Make it smaller and try again.'; return; }
+    file = f; drop.innerHTML = '<b>' + esc(f.name) + '</b><br><small>' + (f.size / 1048576).toFixed(1) + ' MB</small>'; $('m-up').textContent = ''; }
+  $('f-up').addEventListener('submit', function(e){ e.preventDefault(); if (!file){ $('m-up').textContent = 'Pick a video first.'; return; }
+    var x = new XMLHttpRequest(); x.open('POST', API + '/team/upload'); x.setRequestHeader('authorization', 'Bearer ' + tk); x.setRequestHeader('content-type', file.type);
+    x.setRequestHeader('x-title', encodeURIComponent($('ti').value.trim())); x.setRequestHeader('x-desc', encodeURIComponent($('de').value.trim()));
+    $('bar').hidden = false; $('send').disabled = true; $('m-up').textContent = 'Sending…';
+    x.upload.onprogress = function(ev){ if (ev.lengthComputable) $('bar').firstChild.style.width = (ev.loaded / ev.total * 100) + '%'; };
+    x.onload = function(){ $('send').disabled = false; var j = {}; try { j = JSON.parse(x.responseText); } catch(er){}
+      if (j.ok){ $('m-up').textContent = 'Sent! Levi will look at it.'; $('f-up').reset(); file = null; drop.innerHTML = 'Drop your video here, or click to pick it<br><small>mp4, mov or webm</small>'; $('bar').hidden = true; load(); }
+      else if (x.status === 401){ tk = ''; show(); } else $('m-up').textContent = 'That did not send: ' + (j.why || ('error ' + x.status)); };
+    x.onerror = function(){ $('send').disabled = false; $('m-up').textContent = 'Could not connect. Try again.'; };
+    x.send(file); });
+  function load(){ fetch(API + '/team/mine', { headers:{ authorization:'Bearer ' + tk } }).then(function(r){ if (r.status === 401){ tk = ''; show(); throw 0; } return r.json(); }).then(function(j){
+    var vs = j.videos || []; if (!vs.length){ $('list').innerHTML = '<p>None yet.</p>'; return; }
+    $('list').innerHTML = vs.map(function(v){ var st = v.status === 'live' ? '<span class="st live">On the site</span>' : v.status === 'sent back' ? '<span class="st back">Sent back</span>' : '<span class="st">Waiting for Levi</span>';
+      return '<div class="vid"><h3>' + esc(v.title) + '</h3>' + st + '<div class="chat">' + v.chat.map(function(c){ return '<div class="bub ' + (c.who === 'team' ? 'me' : 'them') + '">' + esc(c.t) + '</div>'; }).join('') + '</div>' +
+        '<form class="say" data-id="' + esc(v.id) + '"><input placeholder="Write to Levi" maxlength="1000"><button class="btn" type="submit">Send</button></form></div>'; }).join(''); }).catch(function(){}); }
+  document.addEventListener('submit', function(e){ var f = e.target.closest && e.target.closest('.say'); if (!f) return; e.preventDefault(); var i = f.querySelector('input'), t = i.value.trim(); if (!t) return; i.value = '';
+    post('/team/say', { id: f.getAttribute('data-id'), text: t }).then(load); });
+  show(); setInterval(function(){ if (tk) load(); }, 30000);
+})();
+</script>
+</body></html>
