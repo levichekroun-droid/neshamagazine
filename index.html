@@ -17174,7 +17174,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   box.querySelector('.an-no').onclick = function(){ box.hidden = true; n++; set('ng_app_news_n', String(n)); if (n < 3){ var due = Date.now() + WAIT[n - 1]; set('ng_app_news_due', String(due)); later(WAIT[n - 1]); } };
   box.querySelector('.an-go').onclick = function(){ box.hidden = true; n = 3; set('ng_app_news_n', '3'); var b = document.getElementById('nav-app'); if (b) b.click(); };
   if (n >= 3) return;
-  if (n === 0){ document.addEventListener('ng:login', function(){ later(300); }); later(5000); }
+  if (n === 0){ document.addEventListener('ng:login', function(){ later(0); }); later(5000); }
   else later((+(get('ng_app_news_due') || 0)) - Date.now());
 })();</script>
 </body>
