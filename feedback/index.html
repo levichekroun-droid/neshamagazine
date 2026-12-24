@@ -156,11 +156,10 @@ select:focus,input:focus,textarea:focus{outline:3px solid var(--navy);outline-of
     var fields = { at:{ timestampValue: new Date().toISOString() }, stars:{ integerValue: String(d.stars) }, phone:{ booleanValue: /Mobi|Android|iPhone/i.test(navigator.userAgent) }, src:{ stringValue: fromQR ? 'qr' : 'link' } };
     ['issue', 'fav', 'better', 'next', 'name', 'email'].forEach(function(k){ fields[k] = { stringValue: d[k] }; });
     var saved = fetch(DB + '/feedback?key=' + KEY, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ fields: fields }) }).then(function(r){ return r.ok; }).catch(function(){ return false; });
-    var msg = ['Issue: ' + d.issue, 'Stars: ' + d.stars + ' of 5', 'Favorite part: ' + (d.fav || '-'), 'Make it better: ' + (d.better || '-'), 'Write about next: ' + (d.next || '-'), 'Name: ' + (d.name || '(no name)'), 'Email: ' + (d.email || '-'), 'From: ' + (fromQR ? 'QR code' : 'link')].join('\n');
-    var mailed = fetch('https://api.emailjs.com/api/v1.0/email/send', { method:'POST', headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ service_id: 'service_bxqaqrf', template_id: 'template_i8llobo', user_id: 'Rx0eirUCwTvkK7CWd',
-        template_params: { to_email: 'neshamagazine@gmail.com', to_name: 'NeshamaGazine', subject: 'Feedback' + (fromQR ? ' (QR code)' : '') + ': ' + d.issue + ' (' + d.stars + ' stars)', message: msg, from_name: 'NeshamaGazine website', reply_to: d.email || '' } }) })
-      .then(function(r){ return r.ok; }).catch(function(){ return false; });
+    var mailed = fetch('https://api.web3forms.com/submit', { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
+      body: JSON.stringify({ access_key: W3, from_name: 'NeshamaGazine', subject: 'Feedback' + (fromQR ? ' (QR code)' : '') + ': ' + d.issue + ' (' + d.stars + ' stars)', name: d.name || '(no name)', email: d.email || undefined,
+        issue: d.issue, stars: d.stars + ' of 5', favorite_part: d.fav, make_better: d.better, write_about_next: d.next }) })
+      .then(function(r){ return r.json().then(function(j){ return !!(j && (j.success === true || j.success === 'true')); }); }).catch(function(){ return false; });
     Promise.all([saved, mailed]).then(function(r){
       $('send').disabled = false;
       if (r[0] || r[1]){ try { localStorage.setItem('ng_fb_last', String(Date.now())); } catch(x){} $('fb').hidden = true; $('done').hidden = false; window.scrollTo(0, 0); }

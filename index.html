@@ -4646,7 +4646,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     var f = addMore(u, { what: what, name: u.name || '(no name)', email: u.email,
       business: (u.extra || {}).business, how_they_found_us: (u.extra || {}).how_they_found_us, why_sponsor: (u.extra || {}).why_sponsor,
       shul_or_chabad_house: (u.more || {}).shul, city: (u.more || {}).city, how_to_reach_them: (u.more || {}).contact, their_message: (u.more || {}).msg, page: location.href });
-    return ejsSend(subj, f, u.email).then(function(r){ return r.ok ? r : sendFormSubmit(what, u); });
+    return sendEmailOld(what, u);
   }
   function sendEmailOld(what, u){
     if (WEB3FORMS_KEY.indexOf('PASTE_') !== 0) {
@@ -4855,10 +4855,11 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
       var biz = g('ad-biz') || '(none)', size = g('ad-size'), note = g('ad-note') || '(nothing)';
       var ask = 'Do you want to put this ad in NeshamaGazine? Reply to ' + email + ' to say yes or no.';
       go.disabled = true; amsg.textContent = 'Sending your ad...';
-      var words = ejsSend('New ad for NeshamaGazine: ' + (biz !== '(none)' ? biz : name),
-          { name: name, email: email, business: biz, ad_size: size, note: note, file: adFile.name + ' (' + kb(adFile.size) + ')',
-            question: ask + ' The ad itself comes in a second email with the file attached. If that one never arrives, ask them to email the ad to you.' }, email)
-        .then(function(r){ return !!r.ok; });
+      var words = fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ access_key: WEB3FORMS_KEY, from_name: 'NeshamaGazine', subject: 'New ad for NeshamaGazine: ' + (biz !== '(none)' ? biz : name),
+          name: name, email: email, business: biz, ad_size: size, note: note, file: adFile.name + ' (' + kb(adFile.size) + ')',
+          message: ask + ' The ad itself comes in a second email with the file attached. If that one never arrives, ask them to email the ad to you.' }) })
+        .then(function(r){ return r.json(); }).then(function(d){ return !!(d && (d.success === true || d.success === 'true')); }).catch(function(){ return false; });
       var file = postFile({ _subject: 'The ad file: ' + (biz !== '(none)' ? biz : name) + ' - NeshamaGazine', _template: 'table', _captcha: 'false', name: name, email: email, business: biz, ad_size: size, note: note, question: ask }, adFile);
       Promise.all([words, file]).then(function(r){
         go.disabled = false;
