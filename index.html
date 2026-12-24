@@ -3349,14 +3349,15 @@ html body .tape .arch img{border-radius:3px}
 
 /* ===== Owner's Panel: new look, and its own button on the left edge (only the owner sees it) ===== */
 #own-tab{display:none}
-html.ng-owner #own-tab{display:grid;place-items:center;position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:1190;width:58px;height:58px;padding:0;border:0;border-radius:50%;cursor:pointer;color:#f2d58a;background:none;transition:transform .25s ease,filter .25s}
-html.ng-owner #own-tab::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,#f2d58a 0 2deg,transparent 2deg 15deg),conic-gradient(#c9a24a,#f7e3a6,#8a6a22,#f2d58a,#c9a24a);
-  -webkit-mask:radial-gradient(circle,transparent 0 23px,#000 24px);mask:radial-gradient(circle,transparent 0 23px,#000 24px);animation:otSpin 14s linear infinite}
-html.ng-owner #own-tab::after{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3a48,#111118 60%,#050507);box-shadow:inset 0 2px 4px rgba(255,255,255,.12),inset 0 -4px 8px rgba(0,0,0,.6),0 6px 18px rgba(0,0,0,.45)}
-html.ng-owner #own-tab:hover{transform:translateY(-50%) scale(1.08);filter:drop-shadow(0 0 12px rgba(242,213,138,.6))}
-html.ng-owner #own-tab:hover::before{animation-duration:2.5s}
-#own-tab .ot-ic{position:relative;z-index:1;display:grid;place-items:center}
-#own-tab .ot-ic svg{width:24px;height:24px}
+html.ng-owner #own-tab{display:flex;flex-direction:column;align-items:center;gap:12px;position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:1190;width:46px;padding:16px 0 14px;border:0;border-radius:14px 0 0 14px;cursor:pointer;color:#f5e4cc;background:#12294a;border:1.5px solid rgba(245,228,204,.55);border-right:0;box-shadow:-6px 8px 24px rgba(10,23,41,.35);transition:width .25s ease,box-shadow .25s ease}
+html.ng-owner #own-tab::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:#f5e4cc;opacity:.35;transition:opacity .25s}
+html.ng-owner #own-tab:hover,html.ng-owner #own-tab:focus-visible{width:56px;box-shadow:-10px 10px 30px rgba(10,23,41,.45),inset 1px 0 0 rgba(245,228,204,.3);outline:none}
+html.ng-owner #own-tab:hover::before{opacity:1}
+#own-tab .ot-ic{display:block;width:24px;height:24px;background:url(/icon-flame-192.png?v=3) center/contain no-repeat;transition:transform .3s ease}
+html.ng-owner #own-tab:hover .ot-ic{transform:scale(1.15) rotate(-6deg)}
+#own-tab .ot-tx{writing-mode:vertical-rl;transform:rotate(180deg);font:800 11px/1 "Figtree",system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap}
+#own-tab .ot-grip{display:flex;flex-direction:column;gap:3px}
+#own-tab .ot-grip i{display:block;width:4px;height:4px;border-radius:50%;background:#f5e4cc;opacity:.5}
 @keyframes otSpin{to{transform:rotate(360deg)}}
 html body .ng-frozen-bar{left:16px!important;right:auto!important;bottom:16px!important;border-radius:14px!important;border:2px solid #f2c230!important;padding:8px 10px!important;gap:8px!important;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 html body .ng-frozen-bar .fzb-txt{display:none}
@@ -17135,7 +17136,7 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   window.NG_CRANE = { go: go };
 })();
 </script>
-<button type="button" id="own-tab" aria-label="Owner's Panel" title="Owner's Panel"><span class="ot-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="4" x2="5" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="19" y1="4" x2="19" y2="20"/><rect x="2.5" y="13" width="5" height="3.2" rx=".6" fill="#0d0d12"/><rect x="9.5" y="6.5" width="5" height="3.2" rx=".6" fill="#0d0d12"/><rect x="16.5" y="15" width="5" height="3.2" rx=".6" fill="#0d0d12"/></svg></span></button>
+<button type="button" id="own-tab" aria-label="Owner's Panel" title="Owner's Panel"><span class="ot-ic"></span><span class="ot-tx">Owner's Panel</span><span class="ot-grip"><i></i><i></i><i></i></span></button>
 <script>(function(){ var t = document.getElementById('own-tab'), p = document.getElementById('owner-panel'); if (!t) return;
   t.addEventListener('click', function(){ var b = document.getElementById('owner-btn'); if (b) b.click(); });
   if (p && window.MutationObserver) new MutationObserver(function(){ document.documentElement.classList.toggle('ng-panel-open', p.classList.contains('open')); }).observe(p, { attributes: true, attributeFilter: ['class'] }); })();</script>
