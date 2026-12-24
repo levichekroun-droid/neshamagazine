@@ -15690,7 +15690,7 @@ window.NG_SUB = {
   }
 
   /* ---------- the panel ---------- */
-  var tab = 'issues';
+  var tab = 'subs';
   function drawIssues(){
     var items = embedded(), h = '';
     if (!items.length) h = '<p class="s">Nothing embedded in the page any more.</p>';
@@ -17236,6 +17236,83 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   if (n === 0){ document.addEventListener('ng:login', function(){ later(0); }); later(5000); }
   else later((+(get('ng_app_news_due') || 0)) - Date.now());
 })();</script>
-<style>#finder-surprise .shf-a,#finder-surprise .shf-b{transition:transform .35s ease}#finder-surprise:hover .shf-a{transform:translateY(-1.5px)}#finder-surprise:hover .shf-b{transform:translateY(1.5px)}#finder-surprise.shf-go .shf{animation:shfGo .6s ease}@keyframes shfGo{0%{transform:none}30%{transform:scaleY(-1)}60%{transform:scaleY(1) rotate(-8deg)}100%{transform:none}}</style><script>(function(){var b=document.getElementById('finder-surprise');if(!b)return;b.addEventListener('click',function(){b.classList.remove('shf-go');void b.offsetWidth;b.classList.add('shf-go');});})();</script><div style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#b3262e;color:#fff;font:800 12px Figtree,system-ui,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:6px;pointer-events:none">PREVIEW &middot; NOT LIVE YET</div>
+<style>#finder-surprise .shf-a,#finder-surprise .shf-b{transition:transform .35s ease}#finder-surprise:hover .shf-a{transform:translateY(-1.5px)}#finder-surprise:hover .shf-b{transform:translateY(1.5px)}#finder-surprise.shf-go .shf{animation:shfGo .6s ease}@keyframes shfGo{0%{transform:none}30%{transform:scaleY(-1)}60%{transform:scaleY(1) rotate(-8deg)}100%{transform:none}}</style><script>(function(){var b=document.getElementById('finder-surprise');if(!b)return;b.addEventListener('click',function(){b.classList.remove('shf-go');void b.offsetWidth;b.classList.add('shf-go');});})();</script><style id="ng-owner-v2">
+#ng-vault nav,#ng-vault .vb>.row:first-of-type{display:none!important}
+#ng-vault .gift{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+#ng-vault .gift input{flex:1 1 220px;padding:12px 14px;border:2px solid #12294a;border-radius:12px;font:600 1rem Figtree,system-ui,sans-serif;background:#fffaf2;color:#12294a}
+#ng-vault .gift button{appearance:none;border:0;border-radius:12px;background:#12294a;color:#f5e4cc;font:800 .95rem Figtree,system-ui,sans-serif;padding:12px 18px;cursor:pointer}
+#ng-vault .gift p{flex-basis:100%;margin:0}
+#ng-vault .gift-h{margin:6px 0 8px;font:800 .78rem Figtree,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+#rd-owner-bar{display:none!important}
+#op-quick{display:grid;gap:10px;margin:12px 0 4px}
+#op-quick .oq{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:12px 14px;border:0;border-radius:16px;background:#12294a;color:#f5e4cc;cursor:pointer;text-align:left;font:700 .95rem Figtree,system-ui,sans-serif;box-shadow:0 6px 16px rgba(18,41,74,.18);transition:transform .15s}
+#op-quick .oq:hover{transform:translateY(-1px)}
+#op-quick .oq b{display:block;font-weight:800}
+#op-quick .oq small{display:block;opacity:.7;font-weight:600;font-size:.78rem;margin-top:2px}
+#op-quick .oq .tx{flex:1}
+#op-quick .sw{flex:0 0 auto;width:52px;height:30px;border-radius:999px;background:rgba(245,228,204,.25);position:relative;transition:background .2s}
+#op-quick .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#f5e4cc;transition:transform .2s}
+#op-quick .oq.on{background:#f5e4cc;color:#12294a;box-shadow:inset 0 0 0 2px #12294a,0 6px 16px rgba(18,41,74,.18)}
+#op-quick .oq.on .sw{background:#12294a}
+#op-quick .oq.on .sw::after{transform:translateX(22px)}
+#op-quick .gift-ic{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#f5e4cc;color:#12294a;font-weight:900}
+#vm .vm-groups{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 0}
+#vm .vm-groups button{appearance:none;border:1.5px solid rgba(245,228,204,.35);background:transparent;color:#f5e4cc;border-radius:999px;padding:8px 14px;font:800 .82rem Figtree,system-ui,sans-serif;cursor:pointer}
+#vm .vm-groups button.on{background:#f5e4cc;color:#12294a;border-color:#f5e4cc}
+#vm .vm-tabs [data-v].ng-hide{display:none!important}
+</style>
+<script id="ng-owner-v2-js">(function(){
+  function pkey(em){ return em.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 120); }
+  /* Gift a subscription */
+  document.addEventListener('submit', function(e){
+    if (!e.target || e.target.id !== 'gift-form') return; e.preventDefault();
+    var em = (document.getElementById('gift-em').value || '').trim().toLowerCase(), m = document.getElementById('gift-msg');
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){ m.textContent = 'That email does not look right.'; return; }
+    if (!window.NG_API || !window.NG_DB){ m.textContent = 'Sign in as the owner first.'; return; }
+    m.textContent = 'Giving…';
+    NG_API('PATCH', NG_DB + '/visitors/' + pkey(em) + '?updateMask.fieldPaths=subscriber&updateMask.fieldPaths=email', { fields: { subscriber: { booleanValue: true }, email: { stringValue: em } } }, true)
+      .then(function(){ m.textContent = 'Done. ' + em + ' is a subscriber now.'; document.getElementById('gift-em').value = ''; var b = document.querySelector('#ng-vault nav [data-v="subs"]'); setTimeout(function(){ if (b) b.click(); }, 900); })
+      .catch(function(err){ m.textContent = 'That did not work: ' + (err && err.message || 'unknown problem'); });
+  });
+  /* the two quick buttons at the top of the Owner Panel */
+  function quick(){
+    var head = document.querySelector('#owner-panel .op-head'); if (!head) return false; if (document.getElementById('op-quick')) return true;
+    var q = document.createElement('div'); q.id = 'op-quick';
+    q.innerHTML = '<button type="button" class="oq" id="oq-read"><span class="tx"><b></b><small></small></span><span class="sw"></span></button>' +
+      '<button type="button" class="oq" id="oq-gift"><span class="gift-ic">+</span><span class="tx"><b>Gift a subscription</b><small>Type an email and they get everything.</small></span></button>';
+    head.parentNode.insertBefore(q, head.nextSibling);
+    var rb = q.querySelector('#oq-read');
+    function paint(){ var on = !!(window.NG_SUB && window.NG_SUB.incognito); rb.classList.toggle('on', on);
+      rb.querySelector('b').textContent = on ? 'Reading as a subscriber' : 'Reading as a reader';
+      rb.querySelector('small').textContent = on ? 'Nothing is locked for you.' : 'You see the locks, like everyone else.'; }
+    rb.addEventListener('click', function(){ var on = !(window.NG_SUB && window.NG_SUB.incognito);
+      try { sessionStorage.setItem('ng_incognito', on ? '1' : '0'); } catch(e){}
+      if (window.NG_SUB){ window.NG_SUB.incognito = on; if (NG_SUB.refreshGames) NG_SUB.refreshGames(); if (NG_SUB.refreshIssues) NG_SUB.refreshIssues(); }
+      paint(); });
+    q.querySelector('#oq-gift').addEventListener('click', function(){ if (window.NG_VAULT_OPEN) NG_VAULT_OPEN(); });
+    paint(); setInterval(paint, 2000);
+    return true;
+  }
+  if (!quick()){ var n = 0, iv = setInterval(function(){ if (quick() || ++n > 60) clearInterval(iv); }, 500); }
+  /* the Radar: fewer buttons at once */
+  var GROUPS = [['People', ['who', 'guests', 'log', 'ban']], ['Money', ['spon', 'book', 'shul']], ['Safety', ['flag', 'alert']], ['Numbers', ['read', 'dev', 'qr']], ['Feedback', ['fb']]];
+  function radar(){
+    var nav = document.querySelector('#vm .vm-tabs'); if (!nav) return false; if (document.querySelector('#vm .vm-groups')) return true;
+    var row = document.createElement('div'); row.className = 'vm-groups';
+    function show(i){ [].forEach.call(row.children, function(b, k){ b.classList.toggle('on', k === i); });
+      [].forEach.call(nav.querySelectorAll('[data-v]'), function(b){ b.classList.toggle('ng-hide', GROUPS[i][1].indexOf(b.getAttribute('data-v')) < 0); }); }
+    GROUPS.forEach(function(g, i){ var b = document.createElement('button'); b.type = 'button'; b.textContent = g[0];
+      b.addEventListener('click', function(){ show(i); var first = nav.querySelector('[data-v="' + g[1][0] + '"]'); if (first) first.click(); }); row.appendChild(b); });
+    nav.parentNode.insertBefore(row, nav); show(0);
+    return true;
+  }
+  if (!radar()){ var n2 = 0, iv2 = setInterval(function(){ if (radar() || ++n2 > 60) clearInterval(iv2); }, 500); }
+  var vb = document.querySelector('#ng-vault .vb'), vbody = document.getElementById('vault-body');
+  if (vb && vbody && !document.getElementById('gift-form')){ var f = document.createElement('div');
+    f.innerHTML = '<form class="gift" id="gift-form"><input id="gift-em" type="email" placeholder="Their email" autocomplete="off" required><button type="submit">Give a subscription</button><p class="s" id="gift-msg"></p></form><h3 class="gift-h">Everyone</h3>';
+    while (f.firstChild) vb.insertBefore(f.firstChild, vbody); }
+  var h2 = document.querySelector('#ng-vault h2'); if (h2){ h2.textContent = 'Gift a subscription'; var sp = h2.nextElementSibling; if (sp) sp.textContent = 'Type someone\u2019s email and give them a subscription. Below is everyone, tap to switch them on or off.'; }
+})();</script>
+<div style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#b3262e;color:#fff;font:800 12px Figtree,system-ui,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:6px;pointer-events:none">PREVIEW &middot; NOT LIVE YET</div>
 </body>
 </html>
