@@ -3,42 +3,46 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Previews | NeshamaGazine</title>
 <style>
-:root{--navy:#12294a;--navy2:#1d3a63;--deep:#0a1729;--beige:#f5e4cc;--gold:#c99a45;--lgold:#e3bd72;
-      --line:rgba(245,228,204,.16);color-scheme:dark}
+:root{--n:#12294a;--b:#f5e4cc;--n2:rgba(18,41,74,.62);--ln:rgba(18,41,74,.18);color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;min-height:100dvh;background:radial-gradient(120% 90% at 50% 0%,#1d3a63 0%,#0a1729 62%);
-  color:var(--beige);font-family:Figtree,"Segoe UI",system-ui,-apple-system,sans-serif;
-  display:flex;align-items:center;justify-content:center;
-  padding:32px max(16px,env(safe-area-inset-left,0px))}
-.card{width:100%;max-width:620px;background:rgba(18,41,74,.72);border:1.5px solid var(--line);
-  border-radius:16px;padding:30px 26px;backdrop-filter:blur(10px)}
-h1{margin:0 0 4px;font:800 clamp(1.6rem,5vw,2.3rem)/1.1 Georgia,serif}
-h1 span{display:block;color:var(--lgold);font:800 .54em/1 inherit;letter-spacing:.24em;
-  text-transform:uppercase;margin-bottom:9px;font-family:Figtree,sans-serif}
-p.s{margin:0 0 22px;font:500 .94rem/1.55 inherit;opacity:.74}
-label{display:block;margin-bottom:13px;font:800 .7rem/1 inherit;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--lgold)}
-input{width:100%;margin-top:7px;padding:13px 14px;border-radius:9px;border:1.5px solid var(--line);
-  background:rgba(10,23,41,.6);color:var(--beige);font:600 1rem/1.2 inherit;
-  letter-spacing:0;text-transform:none}
-input:focus{outline:0;border-color:var(--lgold)}
-button{appearance:none;border:0;border-radius:8px;background:var(--lgold);color:var(--navy);
-  font:800 1rem/1 inherit;padding:14px 30px;cursor:pointer}
-.msg{margin-top:14px;font:700 .82rem/1.4 inherit;color:#ff9c8e;min-height:1.2em}
-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-li a{display:flex;align-items:center;gap:12px;padding:15px 17px;border-radius:11px;
-  background:rgba(245,228,204,.05);border:1px solid var(--line);color:var(--beige);
-  text-decoration:none;font:800 1rem/1.2 inherit}
-li a:hover{border-color:var(--lgold);background:rgba(227,189,114,.1)}
-li a em{flex:1;font:500 .82rem/1.35 inherit;font-style:normal;opacity:.66}
-li a b{flex:0 0 auto;font:800 .62rem/1 inherit;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--navy);background:var(--lgold);padding:5px 8px;border-radius:5px}
-.out{margin-top:20px;background:transparent;color:var(--beige);border:1px solid var(--line)}
-.hint{margin-top:16px;font:500 .78rem/1.5 inherit;opacity:.55}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--b);color:var(--n)}
+body{font:500 16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100dvh}
+.top{background:var(--n);color:var(--b);padding:14px max(20px,env(safe-area-inset-left,0px))}
+.top .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top img{width:30px;height:30px}
+.top strong{font:700 1.05rem/1 Georgia,serif;letter-spacing:.02em}
+.top small{margin-left:auto;font:700 .68rem/1 inherit;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+main{max-width:1080px;margin:0 auto;padding:56px max(20px,env(safe-area-inset-left,0px)) 80px}
+.kick{font:700 .72rem/1 inherit;letter-spacing:.2em;text-transform:uppercase;color:var(--n2)}
+h1{margin:12px 0 10px;font:700 clamp(2.4rem,7vw,4.4rem)/1 Georgia,serif;letter-spacing:-.01em}
+#lead{margin:0 0 40px;max-width:520px;font-size:1.05rem;color:var(--n2)}
+form{max-width:380px;display:flex;flex-direction:column;gap:14px}
+label{font:700 .7rem/1 inherit;letter-spacing:.14em;text-transform:uppercase;color:var(--n2)}
+input{display:block;width:100%;margin-top:8px;padding:14px;border:1.5px solid var(--ln);border-radius:4px;background:transparent;color:var(--n);font:600 1rem/1.2 inherit}
+input:focus{outline:0;border-color:var(--n)}
+button{appearance:none;border:0;border-radius:4px;background:var(--n);color:var(--b);font:700 1rem/1 inherit;padding:15px 28px;cursor:pointer;align-self:flex-start}
+.msg{font:700 .85rem/1.4 inherit;min-height:1.2em}
+#items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;counter-reset:c}
+#items li{counter-increment:c;min-width:0}
+#items a{position:relative;display:flex;flex-direction:column;height:100%;padding:24px 22px 22px;border:1.5px solid var(--n);border-radius:6px;color:var(--n);text-decoration:none;transition:background .2s,color .2s}
+#items a::before{content:counter(c,decimal-leading-zero);font:700 .74rem/1 inherit;letter-spacing:.12em;opacity:.55;margin-bottom:18px}
+#items a:hover{background:var(--n);color:var(--b)}
+#items .t{font:700 1.45rem/1.15 Georgia,serif;margin-bottom:10px}
+#items em{font-style:normal;font-size:.9rem;line-height:1.5;opacity:.75;flex:1}
+#items b{position:absolute;top:20px;right:20px;font:700 .62rem/1 inherit;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid currentColor;padding:5px 8px;border-radius:3px}
+#items li:first-child{grid-column:1/-1}
+#items li:first-child a{background:var(--n);color:var(--b)}
+#items li:first-child a:hover{background:#0c1d36}
+#items li:first-child .t{font-size:clamp(1.8rem,4vw,2.4rem)}
+.hint{margin-top:24px;font-size:.82rem;color:var(--n2)}
+.out{margin-top:40px;background:transparent;color:var(--n);border:1.5px solid var(--n)}
 </style></head><body>
-<div class="card">
-  <h1><span>NeshamaGazine</span>Previews</h1>
-  <p class="s" id="lead">Everything we are building, before it goes on the website. Only you can open this.</p>
+<header class="top"><div class="in"><img src="/icon-secret-192.png" alt=""><strong>NeshamaGazine</strong><small>Owner only</small></div></header>
+<main>
+  <div class="kick">Behind the scenes</div>
+  <h1>Previews</h1>
+  <p id="lead">Everything we are building, before it goes on the website. Only you can open this.</p>
 
   <form id="gate">
     <label>Your email<input id="em" type="email" autocomplete="off" required></label>
@@ -52,7 +56,7 @@ li a b{flex:0 0 auto;font:800 .62rem/1 inherit;letter-spacing:.14em;text-transfo
     <p class="hint" id="hint" hidden></p>
     <button type="button" class="out" id="out">Sign out</button>
   </div>
-</div>
+</main>
 <script>
 (function(){
   'use strict';
@@ -133,8 +137,8 @@ li a b{flex:0 0 auto;font:800 .62rem/1 inherit;letter-spacing:.14em;text-transfo
     gate.hidden=true; list.hidden=false;
     document.getElementById('lead').textContent='Everything we are building, before it goes on the website.';
     items.innerHTML=rows.map(function(r){
-      return '<li><a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+
-        esc(r.title)+'<em>'+esc(r.note)+'</em>'+(r.tag?'<b>'+esc(r.tag)+'</b>':'')+'</a></li>'; }).join('');
+      return '<li><a href="'+esc(r.url)+'" target="_blank" rel="noopener"><span class="t">'+
+        esc(r.title)+'</span><em>'+esc(r.note)+'</em>'+(r.tag?'<b>'+esc(r.tag)+'</b>':'')+'</a></li>'; }).join('');
     if(!dbOk){
       hint.hidden=false;
       hint.textContent='Showing the previews that ship with the site. To keep extra ones in the '+

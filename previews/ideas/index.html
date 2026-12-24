@@ -3,44 +3,57 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Design talk | NeshamaGazine</title>
 <style>
-:root{--navy:#12294a;--deep:#0a1729;--beige:#f5e4cc;--lgold:#e3bd72;--line:rgba(245,228,204,.16);color-scheme:dark}
+:root{--n:#12294a;--b:#f5e4cc;--n2:rgba(18,41,74,.62);--ln:rgba(18,41,74,.18);color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;min-height:100dvh;background:radial-gradient(120% 90% at 50% 0%,#1d3a63 0%,#0a1729 62%);
-  color:var(--beige);font-family:Figtree,"Segoe UI",system-ui,-apple-system,sans-serif;
-  padding:40px max(16px,env(safe-area-inset-left,0px)) 60px max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:680px;margin:0 auto}
-a.back{color:var(--beige);opacity:.6;text-decoration:none;font:700 .82rem/1 inherit}
-a.back:hover{opacity:1}
-h1{margin:18px 0 6px;font:800 clamp(1.7rem,5vw,2.4rem)/1.1 Georgia,serif}
-h1 span{display:block;color:var(--lgold);font:800 .5em/1 Figtree,sans-serif;letter-spacing:.24em;text-transform:uppercase;margin-bottom:10px}
-p.s{margin:0 0 28px;font:500 .95rem/1.55 inherit;opacity:.74}
-h2{margin:34px 0 12px;font:800 .72rem/1 inherit;letter-spacing:.16em;text-transform:uppercase;color:var(--lgold)}
-ol,ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-li{padding:16px 18px;border-radius:11px;background:rgba(245,228,204,.05);border:1px solid var(--line)}
-li b{display:block;font:800 1.02rem/1.3 inherit;margin-bottom:5px}
-li span{display:block;font:500 .88rem/1.5 inherit;opacity:.74}
-li i{font-style:normal;display:inline-block;margin-top:9px;font:800 .6rem/1 inherit;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);background:var(--lgold);padding:5px 8px;border-radius:5px}
-.big{padding:20px 20px;border-radius:12px;border:1.5px solid var(--lgold);background:rgba(227,189,114,.08);font:600 1rem/1.55 inherit}
-</style></head><body><div class="wrap">
-<a class="back" href="/previews/">&larr; Previews</a>
-<h1><span>NeshamaGazine</span>Design talk</h1>
-<p class="s">What we talked about for making the website look better. Just ideas. Nothing here is built yet.</p>
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--b);color:var(--n)}
+body{font:500 16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+.top{background:var(--n);color:var(--b);padding:14px max(20px,env(safe-area-inset-left,0px))}
+.top .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top img{width:30px;height:30px}
+.top strong{font:700 1.05rem/1 Georgia,serif}
+.top a{margin-left:auto;color:var(--b);opacity:.75;text-decoration:none;font:700 .7rem/1 inherit;letter-spacing:.16em;text-transform:uppercase}
+.top a:hover{opacity:1}
+main{max-width:1080px;margin:0 auto;padding:56px max(20px,env(safe-area-inset-left,0px)) 90px}
+.kick{font:700 .72rem/1 inherit;letter-spacing:.2em;text-transform:uppercase;color:var(--n2)}
+h1{margin:12px 0 10px;font:700 clamp(2.4rem,7vw,4.4rem)/1 Georgia,serif}
+.lead{margin:0 0 44px;max-width:520px;font-size:1.05rem;color:var(--n2)}
+.quote{background:var(--n);color:var(--b);border-radius:6px;padding:clamp(26px,5vw,44px);font:700 clamp(1.35rem,3.4vw,2rem)/1.3 Georgia,serif;text-wrap:balance}
+h2{margin:64px 0 20px;padding-bottom:12px;border-bottom:1.5px solid var(--n);font:700 .74rem/1 inherit;letter-spacing:.2em;text-transform:uppercase}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:72px 1fr;gap:18px;padding:22px 0;border-bottom:1px solid var(--ln)}
+.row .num{font:700 2.2rem/1 Georgia,serif;opacity:.35}
+.row h3{margin:0 0 6px;font:700 1.35rem/1.2 Georgia,serif}
+.row p{margin:0;max-width:600px;color:var(--n2)}
+.tag{display:inline-block;margin-top:10px;font:700 .62rem/1 inherit;letter-spacing:.14em;text-transform:uppercase;background:var(--n);color:var(--b);padding:5px 8px;border-radius:3px}
+.later{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.later div{border:1.5px solid var(--n);border-radius:6px;padding:20px}
+.later h3{margin:0 0 6px;font:700 1.15rem/1.2 Georgia,serif}
+.later p{margin:0;font-size:.92rem;color:var(--n2)}
+@media (max-width:520px){.row{grid-template-columns:48px 1fr}.row .num{font-size:1.6rem}}
+</style></head><body>
+<header class="top"><div class="in"><img src="/icon-secret-192.png" alt=""><strong>NeshamaGazine</strong><a href="/previews/">Previews</a></div></header>
+<main>
+  <div class="kick">Ideas, nothing built yet</div>
+  <h1>Design talk</h1>
+  <p class="lead">What we talked about for making the website look better.</p>
 
-<div class="big">The main idea: award-winning websites use less. One strong idea instead of ten, and every choice looks like a person with taste made it.</div>
+  <div class="quote">Award-winning websites use less. One strong idea instead of ten, and every choice looks like a person with taste made it.</div>
 
-<h2>To make the website award-winning</h2>
-<ol>
-<li><b>1. Cut the clutter</b><span>The home page has too many things fighting for attention. Keep the newest issue up top, the belt, the games and joining. Move everything else lower or onto its own page.</span><i>Most important</i></li>
-<li><b>2. One font family, one spacing system</b><span>Right now it feels a bit patched together. That's the "Claude look." The same type and the same gaps everywhere fixes it.</span></li>
-<li><b>3. Real art everywhere</b><span>Your covers, Avraham's comic panels, the real Shimi and Mimi. No plain icons and no emojis.</span></li>
-<li><b>4. Motion with a reason</b><span>One great moment, like the claw grabbing an issue, instead of lots of little things moving.</span></li>
-<li><b>5. Speed</b><span>It should open right away on a phone.</span></li>
-</ol>
+  <h2>To make the website award-winning</h2>
+  <div class="rows">
+    <div class="row"><div class="num">01</div><div><h3>Cut the clutter</h3><p>The home page has too many things fighting for attention. Keep the newest issue up top, the belt, the games and joining. Move everything else lower or onto its own page.</p><span class="tag">Most important</span></div></div>
+    <div class="row"><div class="num">02</div><div><h3>One font family, one spacing system</h3><p>Right now it feels a bit patched together. That's the "Claude look." The same type and the same gaps everywhere fixes it.</p></div></div>
+    <div class="row"><div class="num">03</div><div><h3>Real art everywhere</h3><p>Your covers, Avraham's comic panels, the real Shimi and Mimi. No plain icons and no emojis.</p></div></div>
+    <div class="row"><div class="num">04</div><div><h3>Motion with a reason</h3><p>One great moment, like the claw grabbing an issue, instead of lots of little things moving.</p></div></div>
+    <div class="row"><div class="num">05</div><div><h3>Speed</h3><p>It should open right away on a phone.</p></div></div>
+  </div>
 
-<h2>Ideas saved for later</h2>
-<ul>
-<li><b>How NeshamaGazine changed</b><span>From how it started to how it is now.</span></li>
-<li><b>Kids club member cards</b><span>Cards for The Neshama Circle members.</span></li>
-<li><b>Something for Chanukah instead of the belt</b><span>It has to actually do something. Still choosing.</span></li>
-</ul>
-</div></body></html>
+  <h2>Saved for later</h2>
+  <div class="later">
+    <div><h3>How NeshamaGazine changed</h3><p>From how it started to how it is now.</p></div>
+    <div><h3>Kids club member cards</h3><p>Cards for The Neshama Circle members.</p></div>
+    <div><h3>Chanukah instead of the belt</h3><p>It has to actually do something. Still choosing.</p></div>
+  </div>
+</main>
+</body></html>
