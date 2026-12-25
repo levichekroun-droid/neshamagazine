@@ -107,7 +107,7 @@ body.touch #pad{display:grid}
   function wall(x, y){ if (y === 9 && (x < 0 || x >= W)) return false; if (x < 0 || y < 0 || x >= W || y >= H) return true; return grid[y][x] === '#' || grid[y][x] === '-'; }
   function wallG(x, y){ if (y >= 0 && y < H && x >= 0 && x < W && grid[y][x] === '-') return false; return wall(x, y); }
   function reset(full){ if (full){ grid = MAP.map(function(r){ return r.replace('P', ' ').split(''); }); dots = 0; grid.forEach(function(r){ r.forEach(function(c){ if (c === '.' || c === 'O') dots++; }); }); }
-    pl = { x: 9, y: 15, px: 9, py: 15, t: 1, roll: 0 }; dir = { x: -1, y: 0 }; want = { x: -1, y: 0 };
+    pl = { x: 9, y: 15, px: 9, py: 15, t: 1, roll: 0 }; dir = { x: 0, y: 0 }; want = { x: 0, y: 0 };
     var kinds = ['bagel', 'bread', 'pretzel', 'donut'], homes = [[9, 9], [8, 9], [10, 9], [9, 7]];
     ghosts = homes.map(function(h, i){ return { x: h[0], y: h[1], px: h[0], py: h[1], t: 1, dir: { x: 0, y: -1 }, kind: kinds[i], out: i * 2.5 + .5, scared: 0, eaten: false }; }); power = 0; }
   function startLevel(){ reset(true); clock = Math.max(70, 110 - level * 6); rising = false; spoon = null; afi = null; crumbs = [];
@@ -136,9 +136,10 @@ body.touch #pad{display:grid}
     var cl = document.getElementById('clk'), mins = Math.max(0, clock / (Math.max(70, 110 - level * 6)) * 18); cl.textContent = rising ? 'RISING!' : (Math.floor(mins) + ':' + String(Math.floor((mins % 1) * 60)).padStart(2, '0')); cl.classList.toggle('hot', rising || mins < 3);
     if (!spoon && clock < 60 && clock > 59 && !spoon) spoon = { x: 9, y: 13, t: 9 };
     if (spoon){ spoon.t -= dt; if (spoon.t <= 0) spoon = null; }
-    var spP = 7.4 + level * .25, spG = (5.4 + level * .4) * (rising ? 1.3 : 1);
+    var spP = 5.2 + Math.min(level, 8) * .18, spG = (3.9 + Math.min(level, 8) * .3) * (rising ? 1.3 : 1);
     /* turn around right away, mid-tile */
     if (want.x === -dir.x && want.y === -dir.y && (dir.x || dir.y) && pl.t < 1){ var ox = pl.x, oy = pl.y; pl.x = pl.px; pl.y = pl.py; pl.px = ox; pl.py = oy; pl.t = 1 - pl.t; dir = { x: want.x, y: want.y }; }
+    if ((want.x || want.y) && (want.x !== dir.x || want.y !== dir.y) && !(want.x === -dir.x && want.y === -dir.y) && pl.t < .3 && (pl.x !== pl.px || pl.y !== pl.py) && !wall(pl.px + want.x, pl.py + want.y)){ pl.x = pl.px; pl.y = pl.py; pl.t = 1; }
     pl.t += dt * spP; pl.roll += dt * spP * (dir.x || dir.y ? 1 : 0);
     if (pl.t >= 1){ pl.t = 0; pl.px = pl.x; pl.py = pl.y;
       if ((want.x || want.y) && !wall(pl.x + want.x, pl.y + want.y)) dir = { x: want.x, y: want.y };
@@ -228,9 +229,9 @@ body.touch #pad{display:grid}
   document.addEventListener('keydown', function(e){ var k = K[(e.key || '').toLowerCase()] || K[(e.code || '').toLowerCase()]; if (k){ e.preventDefault(); setWant(k[0], k[1]); }
     if ((e.key === 'Enter' || e.key === ' ') && !document.getElementById('ov').hidden){ e.preventDefault(); document.getElementById('go').click(); } }, true);
   document.querySelectorAll('#pad button').forEach(function(b){ b.addEventListener('pointerdown', function(e){ e.preventDefault(); var d = b.dataset.d.split(','); setWant(+d[0], +d[1]); }); });
-  var sx = 0, sy = 0, sw = false; cv.addEventListener('pointerdown', function(e){ sx = e.clientX; sy = e.clientY; sw = true; try { window.focus(); } catch(er){} });
-  addEventListener('pointermove', function(e){ if (!sw) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return; if (Math.abs(dx) > Math.abs(dy)) setWant(dx > 0 ? 1 : -1, 0); else setWant(0, dy > 0 ? 1 : -1); sx = e.clientX; sy = e.clientY; });
-  addEventListener('pointerup', function(){ sw = false; });
+  var sx = 0, sy = 0, sw = false; cv.addEventListener('pointerdown', function(e){ if (e.pointerType === 'mouse') { try { window.focus(); } catch(er){} return; } sx = e.clientX; sy = e.clientY; sw = true; try { window.focus(); } catch(er){} });
+  addEventListener('pointermove', function(e){ if (!sw || e.pointerType === 'mouse') return; var dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return; if (Math.abs(dx) > Math.abs(dy)) setWant(dx > 0 ? 1 : -1, 0); else setWant(0, dy > 0 ? 1 : -1); sx = e.clientX; sy = e.clientY; });
+  addEventListener('pointerup', function(){ sw = false; }); addEventListener('pointercancel', function(){ sw = false; }); addEventListener('blur', function(){ sw = false; });
   var A = null; function ac(){ try { A = A || new (window.AudioContext || window.webkitAudioContext)(); if (A.state === 'suspended') A.resume(); } catch(e){} return A; }
   function snd(f, d, type){ var a = ac(); if (!a) return; try { var o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(.04, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d); } catch(e){} }
   function crunch(){ var a = ac(); if (!a) return; try { var n = Math.floor(a.sampleRate * .05), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (var i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2) * (Math.random() < .3 ? 1 : .3);
