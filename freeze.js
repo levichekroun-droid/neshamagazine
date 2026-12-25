@@ -58,7 +58,7 @@
       '<div id="ng-fz-gears">' + GEARS + '</div>' +
       '<p class="k"><i></i>New things on the way</p>' +
       '<h2 id="ng-fz-msg"></h2>' +
-      '<p class="s">This page comes back by itself when it's ready.</p>' +
+      '<p class="s">This page comes back by itself when it\'s ready.</p>' +
       '<a class="h" href="/">Back to NeshamaGazine</a>';
     document.body.appendChild(w);
 

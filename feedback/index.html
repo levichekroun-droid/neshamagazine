@@ -56,6 +56,22 @@ select:focus,input:focus,textarea:focus{outline:3px solid var(--navy);outline-of
 .done p{margin:0 auto 22px;max-width:40ch}
 .done a{display:inline-block;background:var(--navy);color:var(--beige);text-decoration:none;font-weight:800;padding:14px 26px}
 .done[hidden],form[hidden]{display:none}
+form{border-radius:18px;background:#fffaf2;box-shadow:0 14px 40px rgba(18,41,74,.12)}
+select,input,textarea{border-radius:12px;background:#fff}
+.send{border-radius:14px;transition:transform .15s}
+.send:hover{transform:translateY(-2px)}
+.done{border-radius:18px;background:#fffaf2}
+.done a{border-radius:12px}
+.topics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.topics button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--navy);border-radius:14px;background:#fff;color:var(--navy);padding:12px 14px;cursor:pointer;font:inherit;transition:transform .15s,background .2s}
+.topics button b{font:800 1rem "Figtree",system-ui,sans-serif}
+.topics button small{font-size:.8rem;opacity:.7}
+.topics button:hover{transform:translateY(-2px)}
+.topics button.on{background:var(--navy);color:var(--beige)}
+.q[hidden]{display:none}
+.stars button.on{animation:starPop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes starPop{50%{transform:scale(1.25) rotate(-8deg)}}
+@media (max-width:520px){.topics{grid-template-columns:1fr}}
 .foot{max-width:640px;margin:0 auto;padding:0 0 30px;font-size:.85rem;opacity:.75}
 @media (max-width:520px){form{padding:20px 16px 22px}.two{grid-template-columns:1fr}.stars button{width:44px;height:44px}}
 </style>
@@ -69,10 +85,23 @@ select:focus,input:focus,textarea:focus{outline:3px solid var(--navy);outline-of
 <main>
   <p class="kick">Your feedback</p>
   <h1>What did you think of NeshamaGazine?</h1>
-  <p class="lead">You just read our magazine. Tell us what you liked and what we should make better. The whole team reads every answer.</p>
+  <p class="lead">The magazine, the games or the website: tell us what you liked and what we should make better. The whole team reads every answer.</p>
 
   <form id="fb" novalidate>
-    <label class="q"><span>Which issue did you read?</span>
+    <fieldset class="q"><legend>What is your feedback about?</legend>
+      <div class="topics" id="topics" role="radiogroup">
+        <button type="button" role="radio" data-t="mag" class="on" aria-checked="true"><b>The magazine</b><small>An issue you read</small></button>
+        <button type="button" role="radio" data-t="games" aria-checked="false"><b>The games</b><small>A game you played</small></button>
+        <button type="button" role="radio" data-t="site" aria-checked="false"><b>The website</b><small>Anything else</small></button>
+      </div>
+    </fieldset>
+    <label class="q" id="game-q" hidden><span>Which game did you play?</span>
+      <select id="game">
+        <option>Shimi &amp; Mimi Runner</option><option>NeshamaGazine Run</option><option>NeshamaGazine Crush</option><option>Robo Claw</option>
+        <option>Magazine Tower</option><option>Press Room</option><option>Night Watch</option><option>Robo Rush 3D</option><option value="Not sure">I'm not sure</option>
+      </select>
+    </label>
+    <label class="q" id="issue-q"><span>Which issue did you read?</span>
       <select id="issue">
         <option value="Issue 15 Chanukah">Issue 15 Chanukah</option>
         <option value="Issue 13 Bereishis">Issue 13 Bereishis</option>
@@ -89,18 +118,18 @@ select:focus,input:focus,textarea:focus{outline:3px solid var(--navy);outline-of
       </select>
     </label>
 
-    <fieldset class="q"><legend>How many stars do you give it?</legend>
+    <fieldset class="q"><legend id="stars-l">How many stars do you give it?</legend>
       <div class="stars" id="stars" role="radiogroup" aria-label="Stars"></div>
       <p class="face" id="face" aria-live="polite"></p>
     </fieldset>
 
-    <label class="q"><span>What was your favorite part?</span>
+    <label class="q"><span id="fav-l">What was your favorite part?</span>
       <textarea id="fav" maxlength="1000" placeholder="The spy story, the comic, the riddle…"></textarea></label>
 
-    <label class="q"><span>What should we make better?</span>
+    <label class="q"><span id="better-l">What should we make better?</span>
       <textarea id="better" maxlength="1000" placeholder="Anything that was boring, confusing or too short"></textarea></label>
 
-    <label class="q"><span>What should we write about next? <small>(you can skip this)</small></span>
+    <label class="q"><span><span id="next-l">What should we write about next?</span> <small>(you can skip this)</small></span>
       <input id="next" maxlength="200" placeholder="A hero, a story, a holiday…"></label>
 
     <div class="two">
@@ -142,6 +171,15 @@ select:focus,input:focus,textarea:focus{outline:3px solid var(--navy);outline-of
     fetch(DB + '/qr_scans?key=' + KEY, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ fields:{ page:{ stringValue:'feedback' }, at:{ timestampValue: new Date().toISOString() }, phone:{ booleanValue: /Mobi|Android|iPhone/i.test(navigator.userAgent) } } }) }).catch(function(){}); } } catch(x){}
   if (q){ [].some.call($('issue').options, function(o){ if (o.value.toLowerCase().indexOf(String(q).toLowerCase()) > -1){ $('issue').value = o.value; return true; } }); }
 
+  var about = 'mag', TXT = {
+    mag: ['How many stars do you give it?', 'What was your favorite part?', 'What should we make better?', 'What should we write about next?', 'The spy story, the comic, the riddle…'],
+    games: ['How many stars do you give the game?', 'What did you like in the game?', 'What should we fix or add?', 'What game should we make next?', 'The levels, the music, the characters…'],
+    site: ['How many stars do you give the website?', 'What do you like on the website?', 'What should we make better?', 'What should we add next?', 'The belt, the search, the sign in…'] };
+  function setAbout(t){ about = t; [].forEach.call($('topics').children, function(b){ var on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    $('issue-q').hidden = t !== 'mag'; $('game-q').hidden = t !== 'games';
+    var x = TXT[t]; $('stars-l').textContent = x[0]; $('fav-l').textContent = x[1]; $('better-l').textContent = x[2]; $('next-l').textContent = x[3]; $('fav').placeholder = x[4]; }
+  $('topics').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) setAbout(b.dataset.t); });
+  if (params.get('about') === 'games' || params.get('game')){ setAbout('games'); var gq = params.get('game'); if (gq) [].some.call($('game').options, function(o){ if (o.text.toLowerCase().indexOf(gq.toLowerCase()) > -1){ $('game').value = o.value; return true; } }); }
   function clean(v, n){ return String(v || '').replace(/[<>]/g, '').trim().slice(0, n); }
   $('fb').addEventListener('submit', function(e){
     e.preventDefault();
@@ -149,7 +187,8 @@ select:focus,input:focus,textarea:focus{outline:3px solid var(--navy);outline-of
     if ($('website').value) return;   // a robot filled the hidden box
     var last = 0; try { last = +localStorage.getItem('ng_fb_last') || 0; } catch(x){}
     if (Date.now() - last < 60000){ m.textContent = 'Thanks! Wait one minute before you send another one.'; return; }
-    var d = { issue: clean($('issue').value, 80), stars: stars, fav: clean($('fav').value, 1000), better: clean($('better').value, 1000), next: clean($('next').value, 200), name: clean($('name').value, 40), email: clean($('email').value, 120) };
+    var what = about === 'games' ? 'Game: ' + $('game').value : about === 'site' ? 'The website' : $('issue').value;
+    var d = { issue: clean(what, 80), stars: stars, fav: clean($('fav').value, 1000), better: clean($('better').value, 1000), next: clean($('next').value, 200), name: clean($('name').value, 40), email: clean($('email').value, 120) };
     if (!stars && !d.fav && !d.better && !d.next){ m.textContent = 'Pick some stars or write something first.'; return; }
     if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){ m.textContent = 'That email does not look right.'; $('email').focus(); return; }
     $('send').disabled = true; m.textContent = 'Sending…';
