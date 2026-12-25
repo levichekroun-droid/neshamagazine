@@ -4002,6 +4002,58 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 .bk-msg{margin:10px 0 0;min-height:1.2em;font:700 .92rem "Figtree",system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.rc,.rc-fill,.bk-slot,.spw{transition:none}}
 </style>
+<section class="sec ng-plain" id="vote-next" aria-label="What should we build next">
+  <div class="vn">
+    <p class="vn-k">YOU DECIDE</p>
+    <h2>What should we build next?</h2>
+    <p class="vn-lead">Pick one. The idea with the most votes is what the NeshamaGazine team builds next.</p>
+    <div class="vn-opts" id="vn-opts">
+      <button type="button" data-v="Race your friends online"><b>Race your friends online</b><span>Send a link and race a friend live in NeshamaGazine Run.</span></button>
+      <button type="button" data-v="Your own NeshamaGazine pet"><b>Your own NeshamaGazine pet</b><span>It grows when you read and play. Dress it up with your coins.</span></button>
+      <button type="button" data-v="A secret room"><b>A secret room</b><span>A hidden page that opens only with a code hidden in each issue.</span></button>
+      <button type="button" data-v="Make your own game level"><b>Make your own game level</b><span>Build a Shimi Runner level. The best ones go in the real game.</span></button>
+    </div>
+    <div class="vn-own"><input id="vn-idea" maxlength="200" placeholder="Or write your own idea"><button type="button" id="vn-send">Send my idea</button></div>
+    <p class="vn-msg" id="vn-msg" role="status"></p>
+  </div>
+</section>
+<style id="vn-css">
+#vote-next .vn{max-width:900px;margin:0 auto;text-align:center;padding-block:10px 20px}
+#vote-next .vn-k{margin:0;font:800 .78rem Figtree,system-ui,sans-serif;letter-spacing:.26em;color:#7a5a1c}
+#vote-next h2{margin:6px 0 6px;font:800 clamp(1.9rem,5.5vw,2.8rem)/1.05 Georgia,serif;color:#12294a}
+#vote-next .vn-lead{margin:0 auto 18px;max-width:48ch;color:#3a4a63}
+#vote-next .vn-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;text-align:left}
+#vote-next .vn-opts button{appearance:none;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:3px solid #12294a;border-bottom-width:7px;border-radius:16px;background:#fffaf2;color:#12294a;font:inherit;transition:transform .15s,background .2s}
+#vote-next .vn-opts button:hover{transform:translateY(-3px)}
+#vote-next .vn-opts button b{font:800 1.08rem Figtree,system-ui,sans-serif}
+#vote-next .vn-opts button span{font-size:.9rem;opacity:.8}
+#vote-next .vn-opts button.on{background:#12294a;color:#f5e4cc}
+#vote-next .vn-opts[data-done] button:not(.on){opacity:.5}
+#vote-next .vn-own{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#vote-next .vn-own input{flex:1 1 240px;min-width:0;padding:12px 14px;border:2px solid #12294a;border-radius:12px;font:600 1rem Figtree,system-ui,sans-serif;background:#fff;color:#12294a}
+#vote-next .vn-own button{appearance:none;border:0;border-radius:12px;background:#12294a;color:#f5e4cc;font:800 1rem Figtree,system-ui,sans-serif;padding:12px 18px;cursor:pointer}
+#vote-next .vn-msg{min-height:1.4em;font-weight:800;color:#12294a;margin:10px 0 0}
+@media (max-width:620px){#vote-next .vn-opts{grid-template-columns:1fr}}
+</style>
+<script id="vn-js">(function(){
+  var KEY = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', DB = 'https://firestore.googleapis.com/v1/projects/neshamagazine/databases/(default)/documents';
+  var box = document.getElementById('vn-opts'), msg = document.getElementById('vn-msg'); if (!box) return;
+  function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function who(){ try { var r = JSON.parse(get('ng_reader_v') || 'null'); return r || {}; } catch(e){ return {}; } }
+  function save(choice, idea){ var w = who(), f = { at: { timestampValue: new Date().toISOString() }, stars: { integerValue: '0' }, src: { stringValue: 'vote' },
+      issue: { stringValue: 'Vote: what to build next' }, next: { stringValue: choice || '' }, fav: { stringValue: idea || '' }, better: { stringValue: '' }, name: { stringValue: String(w.name || '').slice(0, 40) }, email: { stringValue: String(w.email || '').slice(0, 120) },
+      phone: { booleanValue: /Mobi|Android|iPhone/i.test(navigator.userAgent) } };
+    return fetch(DB + '/feedback?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: f }) }).then(function(r){ return r.ok; }, function(){ return false; }); }
+  function mark(v){ [].forEach.call(box.children, function(b){ b.classList.toggle('on', b.getAttribute('data-v') === v); }); box.setAttribute('data-done', '1'); }
+  var mine = get('ng_vote_next'); if (mine){ mark(mine); msg.textContent = 'You voted for: ' + mine + '. Thank you!'; }
+  box.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; var v = b.getAttribute('data-v');
+    if (get('ng_vote_next')){ msg.textContent = 'You already voted. Thank you!'; return; }
+    mark(v); msg.textContent = 'Sending your vote…'; save(v, '').then(function(ok){ if (ok){ set('ng_vote_next', v); msg.textContent = 'Your vote is in: ' + v + '. Thank you!'; } else { box.removeAttribute('data-done'); mark(''); msg.textContent = 'That did not send. Try again.'; } }); });
+  document.getElementById('vn-send').addEventListener('click', function(){ var i = document.getElementById('vn-idea'), t = i.value.replace(/[<>]/g, '').trim();
+    if (t.length < 4){ msg.textContent = 'Write your idea first.'; return; } if (Date.now() - (+get('ng_vote_idea_at') || 0) < 60000){ msg.textContent = 'Thanks! Wait a minute before sending another idea.'; return; }
+    msg.textContent = 'Sending…'; save('', t).then(function(ok){ if (ok){ set('ng_vote_idea_at', String(Date.now())); i.value = ''; msg.textContent = 'Got it! The team will read your idea.'; } else msg.textContent = 'That did not send. Try again.'; }); });
+})();</script>
 <section class="sec ng-plain sa" id="sponsor">
     <div class="sa-hero">
       <div class="sa-hero-in">
