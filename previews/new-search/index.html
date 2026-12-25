@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798233551';
+window.NG_BUILD = '1798233720';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -18947,6 +18947,72 @@ html.ng-bc-wall body{overflow:hidden}
   }
 })();</script>
 
+
+<style id="shab-css">
+#ng-shab{position:fixed;inset:0;z-index:2147483646;display:none;place-items:center;text-align:center;padding:24px;color:#f5e4cc;font-family:Figtree,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 30%,#1c3a66,#0a1628 70%);overflow:auto}
+#ng-shab.on{display:grid}
+html.ng-shab-on,html.ng-shab-on body{overflow:hidden!important}
+#ng-shab .stars i{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:shTw 3s infinite}
+@keyframes shTw{50%{opacity:.2}}
+#ng-shab .cands{display:flex;gap:34px;justify-content:center;margin-bottom:18px}
+#ng-shab .cd{position:relative;width:26px;height:110px}
+#ng-shab .cd b{position:absolute;bottom:0;left:0;width:26px;height:86px;border-radius:4px;background:linear-gradient(90deg,#e8dcc4,#fffaf0 40%,#d9c9a8)}
+#ng-shab .cd s{position:absolute;bottom:86px;left:12px;width:2px;height:8px;background:#333}
+#ng-shab .cd i{position:absolute;bottom:92px;left:5px;width:16px;height:26px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6c8,#ffb52e 50%,rgba(255,120,30,.2) 75%,transparent);animation:shFl .18s infinite alternate;transform-origin:50% 100%}
+#ng-shab .cd i::after{content:"";position:absolute;left:-30px;top:-30px;width:76px;height:76px;border-radius:50%;background:radial-gradient(rgba(255,200,90,.35),transparent 70%)}
+@keyframes shFl{to{transform:scale(1.06,.94) rotate(2deg)}}
+#ng-shab .base{width:150px;height:10px;margin:-2px auto 20px;border-radius:6px;background:linear-gradient(#e0b04a,#9a6a12)}
+#ng-shab h1{margin:0;font:400 clamp(2.2rem,8vw,4rem)/1 "Lilita One",Georgia,serif;color:#e0b04a;letter-spacing:.03em}
+#ng-shab .he{font:700 clamp(1.6rem,6vw,2.6rem) "Frank Ruhl Libre","David",serif;margin:6px 0 10px;color:#fff6d8}
+#ng-shab p{max-width:460px;margin:8px auto;font-weight:700;line-height:1.5}
+#ng-shab .open{display:inline-block;margin-top:14px;background:rgba(245,228,204,.1);border:2px solid #e0b04a;border-radius:16px;padding:12px 18px;font-weight:800}
+#ng-shab .open b{display:block;font:400 1.5rem "Lilita One",sans-serif;color:#e0b04a;letter-spacing:.04em;margin-top:2px}
+#ng-shab .ft{margin-top:20px;font-size:.8rem;opacity:.6}
+</style>
+<div id="ng-shab" role="dialog" aria-label="Closed for Shabbos"><div class="stars"></div><div>
+  <div class="cands"><span class="cd"><b></b><s></s><i></i></span><span class="cd"><b></b><s></s><i></i></span></div><div class="base"></div>
+  <h1>Good Shabbos!</h1><div class="he" lang="he" dir="rtl">שבת שלום</div>
+  <p>NeshamaGazine is closed for Shabbos. Enjoy the day with your family, and we will see you after Shabbos!</p>
+  <div class="open">The site opens again<b id="shab-open"></b></div>
+  <div class="ft">Times are for <span id="shab-city">your area</span>.</div>
+</div></div>
+<script id="shab-js">(function(){
+  /* closed from candle lighting on Friday until Shabbos is over, worked out for where the visitor is */
+  var TZ = { 'America/New_York':[40.669,-73.942,'New York'], 'America/Detroit':[42.33,-83.05,'Detroit'], 'America/Chicago':[41.88,-87.63,'Chicago'], 'America/Denver':[39.74,-104.99,'Denver'], 'America/Phoenix':[33.45,-112.07,'Phoenix'], 'America/Los_Angeles':[34.05,-118.24,'Los Angeles'],
+    'America/Toronto':[43.65,-79.38,'Toronto'], 'America/Montreal':[45.5,-73.57,'Montreal'], 'America/Halifax':[44.65,-63.57,'Halifax'], 'America/Mexico_City':[19.43,-99.13,'Mexico City'], 'America/Sao_Paulo':[-23.55,-46.63,'Sao Paulo'], 'America/Argentina/Buenos_Aires':[-34.6,-58.38,'Buenos Aires'],
+    'Europe/London':[51.51,-.13,'London'], 'Europe/Paris':[48.86,2.35,'Paris'], 'Europe/Brussels':[51.22,4.4,'Antwerp'], 'Europe/Amsterdam':[52.37,4.9,'Amsterdam'], 'Europe/Berlin':[52.52,13.4,'Berlin'], 'Europe/Rome':[41.9,12.5,'Rome'], 'Europe/Moscow':[55.75,37.62,'Moscow'], 'Europe/Kiev':[50.45,30.52,'Kyiv'], 'Europe/Kyiv':[50.45,30.52,'Kyiv'],
+    'Asia/Jerusalem':[31.78,35.22,'Jerusalem',40], 'Asia/Tel_Aviv':[32.08,34.78,'Tel Aviv'], 'Africa/Johannesburg':[-26.2,28.05,'Johannesburg'], 'Australia/Melbourne':[-37.81,144.96,'Melbourne'], 'Australia/Sydney':[-33.87,151.21,'Sydney'], 'Australia/Perth':[-31.95,115.86,'Perth'], 'Asia/Shanghai':[31.23,121.47,'Shanghai'], 'Asia/Bangkok':[13.75,100.5,'Bangkok'] };
+  function place(){ var z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
+    if (TZ[z]) return { lat: TZ[z][0], lng: TZ[z][1], name: TZ[z][2], early: TZ[z][3] || 18 };
+    var off = -new Date().getTimezoneOffset() / 60; return { lat: 35, lng: off * 15, name: 'your area', early: 18 }; }
+  var R = Math.PI / 180;
+  function sunset(y, m, d, lat, lng){ /* the moment the sun sets on that local date, as a time stamp */
+    var N = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 864e5), lh = lng / 15, t = N + (18 - lh) / 24, M = .9856 * t - 3.289;
+    var L = (M + 1.916 * Math.sin(M * R) + .020 * Math.sin(2 * M * R) + 282.634 + 720) % 360, RA = (Math.atan(.91764 * Math.tan(L * R)) / R + 720) % 360;
+    RA = (RA + Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90) / 15; var sd = .39782 * Math.sin(L * R), cd = Math.cos(Math.asin(sd));
+    var ch = (Math.cos(90.833 * R) - sd * Math.sin(lat * R)) / (cd * Math.cos(lat * R)); if (ch > 1 || ch < -1) return null;
+    var H = Math.acos(ch) / R / 15, T = H + RA - .06571 * t - 6.622, UT = ((T - lh) % 24 + 24) % 24;
+    var base = Date.UTC(y, m - 1, d) + UT * 36e5, aim = Date.UTC(y, m - 1, d, 18) - lng / 15 * 36e5, bestV = base;
+    [-1, 0, 1].forEach(function(k){ var v = base + k * 864e5; if (Math.abs(v - aim) < Math.abs(bestV - aim)) bestV = v; }); return bestV; }
+  function window_(now, p){ /* the Friday of this week in local time, and the Shabbos window around it */
+    var d = new Date(now), dow = d.getDay(), back = dow === 6 ? 1 : dow === 5 ? 0 : -1; if (back < 0) return null;
+    var f = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back), s = new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1);
+    var fs = sunset(f.getFullYear(), f.getMonth() + 1, f.getDate(), p.lat, p.lng), ss = sunset(s.getFullYear(), s.getMonth() + 1, s.getDate(), p.lat, p.lng);
+    if (!fs || !ss) return null; return { start: fs - p.early * 6e4, end: ss + 50 * 6e4 }; }
+  var el = document.getElementById('ng-shab'), stars = el.querySelector('.stars');
+  for (var i = 0; i < 60; i++){ var st = document.createElement('i'); st.style.left = Math.random() * 100 + '%'; st.style.top = Math.random() * 100 + '%'; st.style.animationDelay = (Math.random() * 3) + 's'; stars.appendChild(st); }
+  var preview = /[?&]shabbos=preview/.test(location.search);
+  function check(){ var p = place(), now = Date.now(), w = window_(now, p), on = preview || (w && now >= w.start && now < w.end);
+    el.classList.toggle('on', !!on); document.documentElement.classList.toggle('ng-shab-on', !!on);
+    if (on){ var end = w ? new Date(w.end) : new Date(now + 864e5); document.getElementById('shab-open').textContent = 'Motzei Shabbos at ' + end.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      document.getElementById('shab-city').textContent = p.name;
+      [].forEach.call(document.querySelectorAll('video,audio'), function(v){ try { v.pause(); } catch(e){} });
+      try { window.speechSynthesis && speechSynthesis.cancel(); } catch(e){} }
+    window.NG_SHABBOS = !!on; }
+  window.NG_SHABBOS_TIMES = function(){ var p = place(), w = window_(Date.now(), p); return w && { start: new Date(w.start).toString(), end: new Date(w.end).toString(), place: p.name }; };
+  window.NG_SHABBOS_TEST = function(t){ var p = place(); return window_(t, p); };
+  check(); setInterval(check, 30000);
+})();</script>
 
 </body>
 </html>
