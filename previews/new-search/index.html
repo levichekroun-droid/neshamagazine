@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798233720';
+window.NG_BUILD = '1798233981';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -18218,144 +18218,163 @@ header nav .nav-more.has-on .nm-btn{box-shadow:inset 0 0 0 2px #12294a}
   if (!build()){ var n = 0, iv = setInterval(function(){ if (build() || ++n > 60) clearInterval(iv); }, 300); }
 })();</script>
 <style id="br-css">
-#ng-back{position:fixed;inset:0;z-index:2147480300;overflow:hidden;background:#0b1830;color:#f5e4cc;font-family:Figtree,system-ui,sans-serif}
-#ng-back.out{animation:brOut .35s ease forwards}@keyframes brOut{to{opacity:0}}
-#ng-back .skipb{position:absolute;top:14px;right:16px;z-index:20;appearance:none;border:2px solid #f5e4cc;background:rgba(5,12,24,.5);color:#f5e4cc;border-radius:999px;padding:8px 14px;font:800 .85rem Figtree,sans-serif;cursor:pointer}
-/* ---- 1. the walk past the printing press ---- */
-#ng-back .walk{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#081226 0 14%,#14305b 14% 76%,#2a3a52 76%)}
-#ng-back .pan{position:absolute;top:0;bottom:0;left:0;width:260vw;animation:brPan 3.6s cubic-bezier(.4,0,.35,1) forwards}
-@keyframes brPan{from{transform:translateX(0)}to{transform:translateX(-160vw)}}
-#ng-back .pan .wl{position:absolute;inset:14% 0 24% 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 120px,transparent 120px 240px)}
-#ng-back .pan .gr{position:absolute;left:0;right:0;bottom:0;height:24%;border-top:4px solid #e0b04a;background:repeating-linear-gradient(90deg,#2a3a52 0 160px,#24334a 160px 320px)}
-#ng-back .lamp{position:absolute;top:14%;width:120px;height:52%;margin-left:-60px;background:linear-gradient(rgba(255,226,150,.25),transparent);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
-#ng-back .sign{position:absolute;top:18%;background:#e0b04a;color:#12294a;font:900 clamp(.8rem,2.2vw,1.1rem) Figtree,sans-serif;letter-spacing:.2em;padding:7px 16px;border:3px solid #12294a;border-radius:8px;white-space:nowrap;transform:translateX(-50%)}
-#ng-back .press{position:absolute;bottom:24%;left:85vw;width:min(420px,60vw);height:52%;transform:translateX(-50%)}
-#ng-back .press .frame{position:absolute;left:8%;right:8%;top:0;bottom:0;border:10px solid #3c4a60;border-bottom:none;border-radius:16px 16px 0 0;background:linear-gradient(#1e2c44,#16233a)}
-#ng-back .press .head{position:absolute;left:18%;right:18%;top:10%;height:22%;background:linear-gradient(#9aa4b4,#6d7889);border:4px solid #12294a;border-radius:8px;animation:brStamp .6s cubic-bezier(.7,0,.3,1) infinite}
-@keyframes brStamp{0%,100%{transform:translateY(0)}45%,55%{transform:translateY(120%)}}
-#ng-back .press .bed{position:absolute;left:12%;right:12%;bottom:16%;height:10%;background:#e0b04a;border:4px solid #12294a;border-radius:4px}
-#ng-back .press .roll{position:absolute;bottom:4%;width:18%;aspect-ratio:1;border-radius:50%;border:6px solid #9aa4b4;border-top-color:#e0b04a;animation:gspin .8s linear infinite}
-#ng-back .press .roll.r1{left:16%}#ng-back .press .roll.r2{right:16%}
-@keyframes gspin{to{transform:rotate(360deg)}}
-#ng-back .press .out{position:absolute;bottom:18%;left:40%;width:20%;aspect-ratio:3/4;background-size:cover;background-position:center;border:2px solid #f5e4cc;border-radius:3px;animation:brOutc 1.2s linear infinite}
-@keyframes brOutc{0%{transform:translateX(0);opacity:0}15%{opacity:1}100%{transform:translateX(380%) rotate(8deg);opacity:0}}
-#ng-back .spark{position:absolute;left:50%;top:46%;width:5px;height:5px;border-radius:50%;background:#ffd36b;box-shadow:0 0 8px #ffb52e;opacity:0;animation:brSpark .6s ease-out infinite}
-@keyframes brSpark{0%,40%{opacity:0;transform:translate(0,0)}50%{opacity:1}100%{opacity:0;transform:translate(var(--sx),var(--sy))}}
-#ng-back .wk{position:absolute;bottom:23%;height:26%;animation:brStep .45s ease-in-out infinite alternate}
-#ng-back .wk img{height:100%;display:block}
-#ng-back .wk .crate{position:absolute;left:28%;top:34%;width:48%;height:20%;background:#c9984f;border:3px solid #5a3d14;border-radius:3px}
-@keyframes brStep{to{transform:translateY(-4%)}}
-#ng-back .door{position:absolute;bottom:24%;left:225vw;width:min(260px,40vw);height:56%;transform:translateX(-50%);background:linear-gradient(#5a3d14,#3e2a0e);border:6px solid #12294a;border-radius:14px 14px 0 0;box-shadow:0 0 60px rgba(224,176,74,.4)}
-#ng-back .door b{position:absolute;left:50%;top:-38px;transform:translateX(-50%);white-space:nowrap;background:#12294a;border:2px solid #e0b04a;border-radius:8px;padding:6px 12px;font:900 .8rem Figtree,sans-serif;letter-spacing:.2em;color:#e0b04a}
-/* ---- 2. the library wall ---- */
-#ng-back .lib{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .5s}
-#ng-back.at-lib .lib{opacity:1;pointer-events:auto}#ng-back.at-lib .walk{opacity:0;transition:opacity .4s}
-#ng-back .ltop{position:relative;z-index:6;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(16px,env(safe-area-inset-left,0px));padding-right:120px;background:rgba(5,12,24,.85);border-bottom:3px solid #e0b04a}
-#ng-back .ltop h3{margin:0;flex:1;min-width:200px;font:800 clamp(1.1rem,3.2vw,1.7rem) Georgia,serif}
-#ng-back .ltop small{display:block;font:700 .72rem Figtree,sans-serif;letter-spacing:.22em;color:#e0b04a}
-#ng-back .rbtn{appearance:none;border:2px solid #f5e4cc;background:none;color:#f5e4cc;border-radius:999px;padding:8px 14px;font:800 .88rem Figtree,sans-serif;cursor:pointer}
-#ng-back .rbtn.on{background:#f5e4cc;color:#12294a}#ng-back .rbtn.home{background:#e0b04a;border-color:#e0b04a;color:#12294a}
-#ng-back .scroll{position:relative;flex:1;overflow-y:auto;overflow-x:hidden;background:#3b2412}
-#ng-back .wallw{position:relative;min-height:220vh;padding:40px max(70px,8vw) 160px;background:repeating-linear-gradient(90deg,#4a2e17 0 60px,#43291405 60px 62px),linear-gradient(#4a2e17,#2f1c0d)}
-#ng-back .wallw::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,rgba(255,210,120,.18),transparent 60%);pointer-events:none}
-#ng-back .shelf{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:22px;padding:18px 10px 0;margin-bottom:46px;border-bottom:16px solid #8a5a2b;box-shadow:0 14px 0 #5c3a18,0 24px 24px rgba(0,0,0,.45)}
-#ng-back .bk{position:relative;width:clamp(96px,13vw,140px);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:transform .2s}
-#ng-back .bk:hover{transform:translateY(-8px) rotate(-1.5deg)}
-#ng-back .bk img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:2px solid #f5e4cc;box-shadow:0 10px 18px rgba(0,0,0,.55);background:#12294a}
-#ng-back .bk span{font:800 .72rem Figtree,sans-serif;text-align:center;background:#12294a;border:1.5px solid #e0b04a;border-radius:7px;padding:4px 7px;max-width:100%}
-#ng-back .bk.ghost{cursor:default;opacity:.55}#ng-back .bk.ghost:hover{transform:none}
-#ng-back .bk.ghost i{display:grid;place-items:center;width:100%;aspect-ratio:3/4;border:2px dashed rgba(245,228,204,.5);border-radius:4px;font:900 .72rem Figtree,sans-serif;letter-spacing:.14em;color:#e0b04a;text-align:center;padding:6px}
-#ng-back .bk.taken img{visibility:hidden}
-#ng-back .ladder{position:absolute;top:0;width:70px;height:100%;pointer-events:none;z-index:4;transition:left .25s ease-out}
-#ng-back .ladder i{position:absolute;top:0;bottom:0;width:8px;background:linear-gradient(90deg,#b07a3a,#8a5a2b);border-radius:4px}
-#ng-back .ladder i:first-child{left:4px}#ng-back .ladder i:nth-child(2){right:4px}
-#ng-back .ladder b{position:absolute;left:4px;right:4px;top:0;bottom:0;background:repeating-linear-gradient(transparent 0 38px,#a06c30 38px 46px);background-position:0 var(--ly,0)}
-#ng-back .ladder u{position:absolute;left:0;right:0;top:-4px;height:8px;background:#c9ced6;border-radius:4px}
-#ng-back .hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;font:800 .85rem Figtree,sans-serif;background:rgba(5,12,24,.75);border:1.5px solid #e0b04a;border-radius:999px;padding:8px 14px;pointer-events:none;animation:brHint 1.4s ease-in-out infinite alternate}
-@keyframes brHint{to{transform:translate(-50%,-6px)}}
-/* ---- 3. the robot arm ---- */
-#ng-back .arm{position:fixed;top:0;left:0;z-index:12;width:84px;pointer-events:none;transition:transform .55s cubic-bezier(.5,0,.3,1)}
-#ng-back .arm .cab{display:block;width:84px;height:34px;border-radius:10px;background:linear-gradient(#e0b04a,#b98a2a);border:4px solid #12294a;box-sizing:border-box}
-#ng-back .arm .cab::after{content:"";position:absolute;left:30px;top:8px;width:16px;height:10px;border-radius:5px;background:#c4472f;box-shadow:0 0 8px #c4472f}
-#ng-back .arm .rod{display:block;margin:0 auto;width:12px;height:var(--rod,20px);background:linear-gradient(90deg,#9aa4b4,#cfd5de,#9aa4b4);border:3px solid #12294a;border-top:none;transition:height .45s cubic-bezier(.5,0,.3,1)}
-#ng-back .arm .grip{position:relative;display:block;margin:0 auto;width:70px;height:34px}
-#ng-back .arm .grip i{position:absolute;top:0;width:12px;height:36px;background:#e0b04a;border:3px solid #12294a;border-radius:5px;transform-origin:top center;transition:transform .25s}
-#ng-back .arm .grip i:first-child{left:2px;transform:rotate(25deg)}#ng-back .arm .grip i:last-child{right:2px;transform:rotate(-25deg)}
-#ng-back .arm.grab .grip i:first-child{transform:rotate(2deg)}#ng-back .arm.grab .grip i:last-child{transform:rotate(-2deg)}
-#ng-back .arm .held{display:block;margin:-6px auto 0;width:64px;aspect-ratio:3/4;background-size:cover;background-position:center;border:2px solid #f5e4cc;border-radius:3px;opacity:0}
-#ng-back .arm.has .held{opacity:1}
-#ng-back .give{position:fixed;inset:0;z-index:14;display:grid;place-items:center;background:rgba(5,12,24,.7);opacity:0;pointer-events:none;transition:opacity .3s}
-#ng-back .give.on{opacity:1;pointer-events:auto}
-#ng-back .give .gc{display:flex;flex-direction:column;align-items:center;gap:12px}
-#ng-back .give img{width:min(300px,60vw);border-radius:8px;border:4px solid #e0b04a;box-shadow:0 30px 60px rgba(0,0,0,.6);animation:brGive .5s cubic-bezier(.2,1.5,.4,1)}
-@keyframes brGive{from{transform:translateY(-60px) scale(.4) rotate(-10deg)}}
-#ng-back .give p{margin:0;font:800 1.2rem Figtree,sans-serif}
+#ng-back{position:fixed;inset:0;z-index:2147480500;overflow:hidden;background:#1a0e06;color:#f5e4cc;font-family:Figtree,system-ui,sans-serif;transition:opacity .35s}
+#ng-back.out{opacity:0}
+/* --- the doors --- */
+#ng-back .lb-doors{position:absolute;inset:0;z-index:5;perspective:1400px;display:flex;background:radial-gradient(ellipse at 50% 50%,#ffe2a0,#e0a050 35%,#5a2e10 80%)}
+#ng-back .lb-dust{position:absolute;inset:0;pointer-events:none}
+#ng-back .lb-door{position:relative;flex:1;background:
+  linear-gradient(90deg,rgba(0,0,0,.25),transparent 8%,transparent 92%,rgba(0,0,0,.25)),
+  repeating-linear-gradient(90deg,#5a3214 0 22px,#4e2b10 22px 24px,#62381a 24px 50px),#5a3214;
+  border:6px solid #2a1406;transition:transform 1.6s cubic-bezier(.6,0,.3,1);box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
+#ng-back .lb-door.l{transform-origin:left center}#ng-back .lb-door.r{transform-origin:right center}
+#ng-back .lb-door::before,#ng-back .lb-door::after{content:"";position:absolute;left:12%;right:12%;border:5px solid #3a1e0a;border-radius:10px;box-shadow:inset 0 0 20px rgba(0,0,0,.4),0 0 0 3px rgba(224,176,74,.35)}
+#ng-back .lb-door::before{top:7%;height:38%}#ng-back .lb-door::after{bottom:7%;height:38%}
+#ng-back .lb-door .h{position:absolute;top:50%;width:18px;height:70px;margin-top:-35px;border-radius:9px;background:linear-gradient(90deg,#9a6a12,#fff2a8,#c8961f);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+#ng-back .lb-door.l .h{right:16px}#ng-back .lb-door.r .h{left:16px}
+#ng-back .lb-plaque{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:6;background:linear-gradient(#fff2a8,#e0b04a 45%,#9a6a12);color:#3a2008;border:3px solid #5a3a10;border-radius:10px;padding:10px 22px;text-align:center;font:400 clamp(1.1rem,3.4vw,1.9rem)/1.05 "Lilita One",Georgia,serif;letter-spacing:.06em;box-shadow:0 10px 30px rgba(0,0,0,.6);transition:opacity .4s}
+#ng-back .lb-plaque small{display:block;font:900 .62rem Figtree,sans-serif;letter-spacing:.24em;margin-top:4px}
+#ng-back .lb-tap{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);z-index:6;font:800 1rem Figtree,sans-serif;color:#fff6d8;background:rgba(0,0,0,.45);padding:8px 16px;border-radius:999px;animation:lbPulse 1.2s infinite}
+@keyframes lbPulse{50%{opacity:.4}}
+#ng-back.opening .lb-door.l{transform:rotateY(-105deg)}#ng-back.opening .lb-door.r{transform:rotateY(105deg)}
+#ng-back.opening .lb-plaque,#ng-back.opening .lb-tap{opacity:0}
+#ng-back.at-lib .lb-doors,#ng-back.at-lib .lb-plaque,#ng-back.at-lib .lb-tap{display:none}
+#ng-back .lb-skip{position:absolute;right:14px;top:14px;z-index:7;appearance:none;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:6px 14px;font:800 .8rem Figtree,sans-serif;cursor:pointer}
+#ng-back.at-lib .lb-skip{display:none}
+/* --- the library hall --- */
+#ng-back .lb-hall{position:absolute;inset:0;display:flex;flex-direction:column;transform:scale(1.15);transition:transform 1.6s cubic-bezier(.2,.7,.2,1);background:
+  radial-gradient(ellipse at 50% 0%,rgba(255,210,130,.28),transparent 55%),
+  repeating-linear-gradient(90deg,#3e220e 0 120px,#351c0b 120px 124px),#3e220e}
+#ng-back.opening .lb-hall,#ng-back.at-lib .lb-hall{transform:scale(1)}
+#ng-back .lb-top{position:relative;z-index:3;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(#2a1608,#1e0f05);border-bottom:6px solid #6b3e18;box-shadow:0 6px 0 #2a1406}
+#ng-back .lb-sign{margin:0;margin-right:auto;font:400 clamp(1.2rem,3.4vw,1.8rem)/1 "Lilita One",Georgia,serif;letter-spacing:.04em;color:#ffe08a;text-shadow:0 2px 0 #5a3a10,0 0 18px rgba(224,176,74,.5)}
+#ng-back .lb-sign small{display:block;font:900 .6rem Figtree,sans-serif;letter-spacing:.24em;color:#c9a46a;margin-bottom:3px;text-shadow:none}
+#ng-back .lb-btn{appearance:none;cursor:pointer;border:2px solid #5a3a10;border-bottom-width:5px;border-radius:12px;background:linear-gradient(#fff2a8,#e0b04a 50%,#b8861f);color:#3a2008;font:400 .95rem "Lilita One",sans-serif;letter-spacing:.04em;padding:7px 14px}
+#ng-back .lb-btn.on{background:linear-gradient(#5a3214,#3a1e0a);color:#ffe08a;border-color:#e0b04a}
+#ng-back .lb-btn:active{border-bottom-width:2px;transform:translateY(3px)}
+#ng-back .lb-btn.home{background:#f5e4cc}
+/* chandeliers */
+#ng-back .lb-ch{position:absolute;top:0;z-index:2;width:120px;margin-left:-60px;transform-origin:50% 0;animation:lbSway 5s ease-in-out infinite alternate;pointer-events:none}
+#ng-back .lb-ch i{display:block;width:3px;height:70px;margin:0 auto;background:#9a6a12}
+#ng-back .lb-ch b{display:block;height:20px;margin:0 10px;border-radius:0 0 60px 60px;background:linear-gradient(#fff2a8,#c8961f);position:relative}
+#ng-back .lb-ch b::before{content:"";position:absolute;left:-40px;right:-40px;top:-30px;height:140px;background:radial-gradient(ellipse at 50% 30%,rgba(255,220,140,.45),transparent 65%)}
+#ng-back .lb-ch u{position:absolute;bottom:-8px;width:12px;height:14px;border-radius:50% 50% 40% 40%;background:#fff6c8;box-shadow:0 0 14px #ffd27a}
+@keyframes lbSway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+/* the wall of shelves */
+#ng-back .lb-scroll{position:relative;flex:1;overflow-y:auto;overflow-x:hidden;padding:40px max(16px,env(safe-area-inset-left,0px)) 190px;scroll-behavior:smooth}
+#ng-back .lb-rail{position:absolute;left:0;right:0;top:20px;height:8px;background:linear-gradient(#fff2a8,#b8861f);z-index:2;box-shadow:0 3px 6px rgba(0,0,0,.4)}
+#ng-back .lb-ladder{position:absolute;top:20px;z-index:2;width:74px;height:calc(100% - 20px);pointer-events:none;transition:left .6s cubic-bezier(.3,1.2,.5,1)}
+#ng-back .lb-ladder::before,#ng-back .lb-ladder::after{content:"";position:absolute;top:0;bottom:0;width:8px;background:linear-gradient(90deg,#7a4a1e,#b07a3a,#7a4a1e);border-radius:4px}
+#ng-back .lb-ladder::before{left:4px}#ng-back .lb-ladder::after{right:4px}
+#ng-back .lb-ladder i{position:absolute;left:8px;right:8px;height:6px;background:#9a6a2a;border-radius:3px}
+#ng-back .lb-ladder img{position:absolute;left:-10px;width:94px;height:auto;transition:top .6s cubic-bezier(.3,1.2,.5,1);filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+#ng-back .lb-wall{position:relative;z-index:1;max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:34px}
+#ng-back .lb-shelf{position:relative;padding:0 22px 0;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.1));border-radius:10px 10px 0 0;box-shadow:inset 0 14px 24px rgba(0,0,0,.55)}
+#ng-back .lb-shelf::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-22px;height:22px;background:linear-gradient(#a8743a,#7a4a1e 40%,#4e2b10);border-radius:4px;box-shadow:0 12px 18px rgba(0,0,0,.5)}
+#ng-back .lb-plate{position:absolute;left:50%;bottom:-19px;z-index:2;transform:translateX(-50%);background:linear-gradient(#fff2a8,#c8961f);color:#3a2008;border:1.5px solid #5a3a10;border-radius:4px;padding:1px 10px;font:900 .62rem Figtree,sans-serif;letter-spacing:.14em;white-space:nowrap}
+#ng-back .lb-row{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2.4vw,26px);padding-top:26px;min-height:220px}
+#ng-back .lb-bk{position:relative;flex:0 0 clamp(96px,17vw,150px);cursor:pointer;transform:rotate(var(--tilt,0deg));transform-origin:50% 100%;transition:transform .3s cubic-bezier(.3,1.4,.5,1),filter .3s}
+#ng-back .lb-bk img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:2px 6px 6px 2px;box-shadow:-6px 0 0 #2a1406 inset,0 10px 16px rgba(0,0,0,.6);border-left:6px solid #2a1406;background:#ddd}
+#ng-back .lb-bk span{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) scale(.8);opacity:0;white-space:nowrap;background:#12294a;color:#f5e4cc;border:2px solid #e0b04a;border-radius:999px;padding:3px 10px;font:800 .72rem Figtree,sans-serif;transition:.2s;pointer-events:none;z-index:3}
+#ng-back .lb-bk:hover{transform:translateY(-14px) scale(1.07) rotate(0deg);filter:brightness(1.12);z-index:2}
+#ng-back .lb-bk:hover span{opacity:1;transform:translateX(-50%) scale(1)}
+#ng-back .lb-bk.taken{visibility:hidden}
+#ng-back .lb-bk.ghost{cursor:default}
+#ng-back .lb-bk.ghost i{display:grid;place-items:center;aspect-ratio:3/4;border:3px dashed rgba(245,228,204,.25);border-radius:6px;font:900 .7rem/1.3 Figtree,sans-serif;letter-spacing:.1em;color:rgba(245,228,204,.45);text-align:center;font-style:normal;background:repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0 8px,transparent 8px 16px)}
+#ng-back .lb-bk.ghost:hover{transform:none;filter:none}
+#ng-back .lb-end{flex:0 0 18px;height:110px;background:linear-gradient(90deg,#9a6a12,#fff2a8,#9a6a12);border-radius:4px 4px 0 0;box-shadow:0 8px 10px rgba(0,0,0,.4)}
+/* the reading desk */
+#ng-back .lb-desk{position:absolute;left:0;right:0;bottom:0;height:150px;z-index:3;pointer-events:none;background:linear-gradient(transparent,rgba(20,10,4,.85) 40%)}
+#ng-back .lb-rug{position:absolute;left:50%;bottom:-40px;width:min(700px,120vw);height:110px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#8a2a22 0 45%,#e0b04a 46% 49%,#6b1e18 50% 70%,transparent 71%)}
+#ng-back .lb-table{position:absolute;left:50%;bottom:22px;width:min(420px,84vw);height:26px;transform:translateX(-50%);background:linear-gradient(#8a5a2b,#5a3214);border-radius:8px;box-shadow:0 14px 20px rgba(0,0,0,.6)}
+#ng-back .lb-lamp{position:absolute;left:calc(50% + min(150px,30vw));bottom:46px;width:60px;height:62px}
+#ng-back .lb-lamp::before{content:"";position:absolute;left:4px;top:0;width:52px;height:22px;border-radius:26px 26px 6px 6px;background:linear-gradient(#3e8a5a,#1d5a32);box-shadow:0 18px 30px 6px rgba(255,220,140,.5)}
+#ng-back .lb-lamp::after{content:"";position:absolute;left:27px;top:20px;width:6px;height:40px;background:#c8961f;box-shadow:-12px 38px 0 -1px #c8961f,12px 38px 0 -1px #c8961f}
+#ng-back .lb-hint{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.55);border-radius:999px;padding:6px 14px;font:800 .82rem Figtree,sans-serif;white-space:nowrap}
+/* a flying issue and the open book */
+#ng-back .lb-fly{position:fixed;z-index:6;width:120px;aspect-ratio:3/4;background-size:cover;background-position:center;border-radius:3px;box-shadow:0 16px 30px rgba(0,0,0,.6);pointer-events:none}
+#ng-back .lb-open{position:fixed;inset:0;z-index:7;display:none;place-items:center;background:rgba(10,5,2,.6)}
+#ng-back .lb-open.on{display:grid}
+#ng-back .lb-book{position:relative;width:min(300px,70vw);aspect-ratio:3/4;perspective:1200px}
+#ng-back .lb-book .pg{position:absolute;inset:0;background:#fffaf0;border-radius:4px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#ng-back .lb-book .cv{position:absolute;inset:0;background-size:cover;background-position:center;border-radius:4px;transform-origin:left center;transition:transform 1s cubic-bezier(.5,0,.2,1);box-shadow:0 20px 50px rgba(0,0,0,.6);backface-visibility:hidden}
+#ng-back .lb-open.flip .cv{transform:rotateY(-160deg)}
+#ng-back .lb-book p{position:absolute;inset:0;display:grid;place-items:center;margin:0;font:400 1.6rem "Lilita One",sans-serif;color:#12294a;text-align:center;padding:20px}
+#ng-back .lb-mote{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,230,170,.8);pointer-events:none;animation:lbMote linear infinite}
+@keyframes lbMote{from{transform:translateY(0)}to{transform:translateY(-120vh)}}
+@media (max-width:600px){#ng-back .lb-row{min-height:170px}#ng-back .lb-ch{display:none}}
 </style>
 <script id="br-js">(function(){
   var S = function(p){ return window.NG_ASSET ? NG_ASSET(p) : '/' + p; };
   function list(){ return [].slice.call(document.querySelectorAll('#issue-list > .arch')); }
   function imgOf(a){ var i = a.querySelector('img'); return i ? (i.currentSrc || i.src) : ''; }
-  var AC = null; function snd(f, d, type, v){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type || 'square'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f * .5), t + d); g.gain.setValueAtTime(v || .06, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); } catch(e){} }
+  var AC = null; function ac(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch(e){} return AC; }
+  function snd(f, d, type, v){ var a = ac(); if (!a) return; try { var o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type || 'square'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v || .05, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d); } catch(e){} }
+  function noise(d, f, q, v, sweep){ var a = ac(); if (!a) return; try { var n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (var i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    var s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime; s.buffer = b; bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f, t); if (sweep) bp.frequency.exponentialRampToValueAtTime(sweep, t + d); g.gain.value = v; s.connect(bp).connect(g).connect(a.destination); s.start(); } catch(e){} }
+  function creak(){ noise(1.4, 260, 18, 2.2, 520); noise(1.2, 140, 12, 1.4, 90); }
+  function clunk(){ noise(.12, 700, 1, 1.2); snd(70, .3, 'sine', .14); }
+  function flutter(){ for (var i = 0; i < 6; i++) setTimeout(function(){ noise(.05, 3000 + Math.random() * 2000, 1, .5); }, i * 45); }
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   window.NG_BACKROOM = function(old, onClose){
     var o = document.getElementById('ng-back'); if (o) o.remove();
-    o = document.createElement('div'); o.id = 'ng-back'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'The factory back room');
-    var L0 = list(), covers = L0.map(imgOf).filter(Boolean);
-    var lamps = [20, 55, 95, 135, 175, 215].map(function(x){ return '<span class="lamp" style="left:' + x + 'vw"></span>'; }).join('');
-    var sparks = ''; for (var i = 0; i < 10; i++) sparks += '<span class="spark" style="--sx:' + Math.round(Math.cos(i) * 120) + 'px;--sy:' + Math.round(-40 - Math.random() * 80) + 'px;animation-delay:' + (i * .06) + 's"></span>';
-    o.innerHTML = '<button type="button" class="skipb">Skip</button>' +
-      '<div class="walk"><div class="pan"><div class="wl"></div>' + lamps +
-      '<span class="sign" style="left:40vw">STAFF ONLY</span><span class="sign" style="left:85vw;top:12%">THE PRINTING PRESS</span>' +
-      '<span class="wk" style="left:30vw"><img src="' + S('characters/shimi.png') + '" alt=""><span class="crate"></span></span>' +
-      '<div class="press"><div class="frame"></div><div class="head"></div><div class="bed"></div><span class="roll r1"></span><span class="roll r2"></span>' +
-      [0, 1, 2].map(function(k){ return '<span class="out" style="animation-delay:' + (k * .4) + 's;background-image:url(&quot;' + (covers[k % Math.max(1, covers.length)] || '').replace(/"/g, '') + '&quot;)"></span>'; }).join('') + sparks + '</div>' +
-      '<span class="wk" style="left:150vw"><img src="' + S('characters/mimi.png') + '" alt=""><span class="crate"></span></span>' +
-      '<div class="door"><b>THE LIBRARY</b></div><div class="gr"></div></div></div>' +
-      '<div class="lib"><div class="ltop"><h3><small>THE BACK ROOM</small>The NeshamaGazine Library</h3><button type="button" class="rbtn" data-o="new">Newest first</button><button type="button" class="rbtn" data-o="old">Oldest first</button><button type="button" class="rbtn home">Back to the belt</button></div>' +
-      '<div class="scroll"><div class="ladder"><u></u><i></i><i></i><b></b></div><div class="wallw"></div></div><span class="hint">Scroll up and down the wall. Tap any issue.</span></div>' +
-      '<div class="arm"><span class="cab"></span><span class="rod"></span><span class="grip"><i></i><i></i></span><span class="held"></span></div>' +
-      '<div class="give"><div class="gc"><img alt=""><p>Here you go!</p></div></div>';
+    o = document.createElement('div'); o.id = 'ng-back'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'The NeshamaGazine Library');
+    var hero = 'shimi'; try { if (localStorage.getItem('ng_rr_hero') === 'mimi') hero = 'mimi'; } catch(e){}
+    var motes = ''; for (var i = 0; i < 26; i++) motes += '<span class="lb-mote" style="left:' + (Math.random() * 100) + '%;top:' + (60 + Math.random() * 60) + '%;animation-duration:' + (14 + Math.random() * 16) + 's;animation-delay:-' + (Math.random() * 20) + 's;opacity:' + (.3 + Math.random() * .6) + '"></span>';
+    o.innerHTML = '<div class="lb-hall">' +
+        '<div class="lb-top"><h3 class="lb-sign"><small>THE BACK ROOM</small>The NeshamaGazine Library</h3><button type="button" class="lb-btn" data-o="new">Newest first</button><button type="button" class="lb-btn" data-o="old">Oldest first</button><button type="button" class="lb-btn home">Back to the belt</button></div>' +
+        '<span class="lb-ch" style="left:22%"><i></i><b><u style="left:6px"></u><u style="left:44px"></u><u style="right:6px"></u></b></span><span class="lb-ch" style="left:78%;animation-delay:-2s"><i></i><b><u style="left:6px"></u><u style="left:44px"></u><u style="right:6px"></u></b></span>' +
+        '<div class="lb-scroll"><div class="lb-rail"></div><div class="lb-ladder"><img alt="" src="' + S('characters/' + hero + '.png') + '"></div><div class="lb-wall"></div></div>' + motes +
+        '<div class="lb-desk"><div class="lb-rug"></div><div class="lb-table"></div><div class="lb-lamp"></div></div><span class="lb-hint">Tap any issue on the shelves</span></div>' +
+      '<div class="lb-doors"><div class="lb-door l"><span class="h"></span></div><div class="lb-door r"><span class="h"></span></div></div>' +
+      '<div class="lb-plaque">THE NESHAMAGAZINE<br>LIBRARY<small>EVERY ISSUE EVER PRINTED</small></div><span class="lb-tap">Tap to open the doors</span><button type="button" class="lb-skip">Skip</button>' +
+      '<div class="lb-open"><div class="lb-book"><div class="pg"><p>Enjoy<br>reading!</p></div><div class="cv"></div></div></div>';
     document.body.appendChild(o); document.body.style.overflow = 'hidden';
-    var arm = o.querySelector('.arm'), scroller = o.querySelector('.scroll'), wall = o.querySelector('.wallw'), ladder = o.querySelector('.ladder'), give = o.querySelector('.give');
-    arm.style.transform = 'translate(' + (innerWidth / 2 - 42) + 'px,-120px)';
-    var stampT = setInterval(function(){ if (!o.classList.contains('at-lib')) snd(90, .18, 'sawtooth', .07); }, 600);
-    var atLib = false;
-    function toLib(){ if (atLib) return; atLib = true; clearInterval(stampT); o.classList.add('at-lib'); o.querySelector('.skipb').hidden = true; snd(300, .3, 'triangle', .05);
-      arm.style.transform = 'translate(' + (innerWidth / 2 - 42) + 'px,70px)'; }
-    o.querySelector('.skipb').onclick = toLib;
-    var seen = false; try { seen = sessionStorage.getItem('ng_backroom2') === '1'; sessionStorage.setItem('ng_backroom2', '1'); } catch(e){}
-    setTimeout(toLib, seen ? 50 : 3700);
+    var scroller = o.querySelector('.lb-scroll'), wall = o.querySelector('.lb-wall'), ladder = o.querySelector('.lb-ladder'), hero_ = ladder.querySelector('img');
+    /* the ladder has rungs all the way down */
+    function rungs(){ var h = scroller.scrollHeight, s = ''; for (var y = 30; y < h; y += 44) s += '<i style="top:' + y + 'px"></i>'; ladder.innerHTML = s; ladder.appendChild(hero_); }
+    var atLib = false, opened = false;
+    function openDoors(){ if (opened) return; opened = true; clunk(); setTimeout(creak, 250); setTimeout(function(){ o.classList.add('opening'); }, 300);
+      setTimeout(function(){ atLib = true; o.classList.add('at-lib'); snd(523, .3, 'triangle', .05); setTimeout(function(){ snd(784, .4, 'triangle', .05); }, 140); }, 1900); }
+    function skip(){ opened = true; atLib = true; o.classList.add('opening', 'at-lib'); }
+    o.querySelector('.lb-doors').onclick = openDoors; o.querySelector('.lb-plaque').onclick = openDoors; o.querySelector('.lb-tap').onclick = openDoors;
+    o.querySelector('.lb-skip').onclick = function(e){ e.stopPropagation(); skip(); };
+    var seen = false; try { seen = sessionStorage.getItem('ng_backroom3') === '1'; sessionStorage.setItem('ng_backroom3', '1'); } catch(e){}
+    if (seen) skip(); else setTimeout(openDoors, 2200);
     function draw(isOld){ old = isOld; [].forEach.call(o.querySelectorAll('[data-o]'), function(b){ b.classList.toggle('on', (b.getAttribute('data-o') === 'old') === isOld); });
       var L = list(); if (isOld) L = L.slice().reverse(); wall.innerHTML = '';
-      var per = innerWidth < 600 ? 2 : innerWidth < 1000 ? 3 : 4, rows = Math.max(5, Math.ceil(L.length / per) + 2), k = 0;
-      for (var r = 0; r < rows; r++){ var sh = document.createElement('div'); sh.className = 'shelf';
+      var per = innerWidth < 600 ? 2 : innerWidth < 1000 ? 3 : 4, rows = Math.max(3, Math.ceil((L.length + 1) / per)), k = 0;
+      for (var r = 0; r < rows; r++){ var sh = document.createElement('div'); sh.className = 'lb-shelf'; var row = document.createElement('div'); row.className = 'lb-row'; var from = k + 1;
+        if (r % 2 === 0) row.appendChild(Object.assign(document.createElement('span'), { className: 'lb-end' }));
         for (var c = 0; c < per; c++){ var bk = document.createElement('div');
-          if (k < L.length){ var a = L[k]; bk.className = 'bk'; bk.setAttribute('data-t', a.title); bk.innerHTML = '<img alt="" loading="lazy"><span></span>'; bk.querySelector('img').src = imgOf(a); bk.querySelector('span').textContent = (isOld ? '#' + (k + 1) + ' \u00b7 ' : (k === 0 ? 'NEWEST \u00b7 ' : '')) + (a.title || 'Issue'); }
-          else { bk.className = 'bk ghost'; bk.innerHTML = '<i>' + (k === L.length ? 'NEXT ISSUE<br>COMING SOON' : 'SPACE FOR<br>MORE ISSUES') + '</i><span>Soon</span>'; }
-          k++; sh.appendChild(bk); }
-        wall.appendChild(sh); }
-      scroller.scrollTop = 0; }
+          if (k < L.length){ var a = L[k]; bk.className = 'lb-bk'; bk.style.setProperty('--tilt', ((k * 37) % 7 - 3) * .6 + 'deg'); bk.setAttribute('data-t', a.title); bk.innerHTML = '<img alt="" loading="lazy"><span></span>'; bk.querySelector('img').src = imgOf(a);
+            bk.querySelector('span').textContent = (a.getAttribute('data-title') || a.title || 'Issue').replace(/^NeshamaGazine\s*[-:]?\s*/i, ''); }
+          else { bk.className = 'lb-bk ghost'; bk.innerHTML = '<i>' + (k === L.length ? 'NEXT ISSUE<br>COMING SOON' : 'SPACE FOR<br>MORE ISSUES') + '</i>'; }
+          k++; row.appendChild(bk); }
+        if (r % 2 === 1) row.appendChild(Object.assign(document.createElement('span'), { className: 'lb-end' }));
+        sh.appendChild(row); var pl = document.createElement('span'); pl.className = 'lb-plate'; pl.textContent = 'SHELF ' + (r + 1) + (isOld ? '' : '') ; sh.appendChild(pl); wall.appendChild(sh); }
+      scroller.scrollTop = 0; setTimeout(rungs, 60); }
     draw(!!old);
-    o.querySelectorAll('[data-o]').forEach(function(b){ b.onclick = function(){ draw(b.getAttribute('data-o') === 'old'); snd(520, .12, 'triangle', .05); }; });
-    /* the rolling ladder follows you along the wall, and its rungs move as you scroll */
-    scroller.addEventListener('scroll', function(){ ladder.style.setProperty('--ly', (-scroller.scrollTop) + 'px'); ladder.style.top = scroller.scrollTop + 'px'; o.querySelector('.hint').style.display = 'none'; });
-    ladder.style.height = '100%'; ladder.style.left = '20px';
-    scroller.addEventListener('pointermove', function(e){ var r = scroller.getBoundingClientRect(); ladder.style.left = Math.max(6, Math.min(r.width - 76, e.clientX - r.left - 35)) + 'px'; });
-    function close(){ o.classList.add('out'); document.body.style.overflow = ''; clearInterval(stampT); setTimeout(function(){ o.remove(); }, 350); if (onClose) onClose(old); }
+    o.querySelectorAll('[data-o]').forEach(function(b){ b.onclick = function(){ draw(b.getAttribute('data-o') === 'old'); snd(520, .12, 'triangle', .05); flutter(); }; });
+    ladder.style.left = '30px'; hero_.style.top = '40px';
+    scroller.addEventListener('pointermove', function(e){ if (busy) return; var r = scroller.getBoundingClientRect(); ladder.style.left = Math.max(6, Math.min(r.width - 80, e.clientX - r.left - 37)) + 'px'; });
+    scroller.addEventListener('scroll', function(){ var h = o.querySelector('.lb-hint'); if (h) h.style.display = 'none'; if (!busy) hero_.style.top = (scroller.scrollTop + 40) + 'px'; });
+    function close(){ o.classList.add('out'); document.body.style.overflow = ''; setTimeout(function(){ o.remove(); }, 350); if (onClose) onClose(old); }
     o.querySelector('.home').onclick = close;
-    document.addEventListener('keydown', function k(e){ if (e.key === 'Escape' && document.body.contains(o)){ close(); document.removeEventListener('keydown', k); } });
-    /* tap an issue: the robot arm comes down, grabs it, and hands it to you */
+    document.addEventListener('keydown', function k(e){ if (!document.body.contains(o)){ document.removeEventListener('keydown', k); return; } if (e.key === 'Escape'){ close(); document.removeEventListener('keydown', k); } else if (!opened) openDoors(); });
+    /* tap an issue: Shimi slides the ladder over, climbs up, grabs it, and it lands on the reading desk */
     var busy = false;
-    wall.addEventListener('click', async function(e){ var bk = e.target.closest('.bk:not(.ghost)'); if (!bk || busy) return; busy = true;
+    wall.addEventListener('click', async function(e){ var bk = e.target.closest('.lb-bk:not(.ghost)'); if (!bk || busy) return; busy = true;
       var t = bk.getAttribute('data-t'), real = list().filter(function(x){ return x.title === t; })[0]; if (!real){ busy = false; return; }
-      var r = bk.getBoundingClientRect(), src = imgOf(real);
-      arm.style.transform = 'translate(' + (r.left + r.width / 2 - 42) + 'px,' + Math.max(56, r.top - 130) + 'px)'; snd(200, .5, 'sawtooth', .03); await wait(560);
-      arm.style.setProperty('--rod', Math.max(20, 70) + 'px'); await wait(460);
-      arm.classList.add('grab'); arm.querySelector('.held').style.backgroundImage = 'url("' + src.replace(/"/g, '') + '")'; arm.classList.add('has'); bk.classList.add('taken'); snd(700, .08, 'square', .05); await wait(250);
-      arm.style.setProperty('--rod', '20px'); await wait(300);
-      arm.style.transform = 'translate(' + (innerWidth / 2 - 42) + 'px,' + (innerHeight / 2 - 160) + 'px)'; await wait(560);
-      give.querySelector('img').src = src; give.classList.add('on'); arm.classList.remove('has', 'grab'); snd(880, .15, 'triangle', .06); setTimeout(function(){ snd(1320, .2, 'triangle', .05); }, 120);
-      await wait(1100);
+      var src = imgOf(real), sr = scroller.getBoundingClientRect(), br = bk.getBoundingClientRect();
+      ladder.style.left = Math.max(6, Math.min(sr.width - 80, br.left - sr.left + br.width / 2 - 37 - (br.left - sr.left > sr.width / 2 ? 60 : -60))) + 'px'; snd(180, .5, 'sawtooth', .02); noise(.6, 500, 2, .5); await wait(650);
+      hero_.style.top = (br.top - sr.top + scroller.scrollTop - 20) + 'px'; for (var s = 0; s < 4; s++) setTimeout(function(){ snd(300 + Math.random() * 80, .05, 'square', .03); }, s * 120); await wait(650);
+      var fly = document.createElement('div'); fly.className = 'lb-fly'; fly.style.backgroundImage = 'url("' + src.replace(/"/g, '') + '")'; fly.style.left = br.left + 'px'; fly.style.top = br.top + 'px'; fly.style.width = br.width + 'px'; o.appendChild(fly); bk.classList.add('taken'); snd(700, .08, 'square', .05);
+      var tx = innerWidth / 2 - 60, ty = innerHeight - 200;
+      fly.animate([{ left: br.left + 'px', top: br.top + 'px', transform: 'rotate(0deg)' }, { left: ((br.left + tx) / 2) + 'px', top: Math.min(br.top, ty) - 140 + 'px', transform: 'rotate(-200deg)' }, { left: tx + 'px', top: ty + 'px', transform: 'rotate(-360deg)', width: '120px' }], { duration: 900, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' });
+      await wait(900); clunk(); await wait(250);
+      var op = o.querySelector('.lb-open'); op.querySelector('.cv').style.backgroundImage = 'url("' + src.replace(/"/g, '') + '")'; op.classList.add('on'); fly.remove(); await wait(200); op.classList.add('flip'); flutter(); snd(880, .15, 'triangle', .06); setTimeout(function(){ snd(1320, .2, 'triangle', .05); }, 140);
+      await wait(1200);
       var link = real.getAttribute('data-link'); close();
       setTimeout(function(){
         if (window.NG_SUB && NG_SUB.lockedCard && NG_SUB.lockedCard(real)){ NG_SUB.show('issue'); return; }
