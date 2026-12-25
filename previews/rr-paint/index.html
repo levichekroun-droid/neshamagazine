@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798226908';
+window.NG_BUILD = '1798227298';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3658,6 +3658,10 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
       <button type="button" id="belt-speed" class="bp2-b" hidden>Faster <b id="bp-speed">1x</b></button>
     </div>
     <span id="bp-state" hidden>OFF</span>
+    <span class="bp2-name bx-sep">Order</span>
+    <button type="button" class="bx-lever" id="bx-lever" aria-pressed="false" title="Pull for the oldest issues first"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="6" y="27" width="28" height="9" rx="4" fill="#12294a"/><g class="bx-arm"><rect x="18.5" y="8" width="3" height="22" rx="1.5" fill="#12294a"/><circle cx="20" cy="8" r="6" fill="#c4472f" stroke="#12294a" stroke-width="2"/></g></svg><span id="bx-lt">Newest first</span></button>
+    <span class="bp2-name bx-sep">Jump to</span>
+    <button type="button" class="bx-dial" id="bx-dial" title="Turn the dial to pick an issue"><span class="bx-knob" id="bx-knob"><i></i></span><span id="bx-dt">Any issue</span></button>
   </div>
 
   <!-- ISSUE LIST: newest first. To add a new issue, put its cover at the TOP of this list.
@@ -4201,6 +4205,28 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     </div>
   </section>
 
+  <section class="sec ng-plain" id="hours" aria-label="Business hours">
+    <div class="bh-page">
+      <p class="bh-kick">NESHAMAGAZINE</p>
+      <h2>Business Hours</h2>
+      <p class="bh-lead">When you can call us, and when we answer messages and emails.</p>
+      <div class="bh">
+          <div class="bh-top"><h3>This week</h3><span class="bh-now" id="bh-now"></span></div>
+          <p class="bh-sub">When you can call us, and when we answer messages. New York time.</p>
+          <ul class="bh-list" id="bh-list">
+            <li data-d="0"><b>Sunday</b><span>4:30 to 7:30 PM</span></li>
+            <li data-d="1"><b>Monday</b><span>6:20 to 8:00 PM</span></li>
+            <li data-d="2"><b>Tuesday</b><span class="cl">Closed</span></li>
+            <li data-d="3"><b>Wednesday</b><span>6:20 to 8:00 PM</span></li>
+            <li data-d="4"><b>Thursday</b><span>6:20 to 8:00 PM</span></li>
+            <li data-d="5"><b>Friday</b><span class="cl">Closed</span></li>
+            <li data-d="6"><b>Shabbos</b><span class="cl">Closed</span></li>
+          </ul>
+        </div>
+      <div class="bh-ways"><div><b>Call</b><a href="tel:+13476077885">347 607 7885</a><a href="tel:+13478827556">347 882 7556</a></div><div><b>Email</b><a href="mailto:neshamagazine@gmail.com">neshamagazine@gmail.com</a></div><div><b>Write to us</b><a href="#contact" id="bh-to-contact">Contact Us form</a></div></div>
+    </div>
+  </section>
+
   <section class="sec ng-plain" id="contact">
     <div class="ng-band">
       <div class="ng-band-main">
@@ -4215,19 +4241,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
         </form>
         <p class="ct-phone">Or call <a class="line" href="tel:+13476077885">347 607 7885</a> or <a class="line" href="tel:+13478827556">347 882 7556</a></p>
         <p class="ct-phone">Email us: <a class="line" href="mailto:neshamagazine@gmail.com">neshamagazine@gmail.com</a></p>
-        <div class="bh" id="hours" aria-label="Business hours">
-          <div class="bh-top"><h3>Business Hours</h3><span class="bh-now" id="bh-now"></span></div>
-          <p class="bh-sub">When you can call us, and when we answer messages. New York time.</p>
-          <ul class="bh-list" id="bh-list">
-            <li data-d="0"><b>Sunday</b><span>4:30 to 7:30 PM</span></li>
-            <li data-d="1"><b>Monday</b><span>6:20 to 8:00 PM</span></li>
-            <li data-d="2"><b>Tuesday</b><span class="cl">Closed</span></li>
-            <li data-d="3"><b>Wednesday</b><span>6:20 to 8:00 PM</span></li>
-            <li data-d="4"><b>Thursday</b><span>6:20 to 8:00 PM</span></li>
-            <li data-d="5"><b>Friday</b><span class="cl">Closed</span></li>
-            <li data-d="6"><b>Shabbos</b><span class="cl">Closed</span></li>
-          </ul>
-        </div>
+        <p class="ct-phone">Business hours: Sunday 4:30 to 7:30 PM. Monday, Wednesday and Thursday 6:20 to 8:00 PM. <a class="line" href="#hours" id="ct-hours">See all hours</a></p>
       </div>
     </div>
   </section>
@@ -5391,6 +5405,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 
   function openView(src, ghost){
     if (window.NG_LOCKED && NG_LOCKED(src)){ busy = false; if (ghost) ghost.remove(); return; }
+    if (src && window.NG_SUB && NG_SUB.lockedCard && NG_SUB.lockedCard(src)){ busy = false; if (ghost) ghost.remove(); if (hiddenEl){ hiddenEl.style.visibility = ''; hiddenEl = null; } if (NG_SUB.show) NG_SUB.show('issue'); return; }
     if (ghost && !ghost._unboxed && window.NG_UNBOX_EL){ ghost._unboxed = true; var gi = ghost.querySelector('img'); NG_UNBOX_EL(ghost, gi ? gi.src : src.querySelector('img').src, function(){ openView(src, ghost); }); return; }
     if (src && src.classList && src.classList.contains('myst15')){   // the Issue 15 box: the sneak peek plays instead of a magazine
       if (ghost) setTimeout(function(){ ghost.remove(); }, 250);
@@ -5930,7 +5945,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 <script>
 // ---- Tabs: Videos / Meet the Team / Tzedaka Box show ONLY that section ----
 (function(){
-  var tabs = { 'nav-videos':'videos', 'nav-team':'team', 'nav-mag':'tzedaka', 'nav-story':'story', 'nav-sponsor':'sponsor', 'nav-contact':'contact', 'nav-scores':'scores' };
+  var tabs = { 'nav-videos':'videos', 'nav-team':'team', 'nav-mag':'tzedaka', 'nav-story':'story', 'nav-sponsor':'sponsor', 'nav-contact':'contact', 'nav-scores':'scores', 'nav-hours':'hours' };
   function focusOn(id){
     document.body.classList.add('focus');
     document.querySelectorAll('main > *').forEach(function(el){ el.classList.toggle('focus-keep', el.id === id); });
@@ -5949,7 +5964,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     document.body.classList.remove('focus'); swapIn();
     document.querySelectorAll('main > .focus-keep').forEach(function(el){ el.classList.remove('focus-keep'); });
     document.querySelectorAll('header nav a.tab-on').forEach(function(a){ a.classList.remove('tab-on'); });
-    if (/^#(videos|team|tzedaka|story|sponsor|contact|scores)$/.test(location.hash)) try { history.pushState(null, '', location.pathname + location.search); } catch(e){}
+    if (/^#(videos|team|tzedaka|story|sponsor|contact|scores|hours)$/.test(location.hash)) try { history.pushState(null, '', location.pathname + location.search); } catch(e){}
   }
   // each tab is its own page: links like …/#team open it, and the Back button works
   function fromHash(){
@@ -5959,7 +5974,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     else unfocus();
   }
   window.addEventListener('popstate', fromHash);
-  if (/^#(videos|team|tzedaka|story|sponsor|contact|scores)$/.test(location.hash)) setTimeout(fromHash, 300);
+  if (/^#(videos|team|tzedaka|story|sponsor|contact|scores|hours)$/.test(location.hash)) setTimeout(fromHash, 300);
   Object.keys(tabs).forEach(function(navId){
     var a = document.getElementById(navId);
     if (a) a.addEventListener('click', function(){ focusOn(tabs[navId]); });
@@ -9121,6 +9136,8 @@ document.getElementById('ct-form').addEventListener('submit',function(e){
     var st = [].slice.call(document.querySelectorAll('.st-ti[data-issue]')).map(function(li){ return byT[li.getAttribute('data-issue').replace(/&#39;/g, "'")]; }).filter(Boolean).reverse();
     all.slice().reverse().forEach(function(a){ if (st.indexOf(a) < 0) st.unshift(a); });   // a new issue the story doesn't list yet (Issue 15) comes out first
     var my = document.querySelector('.myst15'); if (my && st.length && st.indexOf(my) < 0) st.push(my); if (my && st.length > 3) st.splice(2, 0, my);   // the Issue 15 mystery boxes
+    if (window.NG_BELT_SORT === 'old'){ st = st.filter(function(a){ return a !== my; }).reverse(); }
+    if (window.NG_BELT_FIRST){ var fi = -1; st.forEach(function(a, i){ if (fi < 0 && a.title === window.NG_BELT_FIRST) fi = i; }); if (fi > 0) st = st.slice(fi).concat(st.slice(0, fi)); }
     return st;
   }
   var items = [], cw = 220, ch = 300, W = 1000, seg = 1200, L = 3600, sp = 240, N = 10, head = 0, full = false, started = false, introSpd = 0;
@@ -9150,6 +9167,7 @@ document.getElementById('ct-form').addEventListener('submit',function(e){
     tracks.forEach(function(t, i){ if (!t._tread) t._tread = t.parentNode.querySelector('.belt-tread'); if (t._tread) t._tread.style.transform = 'translate3d(' + (((DIR[i] > 0 ? head : -head) % 40) - 40) + 'px,0,0)'; });
   }
   build();
+  window.NG_BELT_REBUILD = function(){ build(); place(); };
   var rt = null, lastW = window.innerWidth;
   function rebuild(){ clearTimeout(rt); rt = setTimeout(build, 120); }
   /* On a phone, scrolling slides the address bar in and out, and the browser
@@ -13376,6 +13394,7 @@ window.NG_BOOM = function(){
   document.addEventListener('visibilitychange', function(){ if (document.hidden && !room.hidden && cur) setPause(true); });
   var stageEl = room.querySelector('.arc-stage');
   function play(game){
+    if (window.NG_GAME_LOCKED && NG_GAME_LOCKED(game)){ if (window.NG_SUB && NG_SUB.show) NG_SUB.show('game'); return; }   /* members only, however you got here */
     room.hidden = false; document.body.style.overflow = 'hidden'; promo.hidden = true; stageEl.hidden = false;
     var oldF = stageEl.querySelector('.arc-frame'); if (oldF) oldF.parentNode.removeChild(oldF);
     if (game === 'go'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fr = document.createElement('iframe'); fr.className = 'arc-frame'; fr.title = 'NeshamaGazine Run'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.src = ((location.pathname.match(/^(.*?\/neshamagazine\/)/) || ['', ''])[1]) + 'neshamagazine-go/index.html'; stageEl.insertBefore(fr, stageEl.firstChild); fr.onload = function(){ try { fr.contentWindow.focus(); } catch(e){} }; return; }
@@ -15498,6 +15517,15 @@ window.NG_SUB = {
   }
   shelf(); setTimeout(shelf,1200); setTimeout(shelf,3000);
   window.NG_SUB.refreshIssues = shelf;
+  /* the guard stays on top even if something wraps the door again later */
+  setInterval(function(){ try { guard(); } catch(e){} }, 1500);
+  /* any link straight to a locked issue (the Read button, the flip-book pages) is stopped too */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || !window.NG_SUB.on || window.NG_SUB.is()) return;
+    var href = a.getAttribute('href'); if (!href || href.charAt(0) === '#') return;
+    var card = null; [].some.call(document.querySelectorAll('#issue-list .arch[data-link]'), function(x){ if (x.getAttribute('data-link') === href){ card = x; return true; } });
+    if (card && window.NG_SUB.lockedCard(card)){ e.preventDefault(); e.stopImmediatePropagation(); show('issue'); }
+  }, true);
   window.NG_SUB.lockedCard = function(c){ try { return !!(c && window.NG_SUB.on && !window.NG_SUB.is() && !freeIssue(numOf(c))); } catch(e){ return false; } };
   /* every way into an issue goes through this one door */
   function guard(){
@@ -15524,6 +15552,7 @@ window.NG_SUB = {
                   spy:'Night Watch', go:'NeshamaGazine Run', crush:'NeshamaGazine Crush' };
     function locked(g){ return window.NG_SUB.on && !window.NG_SUB.is()
       && window.NG_SUB.freeGames.indexOf(g) === -1; }
+    window.NG_GAME_LOCKED = function(g){ try { return !!g && locked(g); } catch(e){ return false; } };
     function badge(){
       [].forEach.call(document.querySelectorAll('[data-g]'), function(t){
         var g = t.getAttribute('data-g');
@@ -17598,18 +17627,29 @@ b.addEventListener('mouseenter',swap);b.addEventListener('click',swap);b.addEven
   set(); addEventListener('resize', set); addEventListener('orientationchange', function(){ setTimeout(set, 300); }); })();</script>
 <style id="rd-fix-css">#vm-guests .rd-fixhide{display:none}#vm-guests .rd-fixing{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 16px;border:2px dashed rgba(18,41,74,.3);border-radius:16px;color:#12294a;font-family:Figtree,system-ui,sans-serif}#vm-guests .rd-fixing svg{animation:fxspin 3s linear infinite}#vm-guests .rd-fixing b{font-size:1.2rem}#vm-guests .rd-fixing span{opacity:.7}@keyframes fxspin{to{transform:rotate(360deg)}}</style>
 <style id="bh-css">
-#contact .bh{margin-top:22px;background:#12294a;color:#f5e4cc;border-radius:18px;padding:18px 20px;max-width:520px;box-shadow:0 10px 30px rgba(18,41,74,.18);scroll-margin-top:110px}
-#contact .bh-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-#contact .bh h3{margin:0;font:800 1.35rem Georgia,serif;color:#f5e4cc}
-#contact .bh-sub{margin:4px 0 12px;font:500 .88rem Figtree,system-ui,sans-serif;opacity:.75}
-#contact .bh-now{font:800 .8rem Figtree,system-ui,sans-serif;padding:5px 11px;border-radius:999px;background:rgba(245,228,204,.15)}
-#contact .bh-now.open{background:#2e7d4a;color:#fff}
-#contact .bh-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-#contact .bh-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:10px;font:600 .95rem Figtree,system-ui,sans-serif}
-#contact .bh-list li.today{background:#f5e4cc;color:#12294a}
-#contact .bh-list .cl{opacity:.6}
-#contact .bh-list li.today .cl{opacity:.8}
-#contact .bh.flash{animation:bhFlash 1.2s ease}
+#hours .bh{margin-top:22px;background:#12294a;color:#f5e4cc;border-radius:18px;padding:18px 20px;max-width:520px;box-shadow:0 10px 30px rgba(18,41,74,.18);scroll-margin-top:110px}
+#hours .bh-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#hours .bh h3{margin:0;font:800 1.35rem Georgia,serif;color:#f5e4cc}
+#hours .bh-sub{margin:4px 0 12px;font:500 .88rem Figtree,system-ui,sans-serif;opacity:.75}
+#hours .bh-now{font:800 .8rem Figtree,system-ui,sans-serif;padding:5px 11px;border-radius:999px;background:rgba(245,228,204,.15)}
+#hours .bh-now.open{background:#2e7d4a;color:#fff}
+#hours .bh-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#hours .bh-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:10px;font:600 .95rem Figtree,system-ui,sans-serif}
+#hours .bh-list li.today{background:#f5e4cc;color:#12294a}
+#hours .bh-list .cl{opacity:.6}
+#hours .bh-list li.today .cl{opacity:.8}
+#hours .bh.flash{animation:bhFlash 1.2s ease}
+#hours .bh-page{max-width:620px;margin:0 auto;padding:10px 0 50px;text-align:center}
+#hours .bh-kick{margin:0;font:800 .78rem Figtree,system-ui,sans-serif;letter-spacing:.26em;color:#7a5a1c}
+#hours .bh-page h2{margin:6px 0 6px;font:800 clamp(2.2rem,7vw,3.4rem)/1 Georgia,serif;color:#12294a}
+#hours .bh-lead{margin:0 auto 22px;max-width:44ch;color:#3a4a63}
+#hours .bh{margin:0 auto;text-align:left}
+#hours .bh-ways{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;text-align:left}
+#hours .bh-ways div{background:#fffaf2;border:2px solid #12294a;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+#hours .bh-ways b{font:800 .8rem Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+#hours .bh-ways a{color:#12294a;font-weight:700;overflow-wrap:anywhere}
+@media (max-width:620px){#hours .bh-ways{grid-template-columns:1fr}}
+body:not(.focus) #hours{display:none}
 @keyframes bhFlash{0%,100%{box-shadow:0 10px 30px rgba(18,41,74,.18)}30%{box-shadow:0 0 0 6px #e0b04a}}
 </style>
 <script id="bh-js">(function(){
@@ -17622,7 +17662,8 @@ b.addEventListener('mouseenter',swap);b.addEventListener('click',swap);b.addEven
     el.textContent = open ? 'Open now' : 'Closed now'; el.classList.toggle('open', !!open); }
   tick(); setInterval(tick, 60000);
   var a = document.getElementById('nav-hours');
-  if (a) a.addEventListener('click', function(e){ e.preventDefault(); var c = document.getElementById('nav-contact'); if (c) c.click(); setTimeout(function(){ var b = document.getElementById('hours'); if (!b) return; b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }, 450); });
+  if (a) a.addEventListener('click', function(e){ e.preventDefault(); });
+  [['ct-hours', 'nav-hours'], ['bh-to-contact', 'nav-contact']].forEach(function(x){ var l = document.getElementById(x[0]); if (l) l.addEventListener('click', function(e){ e.preventDefault(); var n = document.getElementById(x[1]); if (n) n.click(); }); });
 })();</script>
 <style id="tzc-css">
 .tzc-coin{position:fixed;z-index:2147480000;width:34px;height:34px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff3c4,#e8b84e 55%,#a8791f);box-shadow:inset 0 0 0 3px #c99a35,0 4px 10px rgba(0,0,0,.3);display:grid;place-items:center;font:900 15px Georgia,serif;color:#7a5512}
@@ -17860,6 +17901,27 @@ b.addEventListener('mouseenter',swap);b.addEventListener('click',swap);b.addEven
   var n = 0, iv = setInterval(function(){ var l = document.getElementById('games-lobby'); if (l){ build(l); if (l.querySelector('.gx')) clearInterval(iv); } if (++n > 120) clearInterval(iv); }, 500);
 })();</script>
 
+<style id="bx-css">
+.belt-panel .bx-sep{margin-left:14px}
+.bx-lever,.bx-dial{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;border:2px solid #12294a;border-radius:999px;background:#f5e4cc;color:#12294a;font:800 .85rem Figtree,system-ui,sans-serif;white-space:nowrap}
+.bx-lever .bx-arm{transform-origin:20px 30px;transform:rotate(-35deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.bx-lever[aria-pressed="true"] .bx-arm{transform:rotate(35deg)}
+.bx-knob{position:relative;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2d4f80,#12294a);box-shadow:0 2px 0 rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.bx-knob i{position:absolute;left:50%;top:3px;width:3px;height:9px;margin-left:-1.5px;border-radius:2px;background:#e0b04a}
+#bx-dt{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.track .arch.bx-hit{animation:bxHit 1.2s ease 3}
+@keyframes bxHit{50%{filter:drop-shadow(0 0 14px #e0b04a) brightness(1.08)}}
+</style>
+<script id="bx-js">(function(){
+  var lv = document.getElementById('bx-lever'), dl = document.getElementById('bx-dial'); if (!lv || !dl) return;
+  var list = [].slice.call(document.querySelectorAll('#issue-list > .arch[title]')).map(function(a){ return a.title; });
+  var i = -1, rot = 0, t = 0;
+  function redo(){ if (window.NG_BELT_REBUILD) NG_BELT_REBUILD(); if (window.NG_BELT_FIRST) setTimeout(function(){ document.querySelectorAll('.track .arch').forEach(function(a){ a.classList.toggle('bx-hit', a.title === window.NG_BELT_FIRST); }); }, 60); }
+  lv.addEventListener('click', function(){ var old = lv.getAttribute('aria-pressed') !== 'true'; lv.setAttribute('aria-pressed', old ? 'true' : 'false');
+    document.getElementById('bx-lt').textContent = old ? 'Oldest first' : 'Newest first'; window.NG_BELT_SORT = old ? 'old' : 'new'; window.NG_BELT_FIRST = ''; i = -1; document.getElementById('bx-dt').textContent = 'Any issue'; redo(); });
+  dl.addEventListener('click', function(){ if (!list.length) return; i = (i + 1) % list.length; rot += 360 / list.length; document.getElementById('bx-knob').style.transform = 'rotate(' + rot + 'deg)';
+    document.getElementById('bx-dt').textContent = list[i]; clearTimeout(t); t = setTimeout(function(){ window.NG_BELT_FIRST = list[i]; redo(); }, 650); });
+})();</script>
 <style id="ng-bc-css">
 /* ---- Emergency broadcast: owner desk ---- */
 #ng-bcdesk{position:fixed;inset:0;z-index:2147480600;background:rgba(10,23,41,.78);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:26px 14px}
