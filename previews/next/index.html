@@ -3440,7 +3440,9 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     <a href="#home" id="nav-videos" hidden style="display:none!important" tabindex="-1" aria-hidden="true"></a>
     <a href="#team" id="nav-team" hidden style="display:none!important" tabindex="-1" aria-hidden="true">Meet the Team</a>
     <a href="#story" id="nav-story">Our Story</a>
+    <a href="#comic" id="nav-comic">Australia Under Fire</a>
     <a href="#tv" id="nav-tv" title="NeshamaGazine TV">TV</a>
+    <a href="#vote-next" id="nav-vote">Voting Center</a>
     <a class="dl" id="nav-mag" href="https://drive.google.com/drive/folders/1vYJaBebvh1LZad_ZM7D4HN4SnpwEWELZ?usp=drive_link" target="_blank" rel="noopener"><span class="nm-text">Read a Magazine</span><span class="nm-curtain l"></span><span class="nm-curtain r"></span></a>
     <a href="#contact" id="nav-contact">Contact Us</a>
     <a href="#hours" id="nav-hours">Business Hours</a>
@@ -3658,6 +3660,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     <span id="bp-state" hidden>OFF</span>
     <span class="bp2-name bx-sep">Order</span>
     <div class="bp2 bx-g"><button type="button" class="bx-lever" id="bx-lever" aria-pressed="false" title="Pull for the oldest issues first"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="6" y="27" width="28" height="9" rx="4" fill="#12294a"/><g class="bx-arm"><rect x="18.5" y="8" width="3" height="22" rx="1.5" fill="#12294a"/><circle cx="20" cy="8" r="6" fill="#c4472f" stroke="#12294a" stroke-width="2"/></g></svg><span id="bx-lt">Newest first</span></button></div>
+    <div class="bp2 bx-g"><button type="button" class="bx-dial" id="bx-back" title="Walk into the back of the factory"><span class="bx-knob" style="background:#e0b04a"><i style="background:#12294a"></i></span><span>Back room</span></button></div>
     <span class="bp2-name bx-sep">Jump to</span>
     <div class="bp2 bx-g"><button type="button" class="bx-dial" id="bx-dial" title="Turn the dial to pick an issue"><span class="bx-knob" id="bx-knob"><i></i></span><span id="bx-dt">Any issue</span></button></div>
   </div>
@@ -4002,66 +4005,84 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 .bk-msg{margin:10px 0 0;min-height:1.2em;font:700 .92rem "Figtree",system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.rc,.rc-fill,.bk-slot,.spw{transition:none}}
 </style>
-<section class="sec ng-plain" id="wed-comic" aria-label="The Wednesday comic">
-  <div class="wc">
-    <div class="wc-cv"><img src="/comics/australia-under-fire.jpg" alt="Australia Under Fire cover" loading="lazy"><span>EVERY WEDNESDAY</span></div>
-    <div class="wc-tx">
-      <p class="wc-k">THE WEDNESDAY COMIC</p>
-      <h2>Australia Under Fire</h2>
-      <p>By Levi Chekroun. Three kids from Washington, London and Yerushalayim end up in the same class in Melbourne, and something dangerous is being planned. A new part every Wednesday.</p>
-      <div class="wc-parts" id="wc-parts"></div>
-      <p class="wc-note"><b>Members get every part 2 days early.</b></p>
+
+<section class="sec ng-plain" id="comic" aria-label="Australia Under Fire">
+  <div class="cm">
+    <div class="cm-hd"><p class="cm-k">THE WEDNESDAY COMIC</p><h2>Australia Under Fire</h2><p class="cm-by">Written by Levi Chekroun. A new part every Wednesday.</p></div>
+    <div class="cm-cover"><img src="/comics/australia-under-fire.jpg" alt="Australia Under Fire cover" loading="lazy"></div>
+    <div class="cm-part"><p class="cm-pt">PART 1</p><div class="cm-page"><img src="/comics/australia-under-fire-panel1.jpg" alt="Australia Under Fire, Part 1" loading="lazy" draggable="false"><span class="cm-tbc">TO BE CONTINUED...</span></div></div>
+    <div class="cm-wall" id="cm-wall">
+      <div class="cw-bricks"></div>
+      <div class="cw-in">
+        <span class="cw-tape t1">CLASSIFIED</span><span class="cw-tape t2">CLASSIFIED</span>
+        <p class="cw-k">PART 2</p>
+        <h3 class="cw-h">COMING SOON</h3>
+        <div class="cw-cd"><div><b id="cw-d">0</b><small>DAYS</small></div><div><b id="cw-h">0</b><small>HOURS</small></div><div><b id="cw-m">0</b><small>MIN</small></div><div><b id="cw-s">0</b><small>SEC</small></div></div>
+        <p class="cw-when" id="cw-when">Out for everyone Wednesday, December 30.</p>
+        <p class="cw-mem" id="cw-mem"><b>Members get it 2 days early</b>, on Monday, December 28.</p>
+        <button type="button" class="cw-btn" id="cw-btn">Become a member</button>
+      </div>
     </div>
   </div>
 </section>
 <div id="wc-view" hidden role="dialog" aria-modal="true" aria-label="Comic"><button type="button" class="x" aria-label="Close">×</button><img alt="Comic page"></div>
-<style id="wc-css">
-#wed-comic .wc{max-width:960px;margin:0 auto;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:center;padding-block:10px 20px}
-#wed-comic .wc-cv{position:relative}
-#wed-comic .wc-cv img{display:block;width:100%;border-radius:14px;border:4px solid #12294a;box-shadow:0 18px 40px rgba(18,41,74,.3);transform:rotate(-2deg)}
-#wed-comic .wc-cv span{position:absolute;left:-8px;top:14px;background:#e0b04a;color:#12294a;font:900 .75rem Figtree,sans-serif;letter-spacing:.14em;padding:7px 11px;border-radius:8px;transform:rotate(-6deg);box-shadow:0 4px 10px rgba(0,0,0,.3)}
-#wed-comic .wc-k{margin:0;font:800 .78rem Figtree,system-ui,sans-serif;letter-spacing:.26em;color:#7a5a1c}
-#wed-comic h2{margin:6px 0 8px;font:800 clamp(2rem,5.5vw,3rem)/1 Georgia,serif;color:#12294a}
-#wed-comic .wc-tx > p{color:#3a4a63;margin:0 0 14px;max-width:52ch}
-#wed-comic .wc-parts{display:grid;gap:8px}
-#wed-comic .wc-part{display:flex;align-items:center;gap:12px;background:#fffaf2;border:2px solid #12294a;border-radius:14px;padding:10px 14px}
-#wed-comic .wc-part b{flex:1;color:#12294a}
-#wed-comic .wc-part small{display:block;font-weight:600;opacity:.7}
-#wed-comic .wc-part button{appearance:none;border:0;border-radius:999px;background:#12294a;color:#f5e4cc;font:800 .88rem Figtree,sans-serif;padding:10px 16px;cursor:pointer;white-space:nowrap}
-#wed-comic .wc-part button.lock{background:#e0b04a;color:#12294a}
-#wed-comic .wc-note{font-size:.9rem;color:#12294a!important;margin-top:12px!important}
-@media (max-width:700px){#wed-comic .wc{grid-template-columns:1fr}#wed-comic .wc-cv{max-width:260px;margin:0 auto}}
-#wc-view{position:fixed;inset:0;z-index:2147480200;background:rgba(5,12,24,.9);display:grid;place-items:center;padding:16px;overflow:auto}
+<style id="cm-css">
+body:not(.focus) #comic{display:none}
+#comic .cm{max-width:900px;margin:0 auto;padding-block:6px 50px;display:flex;flex-direction:column;align-items:center;gap:26px}
+#comic .cm-hd{text-align:center}
+#comic .cm-k{margin:0;font:800 .78rem Figtree,system-ui,sans-serif;letter-spacing:.28em;color:#7a5a1c}
+#comic .cm-hd h2{margin:6px 0;font:800 clamp(2.3rem,7vw,3.8rem)/1 Georgia,serif;color:#12294a}
+#comic .cm-by{margin:0;color:#3a4a63}
+#comic .cm-cover img{display:block;width:min(420px,86vw);border-radius:14px;border:5px solid #12294a;box-shadow:0 24px 50px rgba(18,41,74,.35);transform:rotate(-1.5deg)}
+#comic .cm-part{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+#comic .cm-pt{margin:0;font:900 1rem Figtree,sans-serif;letter-spacing:.3em;color:#f5e4cc;background:#12294a;padding:8px 18px;border-radius:999px}
+#comic .cm-page{position:relative;width:min(760px,100%)}
+#comic .cm-page img{display:block;width:100%;border-radius:10px;border:4px solid #12294a;box-shadow:0 18px 40px rgba(18,41,74,.3);-webkit-user-drag:none;user-select:none;cursor:zoom-in}
+#comic .cm-tbc{position:absolute;right:-10px;bottom:-18px;background:#e0b04a;color:#12294a;font:900 clamp(1rem,3vw,1.5rem) "Lilita One",Figtree,sans-serif;letter-spacing:.06em;padding:10px 18px;border:4px solid #12294a;border-radius:10px;transform:rotate(-5deg);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+#comic .cm-wall{position:relative;width:min(760px,100%);border-radius:18px;overflow:hidden;margin-top:18px;background:#1c1414;box-shadow:0 24px 50px rgba(0,0,0,.4)}
+#comic .cw-bricks{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 34px,rgba(0,0,0,.55) 34px 38px),repeating-linear-gradient(90deg,#6b2f22 0 76px,rgba(0,0,0,.55) 76px 80px);opacity:.9}
+#comic .cw-bricks::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(224,90,40,.35),transparent 60%),linear-gradient(rgba(8,10,20,.35),rgba(8,10,20,.7))}
+#comic .cw-in{position:relative;padding:46px 22px 34px;text-align:center;color:#f5e4cc}
+#comic .cw-tape{position:absolute;left:-20px;right:-20px;height:30px;background:repeating-linear-gradient(-45deg,#e0b04a 0 18px,#12294a 18px 36px);color:transparent;opacity:.85}
+#comic .cw-tape.t1{top:14px;transform:rotate(-3deg)}#comic .cw-tape.t2{bottom:12px;transform:rotate(2deg)}
+#comic .cw-k{margin:0;font:900 1rem Figtree,sans-serif;letter-spacing:.4em;color:#e0b04a}
+#comic .cw-h{margin:6px 0 16px;font:900 clamp(2.6rem,10vw,5rem)/1 "Lilita One",Impact,Figtree,sans-serif;letter-spacing:.04em;color:#f5e4cc;text-shadow:0 0 18px rgba(255,120,60,.6),0 4px 0 #000;animation:cwFlick 4s infinite}
+@keyframes cwFlick{0%,92%,100%{opacity:1}93%{opacity:.4}95%{opacity:1}96%{opacity:.6}}
+#comic .cw-cd{display:flex;gap:10px;justify-content:center;margin:0 auto 14px;max-width:440px}
+#comic .cw-cd div{flex:1;background:rgba(0,0,0,.45);border:2px solid rgba(245,228,204,.35);border-radius:12px;padding:10px 4px}
+#comic .cw-cd b{display:block;font:800 clamp(1.4rem,5vw,2rem)/1 "Courier New",monospace;color:#f5e4cc}
+#comic .cw-cd small{font:800 .68rem Figtree,sans-serif;letter-spacing:.16em;opacity:.7}
+#comic .cw-when{margin:0 0 4px;font-weight:700}
+#comic .cw-mem{margin:0 0 16px;opacity:.9}
+#comic .cw-mem b{color:#e0b04a}
+#comic .cw-btn{appearance:none;border:0;border-radius:999px;background:#e0b04a;color:#12294a;font:900 1rem Figtree,sans-serif;padding:13px 24px;cursor:pointer}
+#comic .cw-btn[hidden]{display:none}
+#wc-view{position:fixed;inset:0;z-index:2147480200;background:rgba(5,12,24,.92);display:grid;place-items:center;padding:16px;overflow:auto}
 #wc-view[hidden]{display:none!important}
-#wc-view img{max-width:min(900px,100%);max-height:calc(100vh - 32px);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);-webkit-user-drag:none;user-select:none}
+#wc-view img{max-width:min(1000px,100%);border-radius:10px;-webkit-user-drag:none;user-select:none}
 #wc-view .x{position:fixed;top:14px;right:16px;width:42px;height:42px;border-radius:50%;border:2px solid #f5e4cc;background:none;color:#f5e4cc;font-size:22px;cursor:pointer}
 </style>
-<script id="wc-js">(function(){
-  /* each part: when everyone gets it, and when members get it (2 days before, or earlier if set) */
-  var PARTS = [ { n: 1, img: '/comics/australia-under-fire-panel1.jpg', out: Date.parse('2026-12-30T17:00:00-05:00'), members: Date.parse('2026-12-25T00:00:00-05:00') } ];
-  var DAY = 86400000;
-  function member(){ try { return !!(window.NG_SUB && (!NG_SUB.on || NG_SUB.is())); } catch(e){ return false; } }
-  function owner(){ return !!(window.NG_IS_OWNER && NG_IS_OWNER()); }
-  function when(t){ return new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
-  function canSee(p){ var now = Date.now(); if (owner() || now >= p.out) return true; var early = Math.min(p.members || Infinity, p.out - 2 * DAY); return member() && now >= early; }
-  window.NG_COMIC_OPEN = function(n){ var p = PARTS.filter(function(x){ return x.n === n; })[0] || PARTS[0]; if (!p) return;
-    if (!canSee(p)){ var early = Math.min(p.members || Infinity, p.out - 2 * DAY);
-      if (Date.now() >= early){ if (window.NG_SUB && NG_SUB.show) NG_SUB.show('issue'); } else if (window.NG && NG.toast) NG.toast('Part ' + p.n + ' comes out ' + when(p.out) + '.'); return; }
-    var v = document.getElementById('wc-view'); v.querySelector('img').src = p.img; v.hidden = false; };
-  function draw(){ var box = document.getElementById('wc-parts'); if (!box) return; box.innerHTML = '';
-    PARTS.forEach(function(p){ var row = document.createElement('div'); row.className = 'wc-part'; var see = canSee(p), out = Date.now() >= p.out;
-      var t = document.createElement('b'); t.innerHTML = 'Part ' + p.n + '<small>' + (out ? 'Out now' : 'Out for everyone ' + when(p.out) + (see ? '. You can read it now.' : '. Members can read it now.')) + '</small>';
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = see ? 'Read it' : 'Members only'; if (!see) b.className = 'lock';
-      b.onclick = function(){ NG_COMIC_OPEN(p.n); }; row.appendChild(t); row.appendChild(b); box.appendChild(row); }); }
-  draw(); setTimeout(draw, 2000); setTimeout(draw, 6000); document.addEventListener('ng:login', function(){ setTimeout(draw, 1500); });
-  var v = document.getElementById('wc-view');
+<script id="cm-js">(function(){
+  var OUT = Date.parse('2026-12-30T17:00:00-05:00'), EARLY = OUT - 2 * 86400000;
+  function member(){ try { return !!(window.NG_SUB && NG_SUB.on && NG_SUB.is()); } catch(e){ return false; } }
+  function $(i){ return document.getElementById(i); }
+  function tick(){ var ms = Math.max(0, OUT - Date.now()), s = Math.floor(ms / 1000);
+    $('cw-d').textContent = Math.floor(s / 86400); $('cw-h').textContent = Math.floor(s % 86400 / 3600); $('cw-m').textContent = Math.floor(s % 3600 / 60); $('cw-s').textContent = s % 60;
+    var m = member(); $('cw-btn').hidden = m;
+    $('cw-mem').innerHTML = m ? (Date.now() >= EARLY ? '<b>You are a member.</b> Part 2 is open for you early. Check back here!' : '<b>You are a member,</b> so you get it 2 days early, on Monday, December 28.') : '<b>Members get it 2 days early</b>, on Monday, December 28.'; }
+  tick(); setInterval(tick, 1000);
+  $('cw-btn').onclick = function(){ if (window.NG_SUB && NG_SUB.show) NG_SUB.show('issue'); };
+  var v = $('wc-view');
+  document.querySelector('#comic .cm-page img').addEventListener('click', function(){ v.querySelector('img').src = this.src; v.hidden = false; });
   v.addEventListener('click', function(e){ if (e.target === v || e.target.closest('.x')) v.hidden = true; });
-  v.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  [v, document.getElementById('comic')].forEach(function(el){ el.addEventListener('contextmenu', function(e){ if (e.target.tagName === 'IMG') e.preventDefault(); }); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') v.hidden = true; });
+  window.NG_COMIC_OPEN = function(){ var n = document.getElementById('nav-comic'); if (n) n.click(); };
 })();</script>
-<section class="sec ng-plain" id="vote-next" aria-label="What should we build next">
+<section class="sec ng-plain" id="vote-next" aria-label="Voting Center">
   <div class="vn">
-    <p class="vn-k">YOU DECIDE</p>
+    <p class="vn-center">THE NESHAMAGAZINE VOTING CENTER</p>
+    <p class="vn-k">THIS WEEK’S VOTE</p>
     <h2>What should we build next?</h2>
     <p class="vn-lead">Pick one. The idea with the most votes is what the NeshamaGazine team builds next.</p>
     <div class="vn-opts" id="vn-opts">
@@ -4075,7 +4096,9 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   </div>
 </section>
 <style id="vn-css">
-#vote-next .vn{max-width:900px;margin:0 auto;text-align:center;padding-block:10px 20px}
+body:not(.focus) #vote-next{display:none}
+#vote-next .vn{max-width:900px;margin:0 auto;text-align:center;padding-block:10px 40px}
+#vote-next .vn-center{display:inline-block;margin:0 0 18px;font:900 .82rem Figtree,system-ui,sans-serif;letter-spacing:.24em;color:#f5e4cc;background:#12294a;padding:10px 18px;border-radius:999px}
 #vote-next .vn-k{margin:0;font:800 .78rem Figtree,system-ui,sans-serif;letter-spacing:.26em;color:#7a5a1c}
 #vote-next h2{margin:6px 0 6px;font:800 clamp(1.9rem,5.5vw,2.8rem)/1.05 Georgia,serif;color:#12294a}
 #vote-next .vn-lead{margin:0 auto 18px;max-width:48ch;color:#3a4a63}
@@ -6052,7 +6075,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 <script>
 // ---- Tabs: Videos / Meet the Team / Tzedaka Box show ONLY that section ----
 (function(){
-  var tabs = { 'nav-videos':'videos', 'nav-team':'team', 'nav-mag':'tzedaka', 'nav-story':'story', 'nav-sponsor':'sponsor', 'nav-contact':'contact', 'nav-scores':'scores', 'nav-hours':'hours' };
+  var tabs = { 'nav-videos':'videos', 'nav-team':'team', 'nav-mag':'tzedaka', 'nav-story':'story', 'nav-sponsor':'sponsor', 'nav-contact':'contact', 'nav-scores':'scores', 'nav-hours':'hours', 'nav-comic':'comic', 'nav-vote':'vote-next' };
   function focusOn(id){
     document.body.classList.add('focus');
     document.querySelectorAll('main > *').forEach(function(el){ el.classList.toggle('focus-keep', el.id === id); });
@@ -6071,7 +6094,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     document.body.classList.remove('focus'); swapIn();
     document.querySelectorAll('main > .focus-keep').forEach(function(el){ el.classList.remove('focus-keep'); });
     document.querySelectorAll('header nav a.tab-on').forEach(function(a){ a.classList.remove('tab-on'); });
-    if (/^#(videos|team|tzedaka|story|sponsor|contact|scores|hours)$/.test(location.hash)) try { history.pushState(null, '', location.pathname + location.search); } catch(e){}
+    if (/^#(videos|team|tzedaka|story|sponsor|contact|scores|hours|comic|vote-next)$/.test(location.hash)) try { history.pushState(null, '', location.pathname + location.search); } catch(e){}
   }
   // each tab is its own page: links like …/#team open it, and the Back button works
   function fromHash(){
@@ -6081,7 +6104,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     else unfocus();
   }
   window.addEventListener('popstate', fromHash);
-  if (/^#(videos|team|tzedaka|story|sponsor|contact|scores|hours)$/.test(location.hash)) setTimeout(fromHash, 300);
+  if (/^#(videos|team|tzedaka|story|sponsor|contact|scores|hours|comic|vote-next)$/.test(location.hash)) setTimeout(fromHash, 300);
   Object.keys(tabs).forEach(function(navId){
     var a = document.getElementById(navId);
     if (a) a.addEventListener('click', function(){ focusOn(tabs[navId]); });
@@ -18028,80 +18051,12 @@ body:not(.focus) #hours{display:none}
   function redo(){ if (window.NG_BELT_REBUILD) NG_BELT_REBUILD(); if (window.NG_BELT_FIRST) setTimeout(function(){ document.querySelectorAll('.track .arch').forEach(function(a){ a.classList.toggle('bx-hit', a.title === window.NG_BELT_FIRST); }); }, 60); }
   lv.addEventListener('click', function(){ var old = lv.getAttribute('aria-pressed') !== 'true'; lv.setAttribute('aria-pressed', old ? 'true' : 'false');
     document.getElementById('bx-lt').textContent = old ? 'Oldest first' : 'Newest first'; window.NG_BELT_SORT = old ? 'old' : 'new'; window.NG_BELT_FIRST = ''; i = -1; document.getElementById('bx-dt').textContent = 'Any issue';
-    if (window.NG_FACTORY) NG_FACTORY(old, redo); else redo(); });
+    if (window.NG_BACKROOM) NG_BACKROOM(old, function(o2){ lv.setAttribute('aria-pressed', o2 ? 'true' : 'false'); document.getElementById('bx-lt').textContent = o2 ? 'Oldest first' : 'Newest first'; window.NG_BELT_SORT = o2 ? 'old' : 'new'; redo(); }); else redo(); });
+  var br = document.getElementById('bx-back'); if (br) br.addEventListener('click', function(){ if (window.NG_BACKROOM) NG_BACKROOM(window.NG_BELT_SORT === 'old', function(o2){ lv.setAttribute('aria-pressed', o2 ? 'true' : 'false'); document.getElementById('bx-lt').textContent = o2 ? 'Oldest first' : 'Newest first'; window.NG_BELT_SORT = o2 ? 'old' : 'new'; redo(); }); });
   dl.addEventListener('click', function(){ if (!list.length) return; i = (i + 1) % list.length; rot += 360 / list.length; document.getElementById('bx-knob').style.transform = 'rotate(' + rot + 'deg)';
     document.getElementById('bx-dt').textContent = list[i]; clearTimeout(t); t = setTimeout(function(){ window.NG_BELT_FIRST = list[i]; redo(); }, 650); });
 })();</script>
-<style id="fac-css">
-#bx-fac{position:fixed;inset:0;z-index:2147480300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 30%,#22406e,#08142a 75%);color:#f5e4cc;font-family:Figtree,system-ui,sans-serif;overflow:hidden;animation:facIn .35s ease}
-#bx-fac.out{animation:facOut .4s ease forwards}
-@keyframes facIn{from{opacity:0;transform:scale(1.04)}}@keyframes facOut{to{opacity:0}}
-#bx-fac .fk{font:800 .8rem Figtree,sans-serif;letter-spacing:.3em;color:#e0b04a}
-#bx-fac h3{margin:0;font:800 clamp(1.4rem,4.5vw,2.2rem) Georgia,serif;text-align:center}
-#bx-fac .room{position:relative;width:min(760px,94vw);height:min(400px,58vh);border:4px solid #f5e4cc;border-radius:18px;background:repeating-linear-gradient(90deg,#132c50 0 70px,#10274a 70px 140px);overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5)}
-#bx-fac .rail{position:absolute;left:0;right:0;top:18px;height:10px;background:#0a1730;border-top:2px solid #f5e4cc;border-bottom:2px solid #f5e4cc}
-#bx-fac .fclaw{position:absolute;top:20px;left:40px;width:70px;height:220px;transform-origin:top center;z-index:3}
-#bx-fac .fclaw .cab{position:absolute;top:0;left:15px;width:40px;height:26px;border-radius:6px;background:#e0b04a;border:3px solid #12294a}
-#bx-fac .fclaw .rope{position:absolute;top:26px;left:33px;width:4px;height:var(--rope,40px);background:#f5e4cc;transition:height .35s ease}
-#bx-fac .fclaw .hand{position:absolute;left:10px;top:calc(26px + var(--rope,40px));width:50px;height:30px;transition:top .35s ease}
-#bx-fac .fclaw .hand i{position:absolute;top:0;width:8px;height:30px;background:#e0b04a;border:2px solid #12294a;border-radius:4px;transition:transform .25s}
-#bx-fac .fclaw .hand i:first-child{left:4px;transform-origin:top;transform:rotate(18deg)}#bx-fac .fclaw .hand i:last-child{right:4px;transform-origin:top;transform:rotate(-18deg)}
-#bx-fac .fclaw.grab .hand i:first-child{transform:rotate(-4deg)}#bx-fac .fclaw.grab .hand i:last-child{transform:rotate(4deg)}
-#bx-fac .fclaw .held{position:absolute;left:12px;top:calc(50px + var(--rope,40px));width:46px;height:62px;background-size:cover;background-position:center;border:2px solid #f5e4cc;border-radius:4px;opacity:0;transition:top .35s ease}
-#bx-fac .fclaw.has .held{opacity:1}
-#bx-fac .shelf{position:absolute;left:24px;right:24px;top:150px;display:flex;gap:10px;justify-content:space-between;padding-bottom:6px;border-bottom:8px solid #c99a35}
-#bx-fac .shelf b{flex:1;max-width:58px;aspect-ratio:3/4;background-size:cover;background-position:center;border:2px solid #f5e4cc;border-radius:4px;box-shadow:0 4px 8px rgba(0,0,0,.4);transition:opacity .2s}
-#bx-fac .shelf b.gone{opacity:.12}
-#bx-fac .belt2{position:absolute;left:0;right:0;bottom:20px;height:74px}
-#bx-fac .belt2 .tread{position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#c9ced6 0 18px,#8d96a3 18px 36px);border-top:3px solid #12294a;animation:tread .6s linear infinite}
-@keyframes tread{to{background-position:36px 0}}
-#bx-fac .belt2 .on{position:absolute;bottom:16px;width:44px;height:58px;background-size:cover;background-position:center;border:2px solid #f5e4cc;border-radius:4px;animation:ride 2.6s linear forwards}
-@keyframes ride{from{transform:translateX(0)}to{transform:translateX(-900px)}}
-#bx-fac .gear{position:absolute;width:70px;height:70px;opacity:.5;animation:gspin 3s linear infinite}
-#bx-fac .gear.g2{width:46px;height:46px;animation-direction:reverse;animation-duration:2s}
-@keyframes gspin{to{transform:rotate(360deg)}}
-#bx-fac .st{font:700 1rem Figtree,sans-serif;min-height:1.3em;text-align:center}
-#bx-fac .skip{position:absolute;top:16px;right:16px;appearance:none;border:2px solid #f5e4cc;background:none;color:#f5e4cc;border-radius:999px;padding:8px 14px;font:800 .85rem Figtree,sans-serif;cursor:pointer}
-</style>
-<script id="fac-js">(function(){
-  var GEAR = '<svg viewBox="0 0 40 40"><path fill="#f5e4cc" d="M17 2h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2z"/><circle cx="20" cy="20" r="6" fill="#132c50"/></svg>';
-  function covers(){ return [].slice.call(document.querySelectorAll('#issue-list > .arch')).map(function(a){ var i = a.querySelector('img'); return { t: a.title, src: i ? (i.currentSrc || i.src) : '' }; }).filter(function(c){ return c.src; }); }
-  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-  window.NG_FACTORY = function(old, done){
-    var cs = covers(); if (!cs.length){ done(); return; }
-    var shelfList = cs.slice(0, 8), pick = old ? shelfList.slice().reverse().slice(0, 3) : shelfList.slice(0, 3);
-    var o = document.createElement('div'); o.id = 'bx-fac';
-    o.innerHTML = '<button type="button" class="skip">Skip</button><p class="fk">BEHIND THE SCENES</p><h3>The NeshamaGazine Factory</h3>' +
-      '<div class="room"><span class="gear" style="right:30px;top:40px">' + GEAR + '</span><span class="gear g2" style="right:92px;top:82px">' + GEAR + '</span><div class="rail"></div>' +
-      '<div class="fclaw"><span class="cab"></span><span class="rope"></span><span class="hand"><i></i><i></i></span><span class="held"></span></div>' +
-      '<div class="shelf">' + shelfList.map(function(c){ return '<b style="background-image:url(&quot;' + c.src.replace(/"/g, '') + '&quot;)"></b>'; }).join('') + '</div>' +
-      '<div class="belt2"><div class="tread"></div></div></div><p class="st" id="fac-st"></p>';
-    document.body.appendChild(o);
-    var claw = o.querySelector('.fclaw'), room = o.querySelector('.room'), shelf = o.querySelectorAll('.shelf b'), held = o.querySelector('.held'), st = o.querySelector('#fac-st'), belt = o.querySelector('.belt2');
-    var stop = false, finished = false;
-    function finish(){ if (finished) return; finished = true; o.classList.add('out'); setTimeout(function(){ o.remove(); }, 400); done(); }
-    o.querySelector('.skip').onclick = function(){ stop = true; finish(); };
-    st.textContent = old ? 'Going to the back room for the oldest issues…' : 'Grabbing the newest issues…';
-    var R = room.getBoundingClientRect();
-    function moveTo(x){ claw.style.transition = 'left .55s cubic-bezier(.5,0,.3,1)'; claw.style.left = (x - 35) + 'px'; return wait(580); }
-    function rope(px){ claw.style.setProperty('--rope', px + 'px'); return wait(360); }
-    (async function(){
-      await wait(450);
-      for (var k = 0; k < pick.length && !stop; k++){
-        var idx = shelfList.indexOf(pick[k]), b = shelf[idx]; if (!b) continue; var br = b.getBoundingClientRect();
-        await moveTo(br.left - R.left + br.width / 2); if (stop) return;
-        await rope(br.top - R.top - 60); claw.classList.add('grab'); held.style.backgroundImage = 'url("' + pick[k].src.replace(/"/g, '') + '")'; claw.classList.add('has'); b.classList.add('gone'); await wait(160);
-        await rope(40); await moveTo(R.width - 60); if (stop) return;
-        await rope(R.height - 170); claw.classList.remove('grab'); claw.classList.remove('has');
-        var on = document.createElement('div'); on.className = 'on'; on.style.left = (R.width - 82) + 'px'; on.style.backgroundImage = held.style.backgroundImage; belt.appendChild(on);
-        st.textContent = (old ? 'Oldest: ' : 'Newest: ') + pick[k].t;
-        await rope(40);
-      }
-      if (stop) return;
-      st.textContent = 'Loading the belt…'; await wait(700); finish();
-    })();
-  };
-})();</script>
+
 <style id="popq-css">
 #ng-comicad{position:fixed;inset:0;z-index:2147480060;display:grid;place-items:center;background:rgba(8,20,38,.72);padding:16px;animation:anFade .35s ease}
 #ng-comicad[hidden]{display:none!important}
@@ -18148,11 +18103,11 @@ body:not(.focus) #hours{display:none}
   <div class="tx">
     <p class="k">NEW ON NESHAMAGAZINE</p>
     <h2 id="ca-t">A new comic every Wednesday</h2>
-    <p class="b"><b>Australia Under Fire</b>, by Levi Chekroun. Three kids, a secret map, and danger all over Melbourne. A new part comes out every Wednesday.</p>
+    <p class="b"><b>Australia Under Fire</b>, by Levi Chekroun. Three kids, a secret map, and danger all over Melbourne. <b>Part 1 is out now!</b> A new part every Wednesday.</p>
     <div class="cd" id="ca-cd"><div><b id="ca-d">0</b><small>DAYS</small></div><div><b id="ca-h">0</b><small>HOURS</small></div><div><b id="ca-m">0</b><small>MINUTES</small></div></div>
-    <p class="early" id="ca-early"><b>Members see it first.</b> Members can see the first panel right now. Everyone else gets it on Wednesday.</p>
+    <p class="early" id="ca-early"><b>Part 2 is coming Wednesday.</b> Members get every part 2 days early.</p>
     <div class="panel" id="ca-panel"></div>
-    <div class="row"><button type="button" class="go" id="ca-go">See it early</button><button type="button" class="no">Not now</button></div>
+    <div class="row"><button type="button" class="go" id="ca-go">Read Part 1</button><button type="button" class="no">Not now</button></div>
   </div>
 </div></div>
 <div id="ng-votead" hidden role="dialog" aria-label="Vote"><button type="button" class="x" aria-label="Close">×</button><p class="k">YOU DECIDE</p><h4>What should we build next?</h4><p>Pick the next big thing for NeshamaGazine. It takes one tap.</p><div class="row"><button type="button" class="go">Vote now</button><button type="button" class="no">Later</button></div></div>
@@ -18160,7 +18115,7 @@ body:not(.focus) #hours{display:none}
   /* the pop-ups take turns: the Wednesday comic first, then the app, then notifications, then the vote.
      One at a time, with a pause between them, and never on top of the sign-in or a frozen page. */
   var DROP = Date.parse('2026-12-30T17:00:00-05:00');   /* Wednesday, December 30, 5 PM New York time */
-  var COMIC = 'auf1', PANEL = '/comics/australia-under-fire-panel1.jpg';
+  var COMIC = 'auf1b', PANEL = '/comics/australia-under-fire-panel1.jpg';
   function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
@@ -18180,12 +18135,11 @@ body:not(.focus) #hours{display:none}
   function comic(){ return new Promise(function(done){
       if (get('ng_comic_ad') === COMIC){ done(); return; }
       tick(); var iv = setInterval(tick, 30000);
-      var go = document.getElementById('ca-go'); go.textContent = member() ? 'See the first panel' : 'See it early';
+      var go = document.getElementById('ca-go'); go.textContent = 'Read Part 1';
       ca.hidden = false;
       function close(){ ca.hidden = true; clearInterval(iv); set('ng_comic_ad', COMIC); done(); }
       ca.querySelector('.x').onclick = close; ca.querySelector('.no').onclick = close; ca.onclick = function(e){ if (e.target === ca) close(); };
       go.onclick = function(){
-        if (!member()){ close(); if (window.NG_SUB && NG_SUB.show) NG_SUB.show('issue'); return; }
         if (window.NG_COMIC_OPEN){ close(); NG_COMIC_OPEN(1); return; }
         var p = document.getElementById('ca-panel'), im = new Image();
         im.onload = function(){ p.innerHTML = ''; im.alt = 'Australia Under Fire, first panel'; p.appendChild(im); p.classList.add('on'); go.textContent = 'Close'; go.onclick = close; };
@@ -18205,7 +18159,7 @@ body:not(.focus) #hours{display:none}
     va.hidden = false;
     function close(){ va.hidden = true; set('ng_vote_ad', '1'); }
     va.querySelector('.x').onclick = close; va.querySelector('.no').onclick = function(){ va.hidden = true; };
-    va.querySelector('.go').onclick = function(){ close(); if (window.NG_UNFOCUS) NG_UNFOCUS(); var v = document.getElementById('vote-next'); if (v) setTimeout(function(){ v.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); }; }
+    va.querySelector('.go').onclick = function(){ close(); var n = document.getElementById('nav-vote'); if (n) n.click(); }; }
 
   (async function(){
     await wait(4000); await whenCalm();
@@ -18220,6 +18174,125 @@ body:not(.focus) #hours{display:none}
   })();
 })();</script>
 
+<style id="nm-css">
+header nav .nav-more{position:relative;display:inline-flex}
+header nav .nm-btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font:700 .95rem Figtree,system-ui,sans-serif;color:inherit}
+header nav .nm-btn:hover,header nav .nav-more.open .nm-btn{background:rgba(18,41,74,.1)}
+header nav .nm-btn svg{transition:transform .25s}
+header nav .nav-more.open .nm-btn svg{transform:rotate(180deg)}
+header nav .nm-panel{position:absolute;top:calc(100% + 8px);right:0;z-index:1300;min-width:230px;display:none;flex-direction:column;gap:2px;padding:8px;background:#f5e4cc;border:2px solid #12294a;border-radius:16px;box-shadow:0 18px 40px rgba(18,41,74,.25)}
+header nav .nav-more.open .nm-panel{display:flex;animation:nmIn .18s ease}
+@keyframes nmIn{from{opacity:0;transform:translateY(-6px)}}
+header nav .nm-panel a{display:block!important;padding:10px 14px!important;border-radius:10px;white-space:nowrap;text-align:left}
+header nav .nm-panel a:hover{background:#12294a;color:#f5e4cc!important}
+header nav .nm-panel a.tab-on{background:#12294a;color:#f5e4cc!important}
+header nav .nav-more.has-on .nm-btn{box-shadow:inset 0 0 0 2px #12294a}
+@media (max-width:700px){header nav .nm-panel{position:fixed;left:12px;right:12px;top:auto;margin-top:8px}}
+</style>
+<script id="nm-js">(function(){
+  /* the menu got long: the less-used tabs go under "More" */
+  var MORE = ['nav-story', 'nav-vote', 'nav-sponsor', 'nav-contact', 'nav-hours', 'nav-feedback'];
+  function build(){ var nav = document.querySelector('header nav'); if (!nav || document.getElementById('nav-more')) return true;
+    if (!document.getElementById('nav-games') || !document.getElementById('nav-plans')) return false;
+    var w = document.createElement('div'); w.className = 'nav-more'; w.id = 'nav-more';
+    w.innerHTML = '<button type="button" class="nm-btn" aria-expanded="false" aria-haspopup="true">More <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="nm-panel" role="menu"></div>';
+    var panel = w.querySelector('.nm-panel'), anchor = document.getElementById('nav-mag');
+    nav.insertBefore(w, anchor ? anchor.nextSibling : null);
+    MORE.forEach(function(id){ var a = document.getElementById(id); if (a) panel.appendChild(a); });
+    var btn = w.querySelector('.nm-btn');
+    function set(o){ w.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    btn.addEventListener('click', function(e){ e.stopPropagation(); set(!w.classList.contains('open')); });
+    panel.addEventListener('click', function(){ setTimeout(function(){ set(false); }, 50); });
+    document.addEventListener('click', function(e){ if (!w.contains(e.target)) set(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') set(false); });
+    setInterval(function(){ w.classList.toggle('has-on', !!panel.querySelector('a.tab-on')); }, 800);
+    return true; }
+  if (!build()){ var n = 0, iv = setInterval(function(){ if (build() || ++n > 60) clearInterval(iv); }, 300); }
+})();</script>
+<style id="br-css">
+#ng-back{position:fixed;inset:0;z-index:2147480300;overflow:hidden;background:#0b1830;color:#f5e4cc;font-family:Figtree,system-ui,sans-serif}
+#ng-back.out{animation:brOut .35s ease forwards}@keyframes brOut{to{opacity:0}}
+#ng-back .floor{position:absolute;inset:0;transform-origin:50% 60%;animation:brWalk 2.4s cubic-bezier(.45,0,.3,1) forwards}
+@keyframes brWalk{0%{transform:scale(1)}100%{transform:scale(2.6) translateY(4%);opacity:0}}
+#ng-back .wallbg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#183463 0 90px,#14305b 90px 180px)}
+#ng-back .ceil{position:absolute;left:0;right:0;top:0;height:16%;background:linear-gradient(#081226,#0f2346)}
+#ng-back .lamp{position:absolute;top:16%;width:110px;height:340px;margin-left:-55px;background:linear-gradient(rgba(255,226,150,.28),transparent);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+#ng-back .ground{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(#2a3a52,#1b2738);border-top:4px solid #e0b04a}
+#ng-back .cbelt{position:absolute;left:0;right:0;bottom:24%;height:18px;background:repeating-linear-gradient(90deg,#c9ced6 0 20px,#8d96a3 20px 40px);border-top:3px solid #0a1528;animation:brTread .5s linear infinite}
+@keyframes brTread{to{background-position:40px 0}}
+#ng-back .box{position:absolute;bottom:calc(24% + 18px);width:54px;height:42px;background:#c9984f;border:3px solid #5a3d14;border-radius:4px;animation:brBox 3.2s linear infinite}
+#ng-back .box::after{content:"";position:absolute;left:0;right:0;top:12px;height:6px;background:#e3c07a}
+@keyframes brBox{from{transform:translateX(-120px)}to{transform:translateX(110vw)}}
+#ng-back .wk{position:absolute;bottom:23%;height:30%;animation:brStep .5s ease-in-out infinite alternate}
+#ng-back .wk img{height:100%;display:block}
+#ng-back .wk .crate{position:absolute;left:30%;top:32%;width:46%;height:22%;background:#c9984f;border:3px solid #5a3d14;border-radius:3px}
+@keyframes brStep{to{transform:translateY(-3%)}}
+#ng-back .w1{left:8%}#ng-back .w2{right:10%}
+#ng-back .w1 .walk{animation:brWk1 2.4s linear forwards}
+#ng-back .doors{position:absolute;inset:0;display:flex;z-index:5;pointer-events:none}
+#ng-back .doors i{flex:1;background:repeating-linear-gradient(0deg,#9aa4b4 0 14px,#7d8899 14px 28px);border:3px solid #0a1528}
+#ng-back .doors i:first-child{animation:brDL .9s .15s cubic-bezier(.6,0,.3,1) forwards}#ng-back .doors i:last-child{animation:brDR .9s .15s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes brDL{to{transform:translateX(-100%)}}@keyframes brDR{to{transform:translateX(100%)}}
+#ng-back .sign{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#e0b04a;color:#12294a;font:900 clamp(.9rem,2.6vw,1.3rem) Figtree,sans-serif;letter-spacing:.2em;padding:8px 18px;border:3px solid #12294a;border-radius:8px;white-space:nowrap}
+#ng-back .room{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;animation:brRoom .5s 2.1s ease forwards;background:radial-gradient(ellipse at 50% 0,#22406e,#0b1830 70%)}
+#ng-back.skip .room{animation-delay:0s}#ng-back.skip .floor,#ng-back.skip .doors{display:none}
+@keyframes brRoom{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#ng-back .rtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px max(16px,env(safe-area-inset-left,0px));border-bottom:3px solid #e0b04a;background:rgba(5,12,24,.5)}
+#ng-back .rtop h3{margin:0;flex:1;min-width:200px;font:800 clamp(1.2rem,3.4vw,1.8rem) Georgia,serif}
+#ng-back .rtop small{display:block;font:700 .75rem Figtree,sans-serif;letter-spacing:.22em;color:#e0b04a}
+#ng-back .rbtn{appearance:none;border:2px solid #f5e4cc;background:none;color:#f5e4cc;border-radius:999px;padding:9px 15px;font:800 .9rem Figtree,sans-serif;cursor:pointer}
+#ng-back .rbtn.on{background:#f5e4cc;color:#12294a}
+#ng-back .rbtn.home{background:#e0b04a;border-color:#e0b04a;color:#12294a}
+#ng-back .wallg{flex:1;overflow:auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px;align-content:start}
+#ng-back .slot{position:relative;padding-bottom:4px}
+#ng-back .slot .arch::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-9px;height:9px;background:#c99a35;border-radius:2px;box-shadow:0 6px 10px rgba(0,0,0,.4)}
+#ng-back .slot{display:flex;flex-direction:column;align-items:center;gap:8px;animation:brPop .4s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes brPop{from{transform:translateY(20px) scale(.8);opacity:0}}
+#ng-back .slot .arch{margin:0!important;width:100%!important;max-width:150px;transform:none!important;position:relative!important;cursor:pointer;transition:transform .2s!important}
+#ng-back .slot .arch:hover{transform:translateY(-6px) rotate(-1deg)!important}
+#ng-back .slot .arch img{width:100%!important;height:auto!important;display:block;border-radius:6px;box-shadow:0 10px 20px rgba(0,0,0,.45)}
+#ng-back .slot .lbl{font:800 .8rem Figtree,sans-serif;text-align:center;background:#12294a;border:1.5px solid #e0b04a;border-radius:8px;padding:5px 9px;max-width:150px}
+#ng-back .slot .no{font:900 .7rem Figtree,sans-serif;letter-spacing:.12em;color:#e0b04a}
+</style>
+<script id="br-js">(function(){
+  var S = function(p){ return window.NG_ASSET ? NG_ASSET(p) : '/' + p; };
+  function list(){ return [].slice.call(document.querySelectorAll('#issue-list > .arch')); }
+  /* walk into the back room of the factory, and pick any issue off the wall */
+  window.NG_BACKROOM = function(old, onClose){
+    var o = document.getElementById('ng-back'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'ng-back'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'The factory back room');
+    var lamps = [15, 38, 62, 85].map(function(x){ return '<span class="lamp" style="left:' + x + '%"></span>'; }).join('');
+    var boxes = [0, 1.1, 2.2].map(function(d){ return '<span class="box" style="animation-delay:-' + d + 's"></span>'; }).join('');
+    o.innerHTML = '<div class="floor"><div class="wallbg"></div><div class="ceil"></div>' + lamps + '<span class="sign">STAFF ONLY · BACK ROOM</span>' +
+      '<div class="ground"></div><div class="cbelt"></div>' + boxes +
+      '<span class="wk w1"><img src="' + S('characters/shimi.png') + '" alt=""><span class="crate"></span></span><span class="wk w2"><img src="' + S('characters/mimi.png') + '" alt=""><span class="crate"></span></span></div>' +
+      '<div class="doors"><i></i><i></i></div>' +
+      '<div class="room"><div class="rtop"><h3><small>THE BACK ROOM</small>The Wall of Every Issue</h3><button type="button" class="rbtn" data-o="new">Newest first</button><button type="button" class="rbtn" data-o="old">Oldest first</button><button type="button" class="rbtn home">Back to the belt</button></div><div class="wallg"></div></div>';
+    document.body.appendChild(o); document.body.style.overflow = 'hidden';
+    var seen = false; try { seen = sessionStorage.getItem('ng_backroom') === '1'; sessionStorage.setItem('ng_backroom', '1'); } catch(e){}
+    if (seen) o.classList.add('skip');
+    try { if (window.NG_SFX) NG_SFX('door', { volume: .5 }); } catch(e){}
+    var g = o.querySelector('.wallg');
+    function draw(isOld){ [].forEach.call(o.querySelectorAll('[data-o]'), function(b){ b.classList.toggle('on', (b.getAttribute('data-o') === 'old') === isOld); });
+      var L = list(); if (isOld) L = L.slice().reverse(); g.innerHTML = '';
+      L.forEach(function(a, i){ var sl = document.createElement('div'); sl.className = 'slot'; sl.style.animationDelay = (i * 45) + 'ms';
+        var c = a.cloneNode(true); c.removeAttribute('hidden'); c.style.cssText = '';
+        var no = document.createElement('span'); no.className = 'no'; no.textContent = isOld ? ('#' + (i + 1) + ' OLDEST') : (i === 0 ? 'NEWEST' : '#' + (i + 1));
+        var lb = document.createElement('span'); lb.className = 'lbl'; lb.textContent = a.title || 'Issue';
+        sl.appendChild(no); sl.appendChild(c); sl.appendChild(lb); g.appendChild(sl); }); old = isOld; }
+    draw(!!old);
+    o.querySelectorAll('[data-o]').forEach(function(b){ b.onclick = function(){ draw(b.getAttribute('data-o') === 'old'); }; });
+    function close(){ o.classList.add('out'); document.body.style.overflow = ''; setTimeout(function(){ o.remove(); }, 350); if (onClose) onClose(old); }
+    o.querySelector('.home').onclick = close;
+    document.addEventListener('keydown', function k(e){ if (e.key === 'Escape' && document.body.contains(o)){ close(); document.removeEventListener('keydown', k); } });
+    /* picking an issue: close the back room, then open it the normal way (members check included) */
+    g.addEventListener('click', function(e){ var a = e.target.closest('.arch'); if (!a) return; e.preventDefault(); e.stopPropagation(); var link = a.getAttribute('data-link'), t = a.title; close();
+      setTimeout(function(){ var real = list().filter(function(x){ return x.title === t; })[0];
+        if (real && window.NG_SUB && NG_SUB.lockedCard && NG_SUB.lockedCard(real)){ NG_SUB.show('issue'); return; }
+        if (window.NG_LOCKED && real && NG_LOCKED(real)) return;
+        if (!(window.NG_OPEN_ISSUE && link && NG_OPEN_ISSUE(link)) && link) window.open(link, '_blank', 'noopener'); }, 380); }, true);
+  };
+})();</script>
 <style id="ng-bc-css">
 /* ---- Emergency broadcast: owner desk ---- */
 #ng-bcdesk{position:fixed;inset:0;z-index:2147480600;background:rgba(10,23,41,.78);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:26px 14px}
