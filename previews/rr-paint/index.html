@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798157591';
+window.NG_BUILD = '1798158481';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -17366,13 +17366,13 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
 </style>
 <div id="ng-vdesk" role="dialog" aria-modal="true" aria-label="Video desk"><div class="box">
   <div class="hd"><h2>Video desk</h2><button type="button" class="x" id="vd-x" aria-label="Close">×</button></div>
-  <div class="tabs" id="vd-tabs"><button type="button" class="on" data-t="waiting">To check</button><button type="button" data-t="live">On the site</button><button type="button" data-t="sent back">Sent back</button><button type="button" data-t="team">Team</button></div>
+  <div class="tabs" id="vd-tabs"><button type="button" class="on" data-t="waiting">To check</button><button type="button" data-t="live">On the site</button><button type="button" data-t="sent back">Sent back</button><button type="button" data-t="chat">Chat</button><button type="button" data-t="team">Team</button></div>
   <p class="msg" id="vd-msg"></p>
   <div id="vd-body"></div>
 </div></div>
 <script id="ng-vdesk-js">(function(){
   var API = 'https://neshamagazine-api.levichekroun.workers.dev', KEY = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', $ = function(i){ return document.getElementById(i); };
-  var idt = null, idx = 0, all = [], team = [], tab = 'waiting', lastWait = -1, storage = true;
+  var idt = null, idx = 0, all = [], team = [], tab = 'waiting', lastWait = -1, storage = true, chatTo = null, chatOn = null;
   function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
   function tok(){ if (idt && Date.now() < idx - 60000) return Promise.resolve(idt);
     var rt = ''; try { rt = localStorage.getItem('ng_fb_rt') || ''; } catch(e){}
@@ -17381,13 +17381,25 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
       .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error('Sign in as the owner again (Lock it again, then sign in).'); idt = j.id_token; idx = Date.now() + (+j.expires_in || 3600) * 1000; return idt; }); }); }
   function call(p, b){ return tok().then(function(t){ return fetch(API + p, { method: b ? 'POST' : 'GET', headers:{ 'content-type':'application/json', 'x-ng-owner-id': t }, body: b ? JSON.stringify(b) : undefined }); })
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (r.status === 401) throw new Error('The video desk did not let you in. Sign in as the owner again.'); if (!j.ok) throw new Error(j.why || ('error ' + r.status)); return j; }); }); }
-  function load(){ return call('/videos/owner/list').then(function(j){ all = j.videos || []; team = j.team || []; storage = j.storage !== false; badge(); draw(); }); }
-  function waiting(){ return all.filter(function(v){ return v.status === 'waiting' || v.unread; }).length; }
+  var chatUnread = 0;
+  function load(){ return call('/videos/owner/list').then(function(j){ all = j.videos || []; team = j.team || []; storage = j.storage !== false;
+    return call('/videos/owner/chats').then(function(c){ chatUnread = (c.chats || []).reduce(function(a, x){ return a + (x.unread || 0); }, 0); }).catch(function(){}).then(function(){ badge(); draw(); }); }); }
+  function waiting(){ return all.filter(function(v){ return v.status === 'waiting' || v.unread; }).length + chatUnread; }
   function badge(){ var n = waiting(), b = document.querySelector('#oq-vd .vd-badge'); if (b){ b.textContent = n; b.classList.toggle('zero', !n); }
     if (lastWait >= 0 && n > lastWait){ try { if (window.NG_SFX) NG_SFX('login'); else { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.2, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .6); o.start(); o.stop(a.currentTime + .6); } } catch(e){} }
     lastWait = n; }
   function draw(){ var b = $('vd-body'); if (!$('ng-vdesk').classList.contains('on')) return;
     if (!storage) $('vd-msg').textContent = 'Video storage is not set up on Cloudflare yet, so the team cannot send videos.';
+    if (tab === 'chat'){ if (chatTo && $('vd-chat')) return;
+      if (!team.length){ b.innerHTML = '<p>Add someone in Team first.</p>'; return; }
+      if (!chatTo) chatTo = team[0];
+      b.innerHTML = (team.length > 1 ? '<div class="row" style="margin:0 0 10px">' + team.map(function(t){ return '<button type="button" class="b' + (t === chatTo ? '' : ' o') + '" data-chatto="' + esc(t) + '">' + esc(t.split('@')[0]) + '</button>'; }).join('') + '</div>' : '') + '<div id="vd-chat"></div>';
+      var go = function(){ if (chatOn) chatOn.stop(); chatOn = NGTeamChat.mount($('vd-chat'), { me: 'levi', otherName: chatTo.split('@')[0],
+        load: function(){ return call('/videos/owner/chat?with=' + encodeURIComponent(chatTo)); },
+        send: function(t, c){ return call('/videos/owner/chat', { with: chatTo, text: t, call: c }); } }); };
+      if (window.NGTeamChat) go(); else { var sc = document.createElement('script'); sc.src = '/teamchat.js'; sc.onload = go; document.head.appendChild(sc); }
+      return; }
+    if (chatOn){ chatOn.stop(); chatOn = null; }
     if (tab === 'team'){ b.innerHTML = '<div class="it"><h3>Who can send videos</h3><small>They sign in at neshamagazine.com/studio with their email and a code.</small>' +
       team.map(function(t){ return '<div class="row"><b style="flex:1">' + esc(t) + '</b><button type="button" class="b o" data-tdel="' + esc(t) + '">Remove</button></div>'; }).join('') +
       '<form class="row" id="vd-add"><input id="vd-em" type="email" placeholder="Their email" required><button class="b" type="submit">Add to the team</button></form></div>'; return; }
@@ -17400,9 +17412,10 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
       '<form class="row" data-say><input placeholder="Write to ' + esc(v.by.split('@')[0]) + '" maxlength="1000"><button class="b" type="submit">Send</button></form></div>'; }).join(''); }
   function err(e){ $('vd-msg').textContent = e.message || 'Something went wrong.'; }
   window.NG_VDESK_OPEN = function(){ $('ng-vdesk').classList.add('on'); $('vd-msg').textContent = 'Loading…'; load().then(function(){ $('vd-msg').textContent = ''; }).catch(err); };
-  $('vd-x').addEventListener('click', function(){ $('ng-vdesk').classList.remove('on'); [].forEach.call(document.querySelectorAll('#ng-vdesk video'), function(v){ v.pause(); }); });
+  $('vd-x').addEventListener('click', function(){ $('ng-vdesk').classList.remove('on'); if (chatOn){ chatOn.stop(); chatOn = null; } [].forEach.call(document.querySelectorAll('#ng-vdesk video'), function(v){ v.pause(); }); });
   $('vd-tabs').addEventListener('click', function(e){ var t = e.target.closest('[data-t]'); if (!t) return; tab = t.getAttribute('data-t'); [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === t); }); $('vd-msg').textContent = ''; draw(); });
-  $('vd-body').addEventListener('click', function(e){ var it = e.target.closest('.it'), id = it && it.getAttribute('data-id');
+  $('vd-body').addEventListener('click', function(e){ var ct = e.target.closest('[data-chatto]'); if (ct){ chatTo = ct.getAttribute('data-chatto'); if (chatOn){ chatOn.stop(); chatOn = null; } $('vd-body').innerHTML = ''; draw(); return; }
+    var it = e.target.closest('.it'), id = it && it.getAttribute('data-id');
     var td = e.target.closest('[data-tdel]'); if (td){ call('/videos/owner/team', { email: td.getAttribute('data-tdel'), on: false }).then(load).catch(err); return; }
     if (!id) return;
     if (e.target.closest('[data-watch]')){ call('/videos/owner/peek?id=' + id).then(function(j){ it.querySelector('.vbox').innerHTML = '<video controls autoplay src="' + API + '/video/watch?t=' + encodeURIComponent(j.pass) + '"></video>'; }).catch(err); if (all.some(function(v){ return v.id === id && v.unread; })) call('/videos/owner/seen', { id: id }).catch(function(){}); return; }

@@ -52,10 +52,12 @@ input:focus,textarea:focus{outline:0;border-color:var(--n)}
         <p class="msg" id="m-up"></p>
       </form>
     </div>
+    <div class="card" id="c-chat" hidden><label>Chat with Levi</label><div id="chat"></div></div>
     <div class="card" id="c-code" hidden><form id="f-pin"><label for="pin">Make your own sign-in code</label><input id="pin" type="password" maxlength="20" autocomplete="new-password" placeholder="4 to 20 letters or numbers" required><button class="btn" type="submit">Save my code</button><p class="msg" id="m-pin"></p></form></div>
     <div class="card"><label>Your videos</label><div id="list"><p>None yet.</p></div></div>
   </section>
 </main>
+<script src="/teamchat.js"></script>
 <script>
 (function(){
   var API = 'https://neshamagazine-api.levichekroun.workers.dev', $ = function(i){ return document.getElementById(i); };
@@ -63,7 +65,11 @@ input:focus,textarea:focus{outline:0;border-color:var(--n)}
   var email = '', file = null;
   function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
   function post(p, b){ return fetch(API + p, { method:'POST', headers:{ 'content-type':'application/json', authorization:'Bearer ' + tk }, body: JSON.stringify(b) }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ j.status = r.status; return j; }); }); }
-  function show(){ $('s-in').hidden = !!tk; $('s-desk').hidden = !tk; $('out').hidden = !tk; $('c-code').hidden = !tk; if (tk) load(); }
+  function show(){ $('s-in').hidden = !!tk; $('s-desk').hidden = !tk; $('out').hidden = !tk; $('c-code').hidden = !tk; $('c-chat').hidden = !tk; if (tk){ load(); chat(); } }
+  var chatOn = null;
+  function chat(){ if (chatOn || !window.NGTeamChat) return; chatOn = NGTeamChat.mount($('chat'), { me: 'team', otherName: 'Levi',
+    load: function(){ return fetch(API + '/team/chat', { headers:{ authorization:'Bearer ' + tk } }).then(function(r){ return r.json(); }); },
+    send: function(t, call){ return post('/team/chat', { text: t, call: call }); } }); }
   $('f-pin').addEventListener('submit', function(e){ e.preventDefault(); $('m-pin').textContent = 'Saving…';
     post('/team/setcode', { code: $('pin').value.trim() }).then(function(j){ $('pin').value = ''; $('m-pin').textContent = j.ok ? 'Saved. Next time, sign in with your email and this code.' : (j.why || 'That did not save.'); }); });
   $('f-email').addEventListener('submit', function(e){ e.preventDefault(); email = $('em').value.trim().toLowerCase(); $('m-in').textContent = 'Sending…';
