@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798227298';
+window.NG_BUILD = '1798227411';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3659,9 +3659,9 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     </div>
     <span id="bp-state" hidden>OFF</span>
     <span class="bp2-name bx-sep">Order</span>
-    <button type="button" class="bx-lever" id="bx-lever" aria-pressed="false" title="Pull for the oldest issues first"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="6" y="27" width="28" height="9" rx="4" fill="#12294a"/><g class="bx-arm"><rect x="18.5" y="8" width="3" height="22" rx="1.5" fill="#12294a"/><circle cx="20" cy="8" r="6" fill="#c4472f" stroke="#12294a" stroke-width="2"/></g></svg><span id="bx-lt">Newest first</span></button>
+    <div class="bp2 bx-g"><button type="button" class="bx-lever" id="bx-lever" aria-pressed="false" title="Pull for the oldest issues first"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="6" y="27" width="28" height="9" rx="4" fill="#12294a"/><g class="bx-arm"><rect x="18.5" y="8" width="3" height="22" rx="1.5" fill="#12294a"/><circle cx="20" cy="8" r="6" fill="#c4472f" stroke="#12294a" stroke-width="2"/></g></svg><span id="bx-lt">Newest first</span></button></div>
     <span class="bp2-name bx-sep">Jump to</span>
-    <button type="button" class="bx-dial" id="bx-dial" title="Turn the dial to pick an issue"><span class="bx-knob" id="bx-knob"><i></i></span><span id="bx-dt">Any issue</span></button>
+    <div class="bp2 bx-g"><button type="button" class="bx-dial" id="bx-dial" title="Turn the dial to pick an issue"><span class="bx-knob" id="bx-knob"><i></i></span><span id="bx-dt">Any issue</span></button></div>
   </div>
 
   <!-- ISSUE LIST: newest first. To add a new issue, put its cover at the TOP of this list.
@@ -4212,7 +4212,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
       <p class="bh-lead">When you can call us, and when we answer messages and emails.</p>
       <div class="bh">
           <div class="bh-top"><h3>This week</h3><span class="bh-now" id="bh-now"></span></div>
-          <p class="bh-sub">When you can call us, and when we answer messages. New York time.</p>
+          <p class="bh-sub">New York time.</p>
           <ul class="bh-list" id="bh-list">
             <li data-d="0"><b>Sunday</b><span>4:30 to 7:30 PM</span></li>
             <li data-d="1"><b>Monday</b><span>6:20 to 8:00 PM</span></li>
@@ -17903,6 +17903,7 @@ body:not(.focus) #hours{display:none}
 
 <style id="bx-css">
 .belt-panel .bx-sep{margin-left:14px}
+#belt-panel .bx-g{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .bx-lever,.bx-dial{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;border:2px solid #12294a;border-radius:999px;background:#f5e4cc;color:#12294a;font:800 .85rem Figtree,system-ui,sans-serif;white-space:nowrap}
 .bx-lever .bx-arm{transform-origin:20px 30px;transform:rotate(-35deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .bx-lever[aria-pressed="true"] .bx-arm{transform:rotate(35deg)}
