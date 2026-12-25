@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798229296';
+window.NG_BUILD = '1798229733';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -4004,6 +4004,63 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
 .bk-msg{margin:10px 0 0;min-height:1.2em;font:700 .92rem "Figtree",system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){.rc,.rc-fill,.bk-slot,.spw{transition:none}}
 </style>
+<section class="sec ng-plain" id="wed-comic" aria-label="The Wednesday comic">
+  <div class="wc">
+    <div class="wc-cv"><img src="/comics/australia-under-fire.jpg" alt="Australia Under Fire cover" loading="lazy"><span>EVERY WEDNESDAY</span></div>
+    <div class="wc-tx">
+      <p class="wc-k">THE WEDNESDAY COMIC</p>
+      <h2>Australia Under Fire</h2>
+      <p>By Levi Chekroun. Three kids from Washington, London and Yerushalayim end up in the same class in Melbourne, and something dangerous is being planned. A new part every Wednesday.</p>
+      <div class="wc-parts" id="wc-parts"></div>
+      <p class="wc-note"><b>Members get every part 2 days early.</b></p>
+    </div>
+  </div>
+</section>
+<div id="wc-view" hidden role="dialog" aria-modal="true" aria-label="Comic"><button type="button" class="x" aria-label="Close">×</button><img alt="Comic page"></div>
+<style id="wc-css">
+#wed-comic .wc{max-width:960px;margin:0 auto;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px;align-items:center;padding-block:10px 20px}
+#wed-comic .wc-cv{position:relative}
+#wed-comic .wc-cv img{display:block;width:100%;border-radius:14px;border:4px solid #12294a;box-shadow:0 18px 40px rgba(18,41,74,.3);transform:rotate(-2deg)}
+#wed-comic .wc-cv span{position:absolute;left:-8px;top:14px;background:#e0b04a;color:#12294a;font:900 .75rem Figtree,sans-serif;letter-spacing:.14em;padding:7px 11px;border-radius:8px;transform:rotate(-6deg);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+#wed-comic .wc-k{margin:0;font:800 .78rem Figtree,system-ui,sans-serif;letter-spacing:.26em;color:#7a5a1c}
+#wed-comic h2{margin:6px 0 8px;font:800 clamp(2rem,5.5vw,3rem)/1 Georgia,serif;color:#12294a}
+#wed-comic .wc-tx > p{color:#3a4a63;margin:0 0 14px;max-width:52ch}
+#wed-comic .wc-parts{display:grid;gap:8px}
+#wed-comic .wc-part{display:flex;align-items:center;gap:12px;background:#fffaf2;border:2px solid #12294a;border-radius:14px;padding:10px 14px}
+#wed-comic .wc-part b{flex:1;color:#12294a}
+#wed-comic .wc-part small{display:block;font-weight:600;opacity:.7}
+#wed-comic .wc-part button{appearance:none;border:0;border-radius:999px;background:#12294a;color:#f5e4cc;font:800 .88rem Figtree,sans-serif;padding:10px 16px;cursor:pointer;white-space:nowrap}
+#wed-comic .wc-part button.lock{background:#e0b04a;color:#12294a}
+#wed-comic .wc-note{font-size:.9rem;color:#12294a!important;margin-top:12px!important}
+@media (max-width:700px){#wed-comic .wc{grid-template-columns:1fr}#wed-comic .wc-cv{max-width:260px;margin:0 auto}}
+#wc-view{position:fixed;inset:0;z-index:2147480200;background:rgba(5,12,24,.9);display:grid;place-items:center;padding:16px;overflow:auto}
+#wc-view[hidden]{display:none!important}
+#wc-view img{max-width:min(900px,100%);max-height:calc(100vh - 32px);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);-webkit-user-drag:none;user-select:none}
+#wc-view .x{position:fixed;top:14px;right:16px;width:42px;height:42px;border-radius:50%;border:2px solid #f5e4cc;background:none;color:#f5e4cc;font-size:22px;cursor:pointer}
+</style>
+<script id="wc-js">(function(){
+  /* each part: when everyone gets it, and when members get it (2 days before, or earlier if set) */
+  var PARTS = [ { n: 1, img: '/comics/australia-under-fire-panel1.jpg', out: Date.parse('2026-12-30T17:00:00-05:00'), members: Date.parse('2026-12-25T00:00:00-05:00') } ];
+  var DAY = 86400000;
+  function member(){ try { return !!(window.NG_SUB && (!NG_SUB.on || NG_SUB.is())); } catch(e){ return false; } }
+  function owner(){ return !!(window.NG_IS_OWNER && NG_IS_OWNER()); }
+  function when(t){ return new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
+  function canSee(p){ var now = Date.now(); if (owner() || now >= p.out) return true; var early = Math.min(p.members || Infinity, p.out - 2 * DAY); return member() && now >= early; }
+  window.NG_COMIC_OPEN = function(n){ var p = PARTS.filter(function(x){ return x.n === n; })[0] || PARTS[0]; if (!p) return;
+    if (!canSee(p)){ var early = Math.min(p.members || Infinity, p.out - 2 * DAY);
+      if (Date.now() >= early){ if (window.NG_SUB && NG_SUB.show) NG_SUB.show('issue'); } else if (window.NG && NG.toast) NG.toast('Part ' + p.n + ' comes out ' + when(p.out) + '.'); return; }
+    var v = document.getElementById('wc-view'); v.querySelector('img').src = p.img; v.hidden = false; };
+  function draw(){ var box = document.getElementById('wc-parts'); if (!box) return; box.innerHTML = '';
+    PARTS.forEach(function(p){ var row = document.createElement('div'); row.className = 'wc-part'; var see = canSee(p), out = Date.now() >= p.out;
+      var t = document.createElement('b'); t.innerHTML = 'Part ' + p.n + '<small>' + (out ? 'Out now' : 'Out for everyone ' + when(p.out) + (see ? '. You can read it now.' : '. Members can read it now.')) + '</small>';
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = see ? 'Read it' : 'Members only'; if (!see) b.className = 'lock';
+      b.onclick = function(){ NG_COMIC_OPEN(p.n); }; row.appendChild(t); row.appendChild(b); box.appendChild(row); }); }
+  draw(); setTimeout(draw, 2000); setTimeout(draw, 6000); document.addEventListener('ng:login', function(){ setTimeout(draw, 1500); });
+  var v = document.getElementById('wc-view');
+  v.addEventListener('click', function(e){ if (e.target === v || e.target.closest('.x')) v.hidden = true; });
+  v.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') v.hidden = true; });
+})();</script>
 <section class="sec ng-plain" id="vote-next" aria-label="What should we build next">
   <div class="vn">
     <p class="vn-k">YOU DECIDE</p>
@@ -9086,6 +9143,7 @@ document.getElementById('ct-form').addEventListener('submit',function(e){
     var th = document.getElementById('tz-thanks');
     if (shown >= 5) return;
     var B = document.body, H = document.documentElement;
+    if (window.NG_POP_BUSY){ nagTimer = setTimeout(showBanner, 4000); return; }
     if ((th && !th.hidden) || window.NG_TZ_BUSY || B.classList.contains('focus') || B.classList.contains('fbv-open') || H.classList.contains('ng-walled') || H.classList.contains('ng-blocked')){ nagTimer = setTimeout(showBanner, 15000); return; }
     shown++;
     var o = offers[level % offers.length];
@@ -9128,7 +9186,8 @@ document.getElementById('ct-form').addEventListener('submit',function(e){
 
   yesBtn.addEventListener('click', function(){ turnOn(); });
   noBtn.addEventListener('click', function(){ hideBanner(); var g = GAPS[level]; level++; if (g) nagTimer = setTimeout(showBanner, g); });
-  setTimeout(showBanner, 5000);   // shows a few seconds after you arrive
+  setTimeout(showBanner, 5000);   // shows a few seconds after you arrive (it waits while the other pop-ups take their turn)
+  window.NG_NOTIFY_NOW = function(){ clearTimeout(nagTimer); nagTimer = setTimeout(showBanner, 1500); };
 })();
 </script>
 
@@ -17432,9 +17491,8 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   x.onclick = done; box.querySelector('.an-no').onclick = done;
   box.addEventListener('click', function(e){ if (e.target === box) done(); });
   box.querySelector('.an-go').onclick = function(){ done(); var b = document.getElementById('nav-app'); if (b) b.click(); };
-  if (get('ng_app_news2') === 'gone') return;
-  document.addEventListener('ng:login', function(){ clearTimeout(timer); timer = setTimeout(show, 1200); });
-  timer = setTimeout(show, 5000);
+  /* the pop-up line decides when it shows (after the Wednesday comic) */
+  window.NG_APP_AD_SHOW = function(){ if (get('ng_app_news2') === 'gone') return false; var h = document.documentElement.classList; if (h.contains('ng-frozen-lock')) return false; box.hidden = false; return true; };
 })();</script>
 <style>#ng-appnews .an-card{position:relative}#ng-appnews .an-x{position:absolute;top:12px;right:14px;width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;font:400 1.6rem/1 system-ui,sans-serif;color:#f5e4cc;box-shadow:inset 0 0 0 2px rgba(245,228,204,.35)}</style>
 <style id="rs-css">
@@ -17971,10 +18029,199 @@ body:not(.focus) #hours{display:none}
   var i = -1, rot = 0, t = 0;
   function redo(){ if (window.NG_BELT_REBUILD) NG_BELT_REBUILD(); if (window.NG_BELT_FIRST) setTimeout(function(){ document.querySelectorAll('.track .arch').forEach(function(a){ a.classList.toggle('bx-hit', a.title === window.NG_BELT_FIRST); }); }, 60); }
   lv.addEventListener('click', function(){ var old = lv.getAttribute('aria-pressed') !== 'true'; lv.setAttribute('aria-pressed', old ? 'true' : 'false');
-    document.getElementById('bx-lt').textContent = old ? 'Oldest first' : 'Newest first'; window.NG_BELT_SORT = old ? 'old' : 'new'; window.NG_BELT_FIRST = ''; i = -1; document.getElementById('bx-dt').textContent = 'Any issue'; redo(); });
+    document.getElementById('bx-lt').textContent = old ? 'Oldest first' : 'Newest first'; window.NG_BELT_SORT = old ? 'old' : 'new'; window.NG_BELT_FIRST = ''; i = -1; document.getElementById('bx-dt').textContent = 'Any issue';
+    if (window.NG_FACTORY) NG_FACTORY(old, redo); else redo(); });
   dl.addEventListener('click', function(){ if (!list.length) return; i = (i + 1) % list.length; rot += 360 / list.length; document.getElementById('bx-knob').style.transform = 'rotate(' + rot + 'deg)';
     document.getElementById('bx-dt').textContent = list[i]; clearTimeout(t); t = setTimeout(function(){ window.NG_BELT_FIRST = list[i]; redo(); }, 650); });
 })();</script>
+<style id="fac-css">
+#bx-fac{position:fixed;inset:0;z-index:2147480300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 30%,#22406e,#08142a 75%);color:#f5e4cc;font-family:Figtree,system-ui,sans-serif;overflow:hidden;animation:facIn .35s ease}
+#bx-fac.out{animation:facOut .4s ease forwards}
+@keyframes facIn{from{opacity:0;transform:scale(1.04)}}@keyframes facOut{to{opacity:0}}
+#bx-fac .fk{font:800 .8rem Figtree,sans-serif;letter-spacing:.3em;color:#e0b04a}
+#bx-fac h3{margin:0;font:800 clamp(1.4rem,4.5vw,2.2rem) Georgia,serif;text-align:center}
+#bx-fac .room{position:relative;width:min(760px,94vw);height:min(400px,58vh);border:4px solid #f5e4cc;border-radius:18px;background:repeating-linear-gradient(90deg,#132c50 0 70px,#10274a 70px 140px);overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+#bx-fac .rail{position:absolute;left:0;right:0;top:18px;height:10px;background:#0a1730;border-top:2px solid #f5e4cc;border-bottom:2px solid #f5e4cc}
+#bx-fac .fclaw{position:absolute;top:20px;left:40px;width:70px;height:220px;transform-origin:top center;z-index:3}
+#bx-fac .fclaw .cab{position:absolute;top:0;left:15px;width:40px;height:26px;border-radius:6px;background:#e0b04a;border:3px solid #12294a}
+#bx-fac .fclaw .rope{position:absolute;top:26px;left:33px;width:4px;height:var(--rope,40px);background:#f5e4cc;transition:height .35s ease}
+#bx-fac .fclaw .hand{position:absolute;left:10px;top:calc(26px + var(--rope,40px));width:50px;height:30px;transition:top .35s ease}
+#bx-fac .fclaw .hand i{position:absolute;top:0;width:8px;height:30px;background:#e0b04a;border:2px solid #12294a;border-radius:4px;transition:transform .25s}
+#bx-fac .fclaw .hand i:first-child{left:4px;transform-origin:top;transform:rotate(18deg)}#bx-fac .fclaw .hand i:last-child{right:4px;transform-origin:top;transform:rotate(-18deg)}
+#bx-fac .fclaw.grab .hand i:first-child{transform:rotate(-4deg)}#bx-fac .fclaw.grab .hand i:last-child{transform:rotate(4deg)}
+#bx-fac .fclaw .held{position:absolute;left:12px;top:calc(50px + var(--rope,40px));width:46px;height:62px;background-size:cover;background-position:center;border:2px solid #f5e4cc;border-radius:4px;opacity:0;transition:top .35s ease}
+#bx-fac .fclaw.has .held{opacity:1}
+#bx-fac .shelf{position:absolute;left:24px;right:24px;top:150px;display:flex;gap:10px;justify-content:space-between;padding-bottom:6px;border-bottom:8px solid #c99a35}
+#bx-fac .shelf b{flex:1;max-width:58px;aspect-ratio:3/4;background-size:cover;background-position:center;border:2px solid #f5e4cc;border-radius:4px;box-shadow:0 4px 8px rgba(0,0,0,.4);transition:opacity .2s}
+#bx-fac .shelf b.gone{opacity:.12}
+#bx-fac .belt2{position:absolute;left:0;right:0;bottom:20px;height:74px}
+#bx-fac .belt2 .tread{position:absolute;left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,#c9ced6 0 18px,#8d96a3 18px 36px);border-top:3px solid #12294a;animation:tread .6s linear infinite}
+@keyframes tread{to{background-position:36px 0}}
+#bx-fac .belt2 .on{position:absolute;bottom:16px;width:44px;height:58px;background-size:cover;background-position:center;border:2px solid #f5e4cc;border-radius:4px;animation:ride 2.6s linear forwards}
+@keyframes ride{from{transform:translateX(0)}to{transform:translateX(-900px)}}
+#bx-fac .gear{position:absolute;width:70px;height:70px;opacity:.5;animation:gspin 3s linear infinite}
+#bx-fac .gear.g2{width:46px;height:46px;animation-direction:reverse;animation-duration:2s}
+@keyframes gspin{to{transform:rotate(360deg)}}
+#bx-fac .st{font:700 1rem Figtree,sans-serif;min-height:1.3em;text-align:center}
+#bx-fac .skip{position:absolute;top:16px;right:16px;appearance:none;border:2px solid #f5e4cc;background:none;color:#f5e4cc;border-radius:999px;padding:8px 14px;font:800 .85rem Figtree,sans-serif;cursor:pointer}
+</style>
+<script id="fac-js">(function(){
+  var GEAR = '<svg viewBox="0 0 40 40"><path fill="#f5e4cc" d="M17 2h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2z"/><circle cx="20" cy="20" r="6" fill="#132c50"/></svg>';
+  function covers(){ return [].slice.call(document.querySelectorAll('#issue-list > .arch')).map(function(a){ var i = a.querySelector('img'); return { t: a.title, src: i ? (i.currentSrc || i.src) : '' }; }).filter(function(c){ return c.src; }); }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  window.NG_FACTORY = function(old, done){
+    var cs = covers(); if (!cs.length){ done(); return; }
+    var shelfList = cs.slice(0, 8), pick = old ? shelfList.slice().reverse().slice(0, 3) : shelfList.slice(0, 3);
+    var o = document.createElement('div'); o.id = 'bx-fac';
+    o.innerHTML = '<button type="button" class="skip">Skip</button><p class="fk">BEHIND THE SCENES</p><h3>The NeshamaGazine Factory</h3>' +
+      '<div class="room"><span class="gear" style="right:30px;top:40px">' + GEAR + '</span><span class="gear g2" style="right:92px;top:82px">' + GEAR + '</span><div class="rail"></div>' +
+      '<div class="fclaw"><span class="cab"></span><span class="rope"></span><span class="hand"><i></i><i></i></span><span class="held"></span></div>' +
+      '<div class="shelf">' + shelfList.map(function(c){ return '<b style="background-image:url(&quot;' + c.src.replace(/"/g, '') + '&quot;)"></b>'; }).join('') + '</div>' +
+      '<div class="belt2"><div class="tread"></div></div></div><p class="st" id="fac-st"></p>';
+    document.body.appendChild(o);
+    var claw = o.querySelector('.fclaw'), room = o.querySelector('.room'), shelf = o.querySelectorAll('.shelf b'), held = o.querySelector('.held'), st = o.querySelector('#fac-st'), belt = o.querySelector('.belt2');
+    var stop = false, finished = false;
+    function finish(){ if (finished) return; finished = true; o.classList.add('out'); setTimeout(function(){ o.remove(); }, 400); done(); }
+    o.querySelector('.skip').onclick = function(){ stop = true; finish(); };
+    st.textContent = old ? 'Going to the back room for the oldest issues…' : 'Grabbing the newest issues…';
+    var R = room.getBoundingClientRect();
+    function moveTo(x){ claw.style.transition = 'left .55s cubic-bezier(.5,0,.3,1)'; claw.style.left = (x - 35) + 'px'; return wait(580); }
+    function rope(px){ claw.style.setProperty('--rope', px + 'px'); return wait(360); }
+    (async function(){
+      await wait(450);
+      for (var k = 0; k < pick.length && !stop; k++){
+        var idx = shelfList.indexOf(pick[k]), b = shelf[idx]; if (!b) continue; var br = b.getBoundingClientRect();
+        await moveTo(br.left - R.left + br.width / 2); if (stop) return;
+        await rope(br.top - R.top - 60); claw.classList.add('grab'); held.style.backgroundImage = 'url("' + pick[k].src.replace(/"/g, '') + '")'; claw.classList.add('has'); b.classList.add('gone'); await wait(160);
+        await rope(40); await moveTo(R.width - 60); if (stop) return;
+        await rope(R.height - 170); claw.classList.remove('grab'); claw.classList.remove('has');
+        var on = document.createElement('div'); on.className = 'on'; on.style.left = (R.width - 82) + 'px'; on.style.backgroundImage = held.style.backgroundImage; belt.appendChild(on);
+        st.textContent = (old ? 'Oldest: ' : 'Newest: ') + pick[k].t;
+        await rope(40);
+      }
+      if (stop) return;
+      st.textContent = 'Loading the belt…'; await wait(700); finish();
+    })();
+  };
+})();</script>
+<style id="popq-css">
+#ng-comicad{position:fixed;inset:0;z-index:2147480060;display:grid;place-items:center;background:rgba(8,20,38,.72);padding:16px;animation:anFade .35s ease}
+#ng-comicad[hidden]{display:none!important}
+#ng-comicad .ca{position:relative;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);background:#12294a;color:#f5e4cc;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:caIn .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes caIn{from{transform:translateY(30px) scale(.94);opacity:0}}
+#ng-comicad .cv{position:relative;overflow:hidden;border-radius:22px 0 0 22px;background:#000;min-height:280px}
+#ng-comicad .cv img{display:block;width:100%;height:100%;object-fit:cover;animation:caZoom 9s ease-in-out infinite alternate}
+@keyframes caZoom{to{transform:scale(1.07)}}
+#ng-comicad .day{position:absolute;left:12px;top:12px;background:#e0b04a;color:#12294a;font:900 .78rem Figtree,system-ui,sans-serif;letter-spacing:.14em;padding:7px 11px;border-radius:8px;transform:rotate(-4deg);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+#ng-comicad .tx{padding:28px 26px 24px;display:flex;flex-direction:column;gap:10px}
+#ng-comicad .k{margin:0;font:800 .74rem Figtree,system-ui,sans-serif;letter-spacing:.26em;color:#e0b04a}
+#ng-comicad h2{margin:0;font:800 clamp(1.7rem,4.6vw,2.5rem)/1.02 Georgia,serif;color:#f5e4cc}
+#ng-comicad p.b{margin:0;font:500 1rem/1.5 Figtree,system-ui,sans-serif;color:rgba(245,228,204,.9)}
+#ng-comicad .cd{display:flex;gap:8px;margin:4px 0}
+#ng-comicad .cd div{flex:1;background:rgba(245,228,204,.1);border:1.5px solid rgba(245,228,204,.25);border-radius:12px;text-align:center;padding:8px 4px}
+#ng-comicad .cd b{display:block;font:800 1.5rem/1 Figtree,sans-serif;color:#f5e4cc}
+#ng-comicad .cd small{font:700 .68rem Figtree,sans-serif;letter-spacing:.12em;opacity:.7}
+#ng-comicad .early{background:rgba(224,176,74,.14);border:1.5px solid #e0b04a;border-radius:12px;padding:10px 12px;font:600 .9rem/1.4 Figtree,sans-serif}
+#ng-comicad .early b{color:#e0b04a}
+#ng-comicad .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+#ng-comicad button{all:unset;cursor:pointer;padding:12px 20px;border-radius:999px;font:800 .95rem Figtree,system-ui,sans-serif}
+#ng-comicad .go{background:#e0b04a;color:#12294a}
+#ng-comicad .no{color:#f5e4cc;box-shadow:inset 0 0 0 2px rgba(245,228,204,.45)}
+#ng-comicad .x{position:absolute;top:10px;right:12px;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(8,20,38,.6);color:#f5e4cc;font:400 1.5rem/1 system-ui,sans-serif;z-index:2}
+#ng-comicad .panel{display:none;margin-top:6px}
+#ng-comicad .panel img{width:100%;border-radius:12px;border:2px solid #e0b04a}
+#ng-comicad .panel.on{display:block}
+@media (max-width:640px){#ng-comicad .ca{grid-template-columns:1fr}#ng-comicad .cv{border-radius:22px 22px 0 0;max-height:300px}}
+#ng-votead{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:1160;width:min(340px,calc(100vw - 32px));background:#f5e4cc;color:#12294a;border:3px solid #12294a;border-bottom-width:8px;border-radius:18px;padding:16px 16px 14px;box-shadow:0 16px 40px rgba(8,20,38,.35);font-family:Figtree,system-ui,sans-serif;animation:vaIn .5s cubic-bezier(.2,1.5,.4,1)}
+#ng-votead[hidden]{display:none!important}
+@keyframes vaIn{from{transform:translateX(-120%)}}
+#ng-votead .k{margin:0;font:800 .7rem Figtree,sans-serif;letter-spacing:.22em;color:#7a5a1c}
+#ng-votead h4{margin:4px 0 6px;font:800 1.25rem/1.1 Georgia,serif}
+#ng-votead p{margin:0 0 12px;font-size:.92rem;opacity:.85}
+#ng-votead .row{display:flex;gap:8px}
+#ng-votead button{all:unset;cursor:pointer;padding:10px 16px;border-radius:999px;font:800 .9rem Figtree,sans-serif}
+#ng-votead .go{background:#12294a;color:#f5e4cc}
+#ng-votead .no{box-shadow:inset 0 0 0 2px #12294a}
+#ng-votead .x{position:absolute;top:6px;right:10px;padding:4px 8px;font:400 1.3rem/1 system-ui,sans-serif}
+</style>
+<div id="ng-comicad" hidden role="dialog" aria-modal="true" aria-labelledby="ca-t"><div class="ca">
+  <button type="button" class="x" aria-label="Close">×</button>
+  <div class="cv"><img src="/comics/australia-under-fire.jpg" alt="Australia Under Fire comic cover"><span class="day">EVERY WEDNESDAY</span></div>
+  <div class="tx">
+    <p class="k">NEW ON NESHAMAGAZINE</p>
+    <h2 id="ca-t">A new comic every Wednesday</h2>
+    <p class="b"><b>Australia Under Fire</b>, by Levi Chekroun. Three kids, a secret map, and danger all over Melbourne. A new part comes out every Wednesday.</p>
+    <div class="cd" id="ca-cd"><div><b id="ca-d">0</b><small>DAYS</small></div><div><b id="ca-h">0</b><small>HOURS</small></div><div><b id="ca-m">0</b><small>MINUTES</small></div></div>
+    <p class="early" id="ca-early"><b>Members see it first.</b> Members can see the first panel right now. Everyone else gets it on Wednesday.</p>
+    <div class="panel" id="ca-panel"></div>
+    <div class="row"><button type="button" class="go" id="ca-go">See it early</button><button type="button" class="no">Not now</button></div>
+  </div>
+</div></div>
+<div id="ng-votead" hidden role="dialog" aria-label="Vote"><button type="button" class="x" aria-label="Close">×</button><p class="k">YOU DECIDE</p><h4>What should we build next?</h4><p>Pick the next big thing for NeshamaGazine. It takes one tap.</p><div class="row"><button type="button" class="go">Vote now</button><button type="button" class="no">Later</button></div></div>
+<script id="popq-js">(function(){
+  /* the pop-ups take turns: the Wednesday comic first, then the app, then notifications, then the vote.
+     One at a time, with a pause between them, and never on top of the sign-in or a frozen page. */
+  var DROP = Date.parse('2026-12-30T17:00:00-05:00');   /* Wednesday, December 30, 5 PM New York time */
+  var COMIC = 'auf1', PANEL = '/comics/australia-under-fire-panel1.jpg';
+  function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function calm(){ var H = document.documentElement.classList, B = document.body.classList;
+    return !(H.contains('ngc-on') || H.contains('ng-walled') || H.contains('ng-blocked') || H.contains('ng-frozen-lock') || H.contains('ng-soon-lock') || H.contains('ng-bc-wall') || B.contains('fbv-open') || document.getElementById('ng-bc') && document.getElementById('ng-bc').classList.contains('on') || window.NG_TZ_BUSY || (document.getElementById('arcade-room') && !document.getElementById('arcade-room').hidden)); }
+  function whenCalm(){ return new Promise(function(r){ (function chk(){ if (calm()) r(); else setTimeout(chk, 2500); })(); }); }
+  function shownNow(){ var nb = document.getElementById('notify-banner'), ap = document.getElementById('ng-appnews'); return (nb && nb.style.display === 'block') || (ap && !ap.hidden) || !document.getElementById('ng-comicad').hidden || !document.getElementById('ng-votead').hidden; }
+  function whenFree(){ return new Promise(function(r){ (function chk(){ if (!shownNow() && calm()) r(); else setTimeout(chk, 1500); })(); }); }
+  window.NG_POP_BUSY = true;   /* the notification banner waits its turn */
+
+  /* ---- 1. the Wednesday comic ---- */
+  var ca = document.getElementById('ng-comicad');
+  function member(){ try { return !!(window.NG_SUB && (!NG_SUB.on || NG_SUB.is())); } catch(e){ return false; } }
+  function tick(){ var ms = Math.max(0, DROP - Date.now()), m = Math.floor(ms / 60000);
+    document.getElementById('ca-d').textContent = Math.floor(m / 1440); document.getElementById('ca-h').textContent = Math.floor(m % 1440 / 60); document.getElementById('ca-m').textContent = m % 60;
+    if (!ms){ document.getElementById('ca-cd').hidden = true; document.getElementById('ca-early').innerHTML = '<b>It is out now!</b> A new part comes every Wednesday.'; } }
+  function comic(){ return new Promise(function(done){
+      if (get('ng_comic_ad') === COMIC){ done(); return; }
+      tick(); var iv = setInterval(tick, 30000);
+      var go = document.getElementById('ca-go'); go.textContent = member() ? 'See the first panel' : 'See it early';
+      ca.hidden = false;
+      function close(){ ca.hidden = true; clearInterval(iv); set('ng_comic_ad', COMIC); done(); }
+      ca.querySelector('.x').onclick = close; ca.querySelector('.no').onclick = close; ca.onclick = function(e){ if (e.target === ca) close(); };
+      go.onclick = function(){
+        if (!member()){ close(); if (window.NG_SUB && NG_SUB.show) NG_SUB.show('issue'); return; }
+        if (window.NG_COMIC_OPEN){ close(); NG_COMIC_OPEN(1); return; }
+        var p = document.getElementById('ca-panel'), im = new Image();
+        im.onload = function(){ p.innerHTML = ''; im.alt = 'Australia Under Fire, first panel'; p.appendChild(im); p.classList.add('on'); go.textContent = 'Close'; go.onclick = close; };
+        im.onerror = function(){ p.innerHTML = '<p class="early">The first panel is almost ready. Check back soon!</p>'; p.classList.add('on'); go.textContent = 'Close'; go.onclick = close; };
+        im.src = PANEL + '?v=' + Date.now();
+      };
+    }); }
+
+  /* ---- 2. the app ---- */
+  function app(){ return new Promise(function(done){ var ap = document.getElementById('ng-appnews');
+      if (!ap || !window.NG_APP_AD_SHOW || !NG_APP_AD_SHOW()){ done(); return; }
+      (function chk(){ if (ap.hidden) done(); else setTimeout(chk, 800); })(); }); }
+
+  /* ---- 4. the vote ---- */
+  var va = document.getElementById('ng-votead');
+  function vote(){ if (get('ng_vote_next') || get('ng_vote_ad')) return;
+    va.hidden = false;
+    function close(){ va.hidden = true; set('ng_vote_ad', '1'); }
+    va.querySelector('.x').onclick = close; va.querySelector('.no').onclick = function(){ va.hidden = true; };
+    va.querySelector('.go').onclick = function(){ close(); if (window.NG_UNFOCUS) NG_UNFOCUS(); var v = document.getElementById('vote-next'); if (v) setTimeout(function(){ v.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); }; }
+
+  (async function(){
+    await wait(4000); await whenCalm();
+    await comic();
+    await wait(9000); await whenFree();
+    await app();
+    await wait(6000);
+    window.NG_POP_BUSY = false;   /* 3. now the notification banner can come */
+    if (window.NG_NOTIFY_NOW) NG_NOTIFY_NOW();
+    await wait(30000); await whenFree();
+    vote();
+  })();
+})();</script>
+
 <style id="ng-bc-css">
 /* ---- Emergency broadcast: owner desk ---- */
 #ng-bcdesk{position:fixed;inset:0;z-index:2147480600;background:rgba(10,23,41,.78);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:26px 14px}
