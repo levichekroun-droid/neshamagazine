@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798222965';
+window.NG_BUILD = '1798223217';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3083,6 +3083,12 @@ html.ng-ch .tape{padding-top:70px!important}
 .ng-frozen .fz-gears.ngf-hold svg{transform:scale(.94);transition:transform 3s linear}
 </style>
 <style id="ng-rr">
+html.ng-touch .rr-stage.full .rr-pad{display:none!important}
+@media (orientation:portrait){
+  html.ng-touch .rr-stage.full{inset:auto;top:0;left:var(--ng-vw,100vw);right:auto;bottom:auto;width:var(--ng-vh,100vh);height:var(--ng-vw,100vw);transform:rotate(90deg);transform-origin:0 0}
+  html.ng-touch .rr-stage.full .rr-top{top:10px;right:10px}
+  html.ng-touch .rr-rot{display:none!important}
+}
 .rr-stage{position:relative;margin:14px auto 0;width:min(820px,96vw)}
 .rr-stage[hidden]{display:none!important}
 .rr-stage.full{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;z-index:5;background:#0b1a30;display:flex;flex-direction:column}
@@ -3158,6 +3164,14 @@ html.ng-ch .tape{padding-top:70px!important}
 .arc-pad button{flex:1;border:4px solid #12294a;outline:3px solid #f5e4cc;background:#f5e4cc;color:#12294a;border-radius:12px;padding:12px 0;font:400 1.15rem "Lilita One",Figtree,sans-serif;letter-spacing:.05em;touch-action:none;-webkit-user-select:none;user-select:none}
 .arc-pad button.big{flex:1.5;background:#e0b552}
 @media (hover:none),(max-width:760px){.arc-pad.on{display:flex}}
+html.ng-touch .arc-pad.on:not(.keep){display:none!important}
+html.ng-touch .arc-pad.on.keep{position:absolute;left:0;right:0;bottom:0;background:none;padding:6px 8px;gap:6px;pointer-events:none;justify-content:flex-end}
+html.ng-touch .arc-pad.on.keep button{pointer-events:auto;flex:0 0 auto;padding:10px 12px;font-size:.9rem;opacity:.9}
+@media (orientation:portrait){
+  html.ng-touch .arc-stage:not(:has(.arc-frame)):not(:has(.rr-stage:not([hidden]))){position:fixed;top:0;left:var(--ng-vw,100vw);right:auto;bottom:auto;width:var(--ng-vh,100vh);height:var(--ng-vw,100vw);transform:rotate(90deg);transform-origin:0 0;justify-content:stretch;z-index:5}
+  html.ng-touch .arc-stage:not(:has(.arc-frame)):not(:has(.rr-stage:not([hidden]))) canvas{flex:1 1 auto;height:100%;width:100%}
+  html.ng-touch .arc-rot{display:none!important}
+}
 .arc-rot{display:none;margin:0 0 10px;text-align:center;color:#f5e4cc;font:400 1.1rem "Lilita One",Figtree,sans-serif;letter-spacing:.04em}
 @media (orientation:portrait){.arc-stage{justify-content:center}.arc-stage canvas{flex:0 0 auto;height:auto}.arc-rot{display:block}}
 #ng-arcade .rr-stage.full{z-index:6}
@@ -11980,8 +11994,9 @@ window.NG_BOOM = function(){
   var cv = stage.querySelector('canvas'), g = cv.getContext('2d'), W = 800, H = 380, GROUND = 300, RX = 130, dpr = Math.min(2, window.devicePixelRatio || 1);
   var FONT = '"Lilita One","Bricolage Grotesque",Figtree,system-ui,sans-serif';
   var NAV = '#12294a', BEI = '#f5e4cc', GOLD = '#e0b552', BOX1 = '#c69660', BOX2 = '#a97b48';
+  function rrRot(){ return document.documentElement.classList.contains('ng-touch') && innerHeight > innerWidth && stage.classList.contains('full'); }
   function fit(){ var full = stage.classList.contains('full'), r = cv.getBoundingClientRect(), aspect = full ? Math.max(1.3, Math.min(2.6, (r.width || innerWidth) / Math.max(200, r.height || innerHeight))) : 800 / 380;
-    if (full && innerHeight > innerWidth) aspect = 800 / 380; H = 380; W = Math.round(H * aspect); GROUND = H - 80; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); cv.style.aspectRatio = W + ' / ' + H; }
+    if (full && innerHeight > innerWidth) aspect = rrRot() ? Math.max(1.3, Math.min(2.6, innerHeight / innerWidth)) : 800 / 380; H = 380; W = Math.round(H * aspect); GROUND = H - 80; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); cv.style.aspectRatio = W + ' / ' + H; }
   addEventListener('resize', function(){ if (!stage.hidden) fit(); });
   var covers = [].slice.call(document.querySelectorAll('#issue-list img')).map(function(im){ var i = new Image(); i.src = im.currentSrc || im.src; return i; }).filter(function(i){ return i.src; });
   function cov(){ return covers.length ? covers[Math.floor(Math.random() * covers.length)] : null; }
@@ -13254,12 +13269,12 @@ window.NG_BOOM = function(){
   window.NG_RR_OPEN = function(host){ SAVE = NG_WALLET.load(); host.appendChild(stage); stage.hidden = false; full(true); mode = 'title'; if (document.fonts && document.fonts.load) document.fonts.load('20px "Lilita One"'); };   // the Arcade opens Robo Runner here
   window.NG_RR_CLOSE = closeRR;
   stage.querySelector('.rr-top').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'pause'){ setPause(!paused); return; } if (b.dataset.a === 'size') full(!stage.classList.contains('full')); else if (stage.parentNode !== box && window.NG_ARCADE_BACK) NG_ARCADE_BACK(); else closeRR(); });
-  function cvPoint(e){ var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+  function cvPoint(e){ var r = cv.getBoundingClientRect(); if (rrRot()) return { x: (e.clientY - r.top) / r.height * W, y: (r.right - e.clientX) / r.width * H }; return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
   var sx0 = null, sy0 = null;
   cv.addEventListener('pointerdown', function(e){ e.preventDefault(); var p = cvPoint(e);
     if (mode !== 'play' || paused){ for (var i = btns.length - 1; i >= 0; i--){ var b = btns[i]; if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h){ snd(600, 800, .06, .04, 'square'); b.fn(); return; } } return; }
     sx0 = e.clientX; sy0 = e.clientY; hold = true; jump(); });
-  cv.addEventListener('pointerup', function(e){ hold = false; if (sx0 == null) return; var dx = e.clientX - sx0, dy = e.clientY - sy0; sx0 = null; if (dy > 30 && Math.abs(dy) > Math.abs(dx)) down(); else if (dx < -40) backflip(); });
+  cv.addEventListener('pointerup', function(e){ hold = false; if (sx0 == null) return; var dx = e.clientX - sx0, dy = e.clientY - sy0; if (rrRot()){ var t0 = dx; dx = dy; dy = -t0; } sx0 = null; if (dy > 30 && Math.abs(dy) > Math.abs(dx)) down(); else if (dx < -40) backflip(); });
   var pad = stage.querySelector('.rr-pad');
   pad.addEventListener('pointerdown', function(e){ var b = e.target.closest('button'); if (!b) return; e.preventDefault(); if (paused) return; var k = b.dataset.k; if (k === 'jump'){ hold = true; jump(); } else if (k === 'flip') backflip(); else { hold = 'down'; down(); } });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev){ pad.addEventListener(ev, function(){ hold = false; }); });
@@ -13324,7 +13339,8 @@ window.NG_BOOM = function(){
   room.innerHTML = '<div class="arc-stage" hidden><button type="button" class="arc-x">ALL GAMES</button><button type="button" class="arc-pz" hidden>PAUSE</button><p class="arc-rot">Turn your phone sideways for the big screen</p><canvas></canvas><div class="arc-pad"></div></div>';
   document.body.appendChild(room);
   var cv = room.querySelector('canvas'), g = cv.getContext('2d'), D = mk(g), pad = room.querySelector('.arc-pad'), W = 800, H = 380, dpr = Math.min(2, window.devicePixelRatio || 1), cur = null, last = 0, time = 0, raf = 0;
-  function fit(){ var r = room.getBoundingClientRect(), aspect = innerHeight > innerWidth ? 800 / 380 : Math.max(1.3, Math.min(2.6, r.width / Math.max(200, r.height - (pad.offsetHeight || 0)))); H = 380; W = Math.round(H * aspect); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); cv.style.aspectRatio = W + ' / ' + H; }
+  function rot(){ return document.documentElement.classList.contains('ng-touch') && innerHeight > innerWidth && !stageEl.querySelector('.arc-frame') && !stageEl.querySelector('.rr-stage:not([hidden])'); }
+  function fit(){ var r = room.getBoundingClientRect(), touch = document.documentElement.classList.contains('ng-touch'), padH = (touch && !pad.classList.contains('keep')) ? 0 : (pad.offsetHeight || 0), aspect = rot() ? Math.max(1.3, Math.min(2.6, innerHeight / innerWidth)) : innerHeight > innerWidth ? 800 / 380 : Math.max(1.3, Math.min(2.6, r.width / Math.max(200, r.height - padH))); H = 380; W = Math.round(H * aspect); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); cv.style.aspectRatio = W + ' / ' + H; }
   addEventListener('resize', function(){ if (!room.hidden && cur) fit(); });
   var paused = false, pzBtn = null;
   function canPause(){ return !!(cur && cur.playing && cur.playing()); }
@@ -13350,7 +13366,7 @@ window.NG_BOOM = function(){
     if (game === 'go'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fr = document.createElement('iframe'); fr.className = 'arc-frame'; fr.title = 'NeshamaGazine Run'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.src = ((location.pathname.match(/^(.*?\/neshamagazine\/)/) || ['', ''])[1]) + 'neshamagazine-go/index.html'; stageEl.insertBefore(fr, stageEl.firstChild); fr.onload = function(){ try { fr.contentWindow.focus(); } catch(e){} }; return; }
     if (game === 'crush'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fc = document.createElement('iframe'); fc.className = 'arc-frame'; fc.title = 'NeshamaGazine Crush'; fc.setAttribute('allow', 'autoplay; fullscreen'); fc.src = '/crush/'; stageEl.insertBefore(fc, stageEl.firstChild); fc.onload = function(){ try { fc.contentWindow.focus(); } catch(e){} }; return; }
     if (game === 'robo'){ cv.style.display = 'none'; pad.classList.remove('on'); if (window.NG_RR_OPEN) NG_RR_OPEN(room.querySelector('.arc-stage')); cur = null; return; }
-    cv.style.display = ''; cur = GAMES[game]; pad.innerHTML = cur.pad || ''; pad.classList.toggle('on', !!cur.pad); fit(); cur.reset(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    cv.style.display = ''; cur = GAMES[game]; pad.innerHTML = cur.pad || ''; pad.classList.toggle('on', !!cur.pad); pad.classList.toggle('keep', game === 'spy'); fit(); cur.reset(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   function close(){ paused = false; cur = null; cancelAnimationFrame(raf); var oldF = stageEl.querySelector('.arc-frame'); if (oldF) oldF.parentNode.removeChild(oldF); if (window.NG_RR_CLOSE) NG_RR_CLOSE(); stageEl.hidden = true; promo.hidden = false; room.hidden = false; drawCards(); }   // back to the games lobby
   function openHub(){ room.hidden = false; document.body.style.overflow = 'hidden'; stageEl.hidden = true; promo.hidden = false; drawCards(); }
@@ -13358,7 +13374,7 @@ window.NG_BOOM = function(){
   window.NG_ARCADE_BACK = close;
   room.querySelector('.arc-x').onclick = function(){ paused = false; close(); };
   room.querySelector('.arc-pz').onclick = function(){ setPause(!paused); };
-  function pt(e){ var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+  function pt(e){ var r = cv.getBoundingClientRect(); if (rot()) return { x: (e.clientY - r.top) / r.height * W, y: (r.right - e.clientX) / r.width * H }; return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
   cv.addEventListener('pointerdown', function(e){ if (!cur) return; e.preventDefault(); var p = pt(e); for (var i = D.btns.length - 1; i >= 0; i--){ var b = D.btns[i]; if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h){ snd(600, 800, .06, .04, 'square'); b.fn(); return; } } if (paused) return; if (cur.tap) cur.tap(p); });
   cv.addEventListener('pointermove', function(e){ if (cur && cur.move && !paused) cur.move(pt(e), e.buttons); });
   pad.addEventListener('pointerdown', function(e){ var b = e.target.closest('button'); if (!b || !cur || paused) return; e.preventDefault(); cur.key(b.dataset.k, true); });
@@ -17447,5 +17463,8 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
       if (TEAM.indexOf(h) < 0){ if (p) p.remove(); return; }
       if (!p){ p = document.createElement('a'); p.id = 'ng-studio-pill'; p.href = '/studio/'; p.innerHTML = '<img src="/icon-flame-192.png?v=3" alt="">Your studio'; document.body.appendChild(p); } }); }
   chk(); setInterval(chk, 4000); })();</script>
+<script id="ng-touch-flag">(function(){ var r = document.documentElement;
+  function set(){ r.classList.toggle('ng-touch', matchMedia('(hover:none) and (pointer:coarse)').matches); r.style.setProperty('--ng-vw', innerWidth + 'px'); r.style.setProperty('--ng-vh', innerHeight + 'px'); }
+  set(); addEventListener('resize', set); addEventListener('orientationchange', function(){ setTimeout(set, 300); }); })();</script>
 </body>
 </html>
