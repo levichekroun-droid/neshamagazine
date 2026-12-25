@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798156961';
+window.NG_BUILD = '1798157165';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -17423,5 +17423,14 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   setInterval(function(){ if (window.NG_IS_OWNER && NG_IS_OWNER() && document.visibilityState === 'visible') load().catch(function(){}); }, 60000);
   setTimeout(function(){ if (window.NG_IS_OWNER && NG_IS_OWNER()) load().catch(function(){}); }, 4000);
 })();</script>
+<style>#ng-studio-pill{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:1150;display:flex;align-items:center;gap:8px;background:#12294a;color:#f5e4cc;border:1.5px solid #f5e4cc;border-radius:999px;padding:10px 16px 10px 12px;font:800 .9rem Figtree,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 22px rgba(10,23,41,.35)}#ng-studio-pill img{width:22px;height:22px}</style>
+<script id="ng-team-pill">(function(){ var TEAM = ['606017bda07f9ccdd5a74f9423a37fdabc86671f9e29932340409c1ed73af0d6'];
+  function chk(){ var em = ''; try { em = (JSON.parse(localStorage.getItem('ng_reader_v') || '{}').email || '').toLowerCase(); } catch(e){}
+    var pill = document.getElementById('ng-studio-pill'); if (!em || !window.crypto || !crypto.subtle){ if (pill) pill.remove(); return; }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(em)).then(function(b){ var h = [].map.call(new Uint8Array(b), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+      var p = document.getElementById('ng-studio-pill');
+      if (TEAM.indexOf(h) < 0){ if (p) p.remove(); return; }
+      if (!p){ p = document.createElement('a'); p.id = 'ng-studio-pill'; p.href = '/studio/'; p.innerHTML = '<img src="/icon-flame-192.png?v=3" alt="">Your studio'; document.body.appendChild(p); } }); }
+  chk(); setInterval(chk, 4000); })();</script>
 </body>
 </html>

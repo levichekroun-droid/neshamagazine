@@ -96,6 +96,15 @@ input:focus,textarea:focus{outline:0;border-color:var(--n)}
         '<form class="say" data-id="' + esc(v.id) + '"><input placeholder="Write to Levi" maxlength="1000"><button class="btn" type="submit">Send</button></form></div>'; }).join(''); }).catch(function(){}); }
   document.addEventListener('submit', function(e){ var f = e.target.closest && e.target.closest('.say'); if (!f) return; e.preventDefault(); var i = f.querySelector('input'), t = i.value.trim(); if (!t) return; i.value = '';
     post('/team/say', { id: f.getAttribute('data-id'), text: t }).then(load); });
+  /* Before the Cloudflare part is on: a team member who signed in on the main site gets in here too */
+  var TEAM = ['606017bda07f9ccdd5a74f9423a37fdabc86671f9e29932340409c1ed73af0d6'];
+  function hash(t){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){ return [].map.call(new Uint8Array(b), function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+  var site = ''; try { site = (JSON.parse(localStorage.getItem('ng_reader_v') || '{}').email || '').toLowerCase(); } catch(e){}
+  if (!tk && site) hash(site).then(function(h){ if (TEAM.indexOf(h) < 0) return; email = site;
+    $('s-in').hidden = true; $('s-desk').hidden = false; $('out').hidden = true;
+    $('m-up').textContent = 'Hi! Sending videos opens very soon. Levi is turning it on.';
+    $('list').innerHTML = '<p>Your videos will show here, with Levi\u2019s messages.</p>'; });
+  if (!tk && !site) $('m-in').innerHTML = 'Already on the NeshamaGazine team? <a href="/" style="color:inherit;font-weight:800">Sign in on NeshamaGazine</a> with your email, then come back here.';
   show(); setInterval(function(){ if (tk) load(); }, 30000);
 })();
 </script>
