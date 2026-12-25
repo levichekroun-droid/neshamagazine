@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798225136';
+window.NG_BUILD = '1798225331';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -17415,8 +17415,12 @@ b.addEventListener('mouseenter',swap);b.addEventListener('click',swap);b.addEven
     if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)){ m.textContent = 'That email does not look right.'; return; }
     if (!window.NG_API || !window.NG_DB){ m.textContent = 'Sign in as the owner first.'; return; }
     m.textContent = 'Giving…';
-    NG_API('PATCH', NG_DB + '/visitors/' + pkey(em) + '?updateMask.fieldPaths=subscriber&updateMask.fieldPaths=email', { fields: { subscriber: { booleanValue: true }, email: { stringValue: em } } }, true)
-      .then(function(){ m.textContent = 'Done. ' + em + ' is a subscriber now.'; document.getElementById('gift-em').value = ''; var b = document.querySelector('#ng-vault nav [data-v="subs"]'); setTimeout(function(){ if (b) b.click(); }, 900); })
+    var GF = ['subscriber', 'email', 'paid', 'paidUntil', 'gift', 'giftAt'];
+    NG_API('PATCH', NG_DB + '/visitors/' + pkey(em) + '?' + GF.map(function(k){ return 'updateMask.fieldPaths=' + k; }).join('&'),
+      { fields: { subscriber: { booleanValue: true }, email: { stringValue: em }, paid: { booleanValue: true }, paidUntil: { timestampValue: '2099-12-31T00:00:00Z' }, gift: { booleanValue: true }, giftAt: { timestampValue: new Date().toISOString() } } }, true)
+      .then(function(){ return NG_API('GET', NG_DB + '/visitors/' + pkey(em), null, true); })
+      .then(function(j){ var f = (j && j.fields) || {}; if (!(f.subscriber && f.subscriber.booleanValue)) throw new Error('it did not save. Lock the Owner Panel, sign in again, and try once more.');
+        m.textContent = 'Done. ' + em + ' is a subscriber now' + ((f.blocked || {}).booleanValue ? ', but they are blocked, so unblock them first.' : '. They may need to refresh the page.'); document.getElementById('gift-em').value = ''; var b = document.querySelector('#ng-vault nav [data-v="subs"]'); setTimeout(function(){ if (b) b.click(); }, 900); })
       .catch(function(err){ m.textContent = 'That did not work: ' + (err && err.message || 'unknown problem'); });
   });
   /* the two quick buttons at the top of the Owner Panel */
@@ -17493,13 +17497,13 @@ b.addEventListener('mouseenter',swap);b.addEventListener('click',swap);b.addEven
 </style>
 <div id="ng-vdesk" role="dialog" aria-modal="true" aria-label="Video desk"><div class="box">
   <div class="hd"><h2>Video desk</h2><button type="button" class="x" id="vd-x" aria-label="Close">×</button></div>
-  <div class="tabs" id="vd-tabs"><button type="button" class="on" data-t="waiting">To check</button><button type="button" data-t="live">On the site</button><button type="button" data-t="sent back">Sent back</button><button type="button" data-t="chat">Chat</button><button type="button" data-t="team">Team</button></div>
+  <div class="tabs" id="vd-tabs"><button type="button" class="on" data-t="chat">Chat and videos</button><button type="button" data-t="live">On the site</button><button type="button" data-t="sent back">Sent back</button><button type="button" data-t="team">Team</button></div>
   <p class="msg" id="vd-msg"></p>
   <div id="vd-body"></div>
 </div></div>
 <script id="ng-vdesk-js">(function(){
   var API = 'https://neshamagazine-api.levichekroun.workers.dev', KEY = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', $ = function(i){ return document.getElementById(i); };
-  var idt = null, idx = 0, all = [], team = [], tab = 'waiting', lastWait = -1, storage = true, chatTo = null, chatOn = null;
+  var idt = null, idx = 0, all = [], team = [], tab = 'chat', lastWait = -1, storage = true, chatTo = null, chatOn = null;
   function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
   function tok(){ if (idt && Date.now() < idx - 60000) return Promise.resolve(idt);
     var rt = ''; try { rt = localStorage.getItem('ng_fb_rt') || ''; } catch(e){}
@@ -17522,7 +17526,12 @@ b.addEventListener('mouseenter',swap);b.addEventListener('click',swap);b.addEven
       if (!chatTo) chatTo = team[0];
       b.innerHTML = (team.length > 1 ? '<div class="row" style="margin:0 0 10px">' + team.map(function(t){ return '<button type="button" class="b' + (t === chatTo ? '' : ' o') + '" data-chatto="' + esc(t) + '">' + esc(t.split('@')[0]) + '</button>'; }).join('') + '</div>' : '') + '<div id="vd-chat"></div>';
       var go = function(){ if (chatOn) chatOn.stop(); chatOn = NGTeamChat.mount($('vd-chat'), { me: 'levi', otherName: chatTo.split('@')[0],
-        load: function(){ return call('/videos/owner/chat?with=' + encodeURIComponent(chatTo)); },
+        load: function(){ return Promise.all([call('/videos/owner/chat?with=' + encodeURIComponent(chatTo)), call('/videos/owner/list').catch(function(){ return { videos: all }; })]).then(function(r){
+          var j = r[0]; all = r[1].videos || all; var mine = all.filter(function(v){ return String(v.by || '').toLowerCase() === String(chatTo).toLowerCase(); });
+          var vm = mine.map(function(v){ var st = v.status === 'live' ? '<span class="vst live">On the site</span>' : v.status === 'sent back' ? '<span class="vst back">Sent back</span>' : '<span class="vst wait">Waiting for you</span>';
+            return { who: 'them', at: v.at, html: '<div class="vmsg" data-vid="' + esc(v.id) + '"><div class="vt"><span class="vplay">&#9654;</span><b>' + esc(v.title) + '</b></div>' + st + (v.desc ? '<p>' + esc(v.desc) + '</p>' : '') +
+              '<div class="vbtns"><button type="button" data-vact="watch">Watch</button>' + (v.status !== 'live' ? '<button type="button" data-vact="yes" class="ok">Approve</button>' : '') + (v.status === 'waiting' ? '<button type="button" data-vact="no">Send back</button>' : '') + '</div></div>' }; });
+          j.msgs = (j.msgs || []).concat(vm).sort(function(a, b){ return a.at - b.at; }); return j; }); },
         send: function(t, c){ return call('/videos/owner/chat', { with: chatTo, text: t, call: c }); } }); };
       if (window.NGTeamChat) go(); else { var sc = document.createElement('script'); sc.src = '/teamchat.js'; sc.onload = go; document.head.appendChild(sc); }
       return; }
@@ -17541,7 +17550,19 @@ b.addEventListener('mouseenter',swap);b.addEventListener('click',swap);b.addEven
   window.NG_VDESK_OPEN = function(){ $('ng-vdesk').classList.add('on'); $('vd-msg').textContent = 'Loading…'; load().then(function(){ $('vd-msg').textContent = ''; }).catch(err); };
   $('vd-x').addEventListener('click', function(){ $('ng-vdesk').classList.remove('on'); if (chatOn){ chatOn.stop(); chatOn = null; } [].forEach.call(document.querySelectorAll('#ng-vdesk video'), function(v){ v.pause(); }); });
   $('vd-tabs').addEventListener('click', function(e){ var t = e.target.closest('[data-t]'); if (!t) return; tab = t.getAttribute('data-t'); [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === t); }); $('vd-msg').textContent = ''; draw(); });
-  $('vd-body').addEventListener('click', function(e){ var ct = e.target.closest('[data-chatto]'); if (ct){ chatTo = ct.getAttribute('data-chatto'); if (chatOn){ chatOn.stop(); chatOn = null; } $('vd-body').innerHTML = ''; draw(); return; }
+  function vfind(id){ for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+  function chatSay(t){ return call('/videos/owner/chat', { with: chatTo, text: t }).catch(function(){}); }
+  function player(src){ var o = $('vd-player'); if (!o){ o = document.createElement('div'); o.id = 'vd-player'; o.innerHTML = '<div class="pv"><button type="button" class="x" aria-label="Close">×</button><video controls autoplay playsinline></video></div>'; $('ng-vdesk').appendChild(o);
+      o.addEventListener('click', function(e){ if (e.target === o || e.target.closest('.x')){ o.querySelector('video').pause(); o.classList.remove('on'); } }); }
+    o.querySelector('video').src = src; o.classList.add('on'); }
+  $('vd-body').addEventListener('click', function(e){ var va = e.target.closest('[data-vact]');
+    if (va){ var card = va.closest('[data-vid]'), vid = card.getAttribute('data-vid'), v = vfind(vid) || { title: 'the video' }, act = va.getAttribute('data-vact'), box = $('vd-body').querySelector('.tc-in input');
+      if (act === 'watch'){ call('/videos/owner/peek?id=' + vid).then(function(j){ player(API + '/video/watch?t=' + encodeURIComponent(j.pass)); }).catch(err); if (v.unread) call('/videos/owner/seen', { id: vid }).catch(function(){}); return; }
+      if (act === 'yes'){ va.disabled = true; va.textContent = 'Approving…'; call('/videos/owner/decide', { id: vid, ok: true, note: '' }).then(function(){ return chatSay('Levi approved "' + v.title + '". It is on the site now!'); })
+        .then(function(){ $('vd-msg').textContent = 'Approved. It is on the site, and ' + chatTo.split('@')[0] + ' sees it in the chat.'; if (window.NG && NG.toast) NG.toast('Approved! It is on the site.'); return load(); }).catch(function(x){ va.disabled = false; va.textContent = 'Approve'; err(x); }); return; }
+      if (act === 'no'){ var note = box ? box.value.trim() : ''; if (!note){ $('vd-msg').textContent = 'Write what needs fixing in the chat box, then press Send back.'; if (box) box.focus(); return; }
+        box.value = ''; call('/videos/owner/decide', { id: vid, ok: false, note: note }).then(function(){ return chatSay('Sent back "' + v.title + '": ' + note); }).then(function(){ $('vd-msg').textContent = 'Sent back with your note.'; return load(); }).catch(err); return; } }
+    var ct = e.target.closest('[data-chatto]'); if (ct){ chatTo = ct.getAttribute('data-chatto'); if (chatOn){ chatOn.stop(); chatOn = null; } $('vd-body').innerHTML = ''; draw(); return; }
     var it = e.target.closest('.it'), id = it && it.getAttribute('data-id');
     var td = e.target.closest('[data-tdel]'); if (td){ call('/videos/owner/team', { email: td.getAttribute('data-tdel'), on: false }).then(load).catch(err); return; }
     if (!id) return;
@@ -17700,6 +17721,60 @@ b.addEventListener('mouseenter',swap);b.addEventListener('click',swap);b.addEven
   var a = document.getElementById('nav-tv'); if (a) a.addEventListener('click', function(e){ e.preventDefault(); open(); });
   window.NG_TV_OPEN = open;
 })();</script>
+<style id="lk-css">
+#ng-lockfx{position:fixed;inset:0;z-index:2147483500;display:grid;place-items:center;pointer-events:none;background:rgba(10,23,41,0);transition:background .3s}
+#ng-lockfx.on{background:rgba(10,23,41,.55)}
+#ng-lockfx .stage{position:relative;width:220px;height:260px}
+#ng-lockfx .plate{position:absolute;left:50%;top:50%;width:110px;height:160px;margin:-80px 0 0 -55px;border-radius:55px/40px;background:linear-gradient(#f5e4cc,#e2cba6);box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 -5px 0 rgba(18,41,74,.15);display:grid;place-items:center;animation:lkIn .35s cubic-bezier(.3,1.5,.5,1)}
+#ng-lockfx .hole{width:26px;height:60px;position:relative}
+#ng-lockfx .hole::before{content:"";position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;background:#12294a}
+#ng-lockfx .hole::after{content:"";position:absolute;top:18px;left:7px;width:12px;height:38px;background:#12294a;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+#ng-lockfx .key{position:absolute;left:50%;top:50%;width:120px;height:28px;margin:-21px 0 0 -2px;z-index:2;transform-origin:0 50%;animation:lkKey 1.1s .25s cubic-bezier(.5,0,.3,1) both}
+#ng-lockfx .chain{position:absolute;left:-60px;right:-60px;top:50%;height:18px;margin-top:-9px;background:repeating-linear-gradient(90deg,transparent 0 4px,#c9ced6 4px 22px,transparent 22px 26px);border-radius:9px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45));opacity:0}
+#ng-lockfx .chain::after{content:"";position:absolute;inset:4px 0;background:repeating-linear-gradient(90deg,transparent 0 13px,#8d96a3 13px 31px,transparent 31px 35px);border-radius:5px;opacity:.9}
+#ng-lockfx .c1{animation:lkC1 .45s 1.2s cubic-bezier(.3,1.4,.5,1) both}
+#ng-lockfx .c2{animation:lkC2 .45s 1.35s cubic-bezier(.3,1.4,.5,1) both}
+#ng-lockfx .pad{position:absolute;left:50%;top:50%;width:62px;height:54px;margin:-14px 0 0 -31px;border-radius:12px;background:linear-gradient(#e8b84e,#b98a2a);box-shadow:0 8px 16px rgba(0,0,0,.4);opacity:0;animation:lkPad .4s 1.65s cubic-bezier(.3,1.6,.5,1) both}
+#ng-lockfx .pad::before{content:"";position:absolute;left:12px;top:-30px;width:38px;height:40px;border:7px solid #b0b7c2;border-bottom:0;border-radius:22px 22px 0 0;box-sizing:border-box;animation:lkShackle .25s 2.05s ease-in both}
+#ng-lockfx .pad::after{content:"";position:absolute;left:50%;top:16px;width:8px;height:18px;margin-left:-4px;border-radius:4px;background:#5a4210}
+#ng-lockfx .txt{position:absolute;left:0;right:0;bottom:-46px;text-align:center;font:800 1.1rem Figtree,system-ui,sans-serif;color:#f5e4cc;letter-spacing:.06em;opacity:0;animation:lkTx .3s 2.1s both}
+#ng-lockfx.out{transition:opacity .4s;opacity:0}
+@keyframes lkIn{from{transform:scale(.4);opacity:0}}
+@keyframes lkKey{0%{transform:translateX(70px) rotate(0);opacity:0}30%{transform:translateX(0) rotate(0);opacity:1}70%,100%{transform:translateX(0) rotate(-90deg) scaleY(.7);opacity:1}}
+@keyframes lkC1{from{transform:rotate(35deg) translateX(-160%);opacity:0}to{transform:rotate(35deg);opacity:1}}
+@keyframes lkC2{from{transform:rotate(-35deg) translateX(160%);opacity:0}to{transform:rotate(-35deg);opacity:1}}
+@keyframes lkPad{from{transform:translateY(-60px) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes lkShackle{from{transform:translateY(-10px)}to{transform:none}}
+@keyframes lkTx{from{opacity:0;transform:translateY(6px)}}
+</style>
+<script id="lk-js">(function(){
+  var b = document.getElementById('op-lock'); if (!b) return;
+  var KEY = '<svg viewBox="0 0 120 28" width="120" height="28"><rect x="0" y="10" width="92" height="8" rx="3" fill="#e8b84e"/><rect x="10" y="17" width="7" height="9" fill="#e8b84e"/><rect x="22" y="17" width="7" height="7" fill="#e8b84e"/><circle cx="104" cy="14" r="13" fill="#e8b84e"/><circle cx="104" cy="14" r="5" fill="#f5e4cc"/></svg>';
+  b.addEventListener('click', function(){
+    var o = document.getElementById('ng-lockfx'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'ng-lockfx';
+    o.innerHTML = '<div class="stage"><div class="plate"><div class="hole"></div></div><div class="key">' + KEY + '</div><div class="chain c1"></div><div class="chain c2"></div><div class="pad"></div><p class="txt">LOCKED</p></div>';
+    document.body.appendChild(o); requestAnimationFrame(function(){ o.classList.add('on'); });
+    try { if (window.NG_SFX) setTimeout(function(){ NG_SFX('door', { volume: .6 }); }, 1650); } catch(e){}
+    setTimeout(function(){ o.classList.add('out'); }, 2900); setTimeout(function(){ o.remove(); }, 3400);
+  }, true);
+})();</script>
+<style id="vd-chat-css">
+#ng-vdesk .tc-x{max-width:88%}
+#ng-vdesk .vmsg .vt{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#ng-vdesk .vmsg .vplay{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#12294a;color:#f5e4cc;font-size:11px;flex:none}
+#ng-vdesk .vmsg p{margin:6px 0 0;font-size:.9rem}
+#ng-vdesk .vst{display:inline-block;font:800 .72rem Figtree,sans-serif;padding:3px 9px;border-radius:999px;background:rgba(18,41,74,.1)}
+#ng-vdesk .vst.live{background:#2e7d4a;color:#fff}#ng-vdesk .vst.wait{background:#e8b84e;color:#12294a}#ng-vdesk .vst.back{background:#b3261e;color:#fff}
+#ng-vdesk .vbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#ng-vdesk .vbtns button{appearance:none;border:1.5px solid #12294a;background:#fffaf2;color:#12294a;border-radius:999px;padding:6px 12px;font:800 .82rem Figtree,sans-serif;cursor:pointer}
+#ng-vdesk .vbtns button.ok{background:#2e7d4a;border-color:#2e7d4a;color:#fff}
+#vd-player{position:fixed;inset:0;z-index:2147480700;background:rgba(5,12,24,.85);display:none;place-items:center;padding:20px}
+#vd-player.on{display:grid}
+#vd-player .pv{position:relative;width:min(900px,100%)}
+#vd-player video{width:100%;max-height:80vh;border-radius:14px;background:#000}
+#vd-player .x{position:absolute;top:-46px;right:0;width:38px;height:38px;border-radius:50%;border:2px solid #f5e4cc;background:none;color:#f5e4cc;font-size:20px;cursor:pointer}
+</style>
 <style id="ng-bc-css">
 /* ---- Emergency broadcast: owner desk ---- */
 #ng-bcdesk{position:fixed;inset:0;z-index:2147480600;background:rgba(10,23,41,.78);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:26px 14px}
@@ -17796,19 +17871,26 @@ html.ng-bc-wall body{overflow:hidden}
     try { if (sirenA){ var p = sirenA.play(); if (p && p.catch) p.catch(needTap); } else { sirenA = window.NG_SFX ? NG_SFX('siren', { loop: true, force: true, loud: true }) : null; if (sirenA && sirenA.play && sirenA.paused !== false){ var q = sirenA.play(); if (q && q.catch) q.catch(needTap); } } } catch(e){ needTap(); } }
   function sirenOff(){ try { if (sirenA){ sirenA.pause && sirenA.pause(); if (sirenA.stop) sirenA.stop(); } } catch(e){} sirenA = null; }
   function needTap(){ if (!unlocked) $('ng-bc-tap').hidden = false; }
+  var pendingSay = '';
+  function voice(){ try { var vs = speechSynthesis.getVoices() || []; return vs.filter(function(v){ return /^en(-|_)US/i.test(v.lang) && /Google|Samantha|Aaron|Alex|Daniel|Microsoft/i.test(v.name); })[0] || vs.filter(function(v){ return /^en/i.test(v.lang); })[0] || null; } catch(e){ return null; } }
+  function say1(text, fin){ var u = new SpeechSynthesisUtterance(text); u.rate = .95; u.pitch = .9; u.volume = 1; u.lang = 'en-US'; var v = voice(); if (v) u.voice = v;
+    var started = false; u.onstart = function(){ started = true; $('ng-bc-tap').hidden = true; }; u.onend = fin; u.onerror = fin;
+    speechSynthesis.speak(u); try { speechSynthesis.resume(); } catch(e){}
+    setTimeout(function(){ if (!started && !speechSynthesis.speaking){ pendingSay = text; var t = $('ng-bc-tap'); t.textContent = 'Tap to hear the message'; t.hidden = false; } }, 1500); }
   function speak(text, then){
     speaking = true; sirenOff();
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.rate = .92; u.pitch = .9; u.volume = 1; u.lang = 'en-US';
-      var done = false, fin = function(){ if (done) return; done = true; speaking = false; if (then) then(); else setTimeout(sirenOn, 900); };
-      u.onend = fin; u.onerror = fin; setTimeout(fin, 4000 + text.length * 120); speechSynthesis.speak(u);
-    } catch(e){ speaking = false; sirenOn(); }
+    if (!('speechSynthesis' in window)){ speaking = false; setTimeout(sirenOn, 4000); return; }
+    var done = false, fin = function(){ if (done) return; done = true; speaking = false; if (then) then(); else setTimeout(sirenOn, 1200); };
+    setTimeout(fin, 6000 + text.length * 140);
+    try { speechSynthesis.cancel(); setTimeout(function(){ try { say1(text, fin); } catch(e){ fin(); } }, 250); } catch(e){ fin(); }
   }
   function show(b){
     var box = $('ng-bc'), first = !cur || cur.id !== b.id; cur = b;
     box.classList.add('on'); box.classList.toggle('wall', !!b.wall); document.documentElement.classList.toggle('ng-bc-wall', !!b.wall);
     if (first){ lastSay = 0; $('ng-bc-t').textContent = 'Message from NeshamaGazine'; $('ng-bc-s').textContent = 'Listen to this message.'; startPeer(b.id); }
     if (b.sayN && b.sayN !== lastSay && b.say){ lastSay = b.sayN; $('ng-bc-t').textContent = b.say; $('ng-bc-s').textContent = 'This message is from NeshamaGazine.';
-      speak('Message from NeshamaGazine. ' + b.say + '. ' + b.say); }
+      try { if (window.NG_SFX) NG_SFX('login', { force: true }); } catch(e){}
+      speak('Message from NeshamaGazine. ' + b.say + '. I repeat. ' + b.say); }
     if (!b.siren) sirenOff(); else if (!speaking) sirenOn();
     if (navigator.vibrate && first) try { navigator.vibrate([400, 200, 400, 200, 400]); } catch(e){}
   }
@@ -17818,20 +17900,33 @@ html.ng-bc-wall body{overflow:hidden}
     if (vPeer){ try { vPeer.destroy(); } catch(e){} vPeer = null; }
     loadPeer().then(function(){ if (!cur || cur.id !== id) return;
       vPeer = new Peer('ngbcv-' + id);
+      vPeer.on('disconnected', function(){ try { vPeer && vPeer.reconnect(); } catch(e){} });
+      vPeer.on('error', function(e){ if (e && /unavailable-id/.test(e.type || '')) return; setTimeout(function(){ if (cur && cur.id === id && (!vPeer || vPeer.destroyed)) startPeer(id); }, 3000); });
       vPeer.on('call', function(call){
-        endVCall(); vCall = call; sirenOff(); $('ng-bc-mic').hidden = false; $('ng-bc-mict').textContent = 'NeshamaGazine is talking to you. Talk back!';
-        var go = function(stream){ vMic = stream || null; try { stream ? call.answer(stream) : call.answer(); } catch(e){} };
-        (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? navigator.mediaDevices.getUserMedia({ audio: true }) : Promise.reject()).then(go, function(){ go(null); $('ng-bc-mict').textContent = 'NeshamaGazine is talking to you.'; });
-        call.on('stream', function(s){ if (!vAudio){ vAudio = new Audio(); vAudio.autoplay = true; } vAudio.srcObject = s; var p = vAudio.play(); if (p && p.catch) p.catch(needTap); });
-        call.on('close', function(){ endVCall(); setTimeout(sirenOn, 600); });
+        endVCall(); vCall = call; sirenOff(); try { speechSynthesis.cancel(); } catch(e){}
+        $('ng-bc-mic').hidden = false; $('ng-bc-mict').textContent = 'NeshamaGazine wants to talk to you.';
+        pendCall = call; var t = $('ng-bc-tap'); t.textContent = 'Tap to talk to NeshamaGazine'; t.hidden = false;
+        setTimeout(function(){ if (pendCall === call){ pendCall = null; answerCall(call, false); } }, 9000);   /* no tap: answer anyway, so they at least hear */
       });
     }).catch(function(){});
   }
-  function endVCall(){ if (vCall){ try { vCall.close(); } catch(e){} } vCall = null; if (vMic){ vMic.getTracks().forEach(function(t){ t.stop(); }); vMic = null; } if (vAudio){ vAudio.srcObject = null; } var m = $('ng-bc-mic'); if (m) m.hidden = true; }
+  var pendCall = null;
+  function answerCall(call, withMic){
+    $('ng-bc-tap').hidden = true;
+    var go = function(stream){ vMic = stream || null; try { stream ? call.answer(stream) : call.answer(); } catch(e){} $('ng-bc-mict').textContent = stream ? 'NeshamaGazine is talking to you. Talk back!' : 'NeshamaGazine is talking to you.'; };
+    call.on('stream', function(s){ if (!vAudio){ vAudio = new Audio(); vAudio.autoplay = true; vAudio.playsInline = true; } vAudio.srcObject = s; var p = vAudio.play(); if (p && p.catch) p.catch(function(){ var t = $('ng-bc-tap'); t.textContent = 'Tap to hear NeshamaGazine'; t.hidden = false; }); });
+    call.on('close', function(){ endVCall(); setTimeout(sirenOn, 600); });
+    if (withMic && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) navigator.mediaDevices.getUserMedia({ audio: true }).then(go, function(){ go(null); }); else go(null);
+  }
+  function endVCall(){ pendCall = null; if (vCall){ try { vCall.close(); } catch(e){} } vCall = null; if (vMic){ vMic.getTracks().forEach(function(t){ t.stop(); }); vMic = null; } if (vAudio){ vAudio.srcObject = null; } var m = $('ng-bc-mic'); if (m) m.hidden = true; }
   function unlock(){ unlocked = true; $('ng-bc-tap').hidden = true; if (vAudio && vAudio.paused) vAudio.play().catch(function(){});
-    if (cur){ if (cur.say && cur.sayN){ speak('Message from NeshamaGazine. ' + cur.say); } else sirenOn(); } }
+    if (pendCall){ var pc = pendCall; pendCall = null; answerCall(pc, true); return; }
+    if (cur){ var t = pendingSay || (cur.say ? 'Message from NeshamaGazine. ' + cur.say : ''); pendingSay = '';
+      if (t){ try { speechSynthesis.cancel(); } catch(e){} speaking = true; sirenOff(); var u = new SpeechSynthesisUtterance(t); u.rate = .95; u.lang = 'en-US'; var v = voice(); if (v) u.voice = v; u.onend = u.onerror = function(){ speaking = false; setTimeout(sirenOn, 1200); }; speechSynthesis.speak(u); }
+      else sirenOn(); } }
   $('ng-bc-tap').addEventListener('click', unlock);
-  ['pointerdown', 'keydown', 'touchstart'].forEach(function(ev){ document.addEventListener(ev, function(){ if (cur && !unlocked){ unlocked = true; $('ng-bc-tap').hidden = true; sirenOn(); } }, true); });
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function(ev){ document.addEventListener(ev, function(){ if (!warm){ warm = true; try { var w = new SpeechSynthesisUtterance(' '); w.volume = 0; speechSynthesis.speak(w); } catch(e){} } if (cur && !unlocked){ unlocked = true; if (!pendingSay && !pendCall) $('ng-bc-tap').hidden = true; sirenOn(); } }, true); });
+  var warm = false; try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){}; } catch(e){}
   var polling = false;
   function poll(){ if (polling || isOwner()) { if (isOwner() && cur) hide(); return; } polling = true;
     readBC().then(function(b){ polling = false; if (forMe(b)) show(b); else if (cur) hide(); }, function(){ polling = false; }); }
@@ -17889,7 +17984,8 @@ html.ng-bc-wall body{overflow:hidden}
         $('bc-talk').textContent = 'Hang up'; $('bc-talkst').textContent = 'Calling…';
         oCall.on('stream', function(s){ if (!oAudio){ oAudio = new Audio(); oAudio.autoplay = true; } oAudio.srcObject = s; oAudio.play().catch(function(){}); $('bc-talkst').textContent = 'Live! Talk now. You hear them too.'; });
         oCall.on('close', function(){ endOCall(); });
-        setTimeout(function(){ if (oCall && $('bc-talkst').textContent === 'Calling…'){ $('bc-talkst').textContent = 'They did not pick up. Are they still on the site?'; } }, 15000);
+        setTimeout(function(){ if (oCall && $('bc-talkst').textContent === 'Calling…') $('bc-talkst').textContent = 'Ringing on their screen. They tap to talk back (or it connects by itself in a few seconds)…'; }, 4000);
+        setTimeout(function(){ if (oCall && /Calling|Ringing/.test($('bc-talkst').textContent)) $('bc-talkst').textContent = 'It did not connect. Make sure they are still on the site, then press Hang up and try again.'; }, 25000);
       });
       oPeer.on('error', function(e){ $('bc-talkst').textContent = /unavailable|could not connect/i.test(String(e && e.type) + String(e)) ? 'They are not on the site right now.' : 'Could not connect. Try again.'; endOCall(); });
     }).catch(function(){ $('bc-talkst').textContent = 'Let the site use your mic, then press again.'; endOCall(); });

@@ -35,6 +35,7 @@
     audio.autoplay = true;
     function draw(){ var atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
       list.innerHTML = msgs.length ? msgs.map(function(m, i){ var me = m.who === o.me, last = i === msgs.length - 1;
+        if (m.html) return '<div class="tc-b ' + (me ? 'me' : 'them') + ' tc-x">' + m.html + '<small>' + tm(m.at) + '</small></div>';
         if (m.call) return '<div class="tc-b sys">' + (me ? 'You called' : esc(o.otherName) + ' called') + ' · ' + tm(m.at) + '</div>';
         return '<div class="tc-b ' + (me ? 'me' : 'them') + '">' + esc(m.t) + '<small>' + tm(m.at) + (me && last && seen >= m.at ? ' · Seen' : '') + '</small></div>'; }).join('')
         : '<div class="tc-b sys">Say hi!</div>';
