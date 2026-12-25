@@ -3440,8 +3440,10 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
     <a href="#home" id="nav-videos" hidden style="display:none!important" tabindex="-1" aria-hidden="true"></a>
     <a href="#team" id="nav-team" hidden style="display:none!important" tabindex="-1" aria-hidden="true">Meet the Team</a>
     <a href="#story" id="nav-story">Our Story</a>
+    <a href="#tv" id="nav-tv" title="NeshamaGazine TV">TV</a>
     <a class="dl" id="nav-mag" href="https://drive.google.com/drive/folders/1vYJaBebvh1LZad_ZM7D4HN4SnpwEWELZ?usp=drive_link" target="_blank" rel="noopener"><span class="nm-text">Read a Magazine</span><span class="nm-curtain l"></span><span class="nm-curtain r"></span></a>
     <a href="#contact" id="nav-contact">Contact Us</a>
+    <a href="#hours" id="nav-hours">Business Hours</a>
     <a href="feedback/" id="nav-feedback" target="_blank" rel="noopener">Feedback</a>
     <button type="button" id="nav-app" class="nav-app" hidden>Get the app</button>
     <a href="#" id="nav-login">Log in</a>
@@ -4210,6 +4212,20 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
           <span id="cpm" role="status"></span>
         </form>
         <p class="ct-phone">Or call <a class="line" href="tel:+13476077885">347 607 7885</a> or <a class="line" href="tel:+13478827556">347 882 7556</a></p>
+        <p class="ct-phone">Email us: <a class="line" href="mailto:neshamagazine@gmail.com">neshamagazine@gmail.com</a></p>
+        <div class="bh" id="hours" aria-label="Business hours">
+          <div class="bh-top"><h3>Business Hours</h3><span class="bh-now" id="bh-now"></span></div>
+          <p class="bh-sub">When you can call us, and when we answer messages. New York time.</p>
+          <ul class="bh-list" id="bh-list">
+            <li data-d="0"><b>Sunday</b><span>4:30 to 7:30 PM</span></li>
+            <li data-d="1"><b>Monday</b><span>6:20 to 8:00 PM</span></li>
+            <li data-d="2"><b>Tuesday</b><span class="cl">Closed</span></li>
+            <li data-d="3"><b>Wednesday</b><span>6:20 to 8:00 PM</span></li>
+            <li data-d="4"><b>Thursday</b><span>6:20 to 8:00 PM</span></li>
+            <li data-d="5"><b>Friday</b><span class="cl">Closed</span></li>
+            <li data-d="6"><b>Shabbos</b><span class="cl">Closed</span></li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -5989,9 +6005,9 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   function applyTz(){
     STRIPE_LINK = window.NG_CFG.stripeLink || '';
     live = !!(window.NG_CFG.tzedakaLive && /^https?:\/\//.test(STRIPE_LINK));
-    document.getElementById('tz-status').textContent = live ? 'GIVE' : 'COMING SOON';
+    document.getElementById('tz-status').textContent = 'GIVE';
     document.getElementById('tz-desc').textContent = tzDesc0;
-    var g = document.getElementById('tz-give'); g.classList.remove('waiting'); g.hidden = false; g.textContent = live ? 'Give tzedaka' : 'Coming soon';
+    var g = document.getElementById('tz-give'); g.classList.remove('waiting'); g.hidden = false; g.textContent = 'Give tzedaka';
   }
   applyTz(); window.NG_SET_TZ = applyTz;
   // before PayPal: a short card explaining that NeshamaGazine is a branch of Yafutsu
@@ -6082,7 +6098,7 @@ window.NG_SURE = function(b, label){ if (!b || !b.style) return true; if (b.data
   }
   function goGive(){
     if (live) giveCard();
-    else { sec.scrollIntoView({ behavior:'smooth', block:'center' }); if (window.NG && NG.toast) NG.toast(' The Tzedaka Box is coming soon!'); }
+    else { setTimeout(function(){ if (window.NG && NG.toast) NG.toast('Thank you! Giving online opens very soon.'); }, 1300); }
   }
   document.getElementById('tz-give').addEventListener('click', goGive);
 
@@ -7433,7 +7449,7 @@ html.ngc-on #ngw-form,html.ngc-on #ngw-verify,html.ngc-on .ngw-tabs{display:none
     return api('PATCH', DB + '/site/status?' + Object.keys(fields).map(function(k){ return 'updateMask.fieldPaths=' + k; }).join('&'), { fields: fields }, true).then(function(){ frozen = fields.frozen.booleanValue; fmsg = fields.msg.stringValue; soon = fields.soon.booleanValue; smsg = fields.soonMsg.stringValue; theme = fields.theme.stringValue; show(); freezeUI(); });
   }
   var FROZEN_PARTS = [];
-  var ALWAYS_FIX = ['story', 'videos'];   // parts that show "we're fixing" until this list is emptied
+  var ALWAYS_FIX = [];   // parts that show "we're fixing" until this list is emptied
   var PART_SEL = { story:{ sec:'#story', nav:'#nav-story, a[data-nf="nav-story"]' }, videos:{ sec:'#videos', nav:'#nav-videos' }, sponsor:{ sec:'#sponsor', nav:'header nav a[href="#sponsor"]' }, team:{ sec:'#team', nav:'#nav-team' }, tzedaka:{ sec:'#tzedaka', nav:'#nav-mag' }, contact:{ sec:'#contact', nav:'#nav-contact, a[data-go="contact"]' },
     games:{ sec:'#games-lobby', nav:'#nav-games, a[href="#games"], a[data-go="games"]' },
     finder:{ sec:'#finder', nav:'' },
@@ -17558,6 +17574,130 @@ b.addEventListener('mouseenter',swap);b.addEventListener('click',swap);b.addEven
   function set(){ r.classList.toggle('ng-touch', matchMedia('(hover:none) and (pointer:coarse)').matches); r.style.setProperty('--ng-vw', innerWidth + 'px'); r.style.setProperty('--ng-vh', innerHeight + 'px'); }
   set(); addEventListener('resize', set); addEventListener('orientationchange', function(){ setTimeout(set, 300); }); })();</script>
 <style id="rd-fix-css">#vm-guests .rd-fixhide{display:none}#vm-guests .rd-fixing{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 16px;border:2px dashed rgba(18,41,74,.3);border-radius:16px;color:#12294a;font-family:Figtree,system-ui,sans-serif}#vm-guests .rd-fixing svg{animation:fxspin 3s linear infinite}#vm-guests .rd-fixing b{font-size:1.2rem}#vm-guests .rd-fixing span{opacity:.7}@keyframes fxspin{to{transform:rotate(360deg)}}</style>
+<style id="bh-css">
+#contact .bh{margin-top:22px;background:#12294a;color:#f5e4cc;border-radius:18px;padding:18px 20px;max-width:520px;box-shadow:0 10px 30px rgba(18,41,74,.18);scroll-margin-top:110px}
+#contact .bh-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#contact .bh h3{margin:0;font:800 1.35rem Georgia,serif;color:#f5e4cc}
+#contact .bh-sub{margin:4px 0 12px;font:500 .88rem Figtree,system-ui,sans-serif;opacity:.75}
+#contact .bh-now{font:800 .8rem Figtree,system-ui,sans-serif;padding:5px 11px;border-radius:999px;background:rgba(245,228,204,.15)}
+#contact .bh-now.open{background:#2e7d4a;color:#fff}
+#contact .bh-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#contact .bh-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:10px;font:600 .95rem Figtree,system-ui,sans-serif}
+#contact .bh-list li.today{background:#f5e4cc;color:#12294a}
+#contact .bh-list .cl{opacity:.6}
+#contact .bh-list li.today .cl{opacity:.8}
+#contact .bh.flash{animation:bhFlash 1.2s ease}
+@keyframes bhFlash{0%,100%{box-shadow:0 10px 30px rgba(18,41,74,.18)}30%{box-shadow:0 0 0 6px #e0b04a}}
+</style>
+<script id="bh-js">(function(){
+  var H = { 0:[16*60+30, 19*60+30], 1:[18*60+20, 20*60], 3:[18*60+20, 20*60], 4:[18*60+20, 20*60] };
+  function ny(){ try { var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()), o = {}; p.forEach(function(x){ o[x.type] = x.value; });
+      return { d: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday), m: (+o.hour % 24) * 60 + +o.minute }; } catch(e){ var n = new Date(); return { d: n.getDay(), m: n.getHours() * 60 + n.getMinutes() }; } }
+  function tick(){ var t = ny(), el = document.getElementById('bh-now'); if (!el) return;
+    document.querySelectorAll('#bh-list li').forEach(function(li){ li.classList.toggle('today', +li.getAttribute('data-d') === t.d); });
+    var h = H[t.d], open = h && t.m >= h[0] && t.m < h[1];
+    el.textContent = open ? 'Open now' : 'Closed now'; el.classList.toggle('open', !!open); }
+  tick(); setInterval(tick, 60000);
+  var a = document.getElementById('nav-hours');
+  if (a) a.addEventListener('click', function(e){ e.preventDefault(); var c = document.getElementById('nav-contact'); if (c) c.click(); setTimeout(function(){ var b = document.getElementById('hours'); if (!b) return; b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }, 450); });
+})();</script>
+<style id="tzc-css">
+.tzc-coin{position:fixed;z-index:2147480000;width:34px;height:34px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff3c4,#e8b84e 55%,#a8791f);box-shadow:inset 0 0 0 3px #c99a35,0 4px 10px rgba(0,0,0,.3);display:grid;place-items:center;font:900 15px Georgia,serif;color:#7a5512}
+.tzc-bit{position:fixed;z-index:2147480001;width:9px;height:6px;pointer-events:none;border-radius:2px}
+#tzedaka .tz-photo.tzc-bump{animation:tzcBump .45s ease}
+@keyframes tzcBump{30%{transform:scale(1.06) rotate(-2deg)}60%{transform:scale(.98) rotate(1deg)}}
+</style>
+<script id="tzc-js">(function(){
+  var g = document.getElementById('tz-give'), pk = document.querySelector('#tzedaka .tz-photo'); if (!g || !pk) return;
+  var busy = false;
+  function confetti(x, y){ var C = ['#e8b84e','#f5e4cc','#12294a','#fff3c4','#c4472f'];
+    for (var i = 0; i < 46; i++){ var b = document.createElement('i'); b.className = 'tzc-bit'; b.style.background = C[i % C.length]; b.style.left = x + 'px'; b.style.top = y + 'px'; document.body.appendChild(b);
+      var a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 220, dx = Math.cos(a) * v, dy = Math.sin(a) * v - 180;
+      b.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + (dy + 380) + 'px) rotate(' + (Math.random() * 720 - 360) + 'deg)', opacity: 0 }], { duration: 1300 + Math.random() * 600, easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = function(){ this.effect.target.remove(); }; } }
+  g.addEventListener('click', function(e){
+    if (g.__pass) return; e.stopImmediatePropagation(); e.preventDefault();
+    if (busy) return; busy = true;
+    var b = g.getBoundingClientRect(), r = pk.getBoundingClientRect();
+    var c = document.createElement('div'); c.className = 'tzc-coin'; c.textContent = '¢'; document.body.appendChild(c);
+    var x0 = b.left + b.width / 2 - 17, y0 = b.top - 10, x1 = r.left + r.width / 2 - 17, y1 = r.top + r.height * .18;
+    c.style.left = '0px'; c.style.top = '0px';
+    var an = c.animate([
+      { transform: 'translate(' + x0 + 'px,' + y0 + 'px) rotateY(0) scale(1)' },
+      { transform: 'translate(' + (x0 + (x1 - x0) * .5) + 'px,' + (Math.min(y0, y1) - 140) + 'px) rotateY(540deg) scale(1.25)', offset: .55 },
+      { transform: 'translate(' + x1 + 'px,' + y1 + 'px) rotateY(1080deg) scale(.9)', offset: .9 },
+      { transform: 'translate(' + x1 + 'px,' + (y1 + 26) + 'px) rotateY(1080deg) scale(.2)', opacity: 0 }
+    ], { duration: 1100, easing: 'cubic-bezier(.4,0,.4,1)' });
+    an.onfinish = function(){ c.remove(); pk.classList.remove('tzc-bump'); void pk.offsetWidth; pk.classList.add('tzc-bump');
+      try { if (window.NG_SFX) NG_SFX('coin', { force: true }); } catch(e){}
+      confetti(r.left + r.width / 2, r.top + r.height * .25); setTimeout(function(){ busy = false; g.__pass = true; try { g.click(); } finally { g.__pass = false; } }, 900); };
+  }, true);
+})();</script>
+<style id="ngtv-css">
+#ng-tv{position:fixed;inset:0;z-index:2147480400;display:none;place-items:center;background:radial-gradient(circle at 50% 40%,#1b3a66,#060f1e 75%);padding:16px;font-family:Figtree,system-ui,sans-serif}
+#ng-tv.on{display:grid;animation:tvIn .35s ease}
+@keyframes tvIn{from{opacity:0}}
+#ng-tv .set{position:relative;width:min(640px,100%);}
+#ng-tv .ant{position:absolute;left:50%;top:-70px;width:150px;height:80px;transform:translateX(-50%)}
+#ng-tv .ant i{position:absolute;bottom:0;left:50%;width:4px;height:86px;background:#f5e4cc;border-radius:3px;transform-origin:bottom center}
+#ng-tv .ant i:nth-child(1){transform:rotate(-32deg);animation:antL 3s ease-in-out infinite}
+#ng-tv .ant i:nth-child(2){transform:rotate(30deg);animation:antR 3.4s ease-in-out infinite}
+#ng-tv .ant b{position:absolute;bottom:-8px;left:50%;width:44px;height:18px;margin-left:-22px;border-radius:22px 22px 4px 4px;background:#f5e4cc}
+@keyframes antL{50%{transform:rotate(-24deg)}}@keyframes antR{50%{transform:rotate(38deg)}}
+#ng-tv .body{background:#f5e4cc;border-radius:28px;padding:22px 22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 -6px 0 rgba(18,41,74,.15)}
+#ng-tv .scr{position:relative;aspect-ratio:16/10;border-radius:22px/30px;overflow:hidden;background:#0b1c35;box-shadow:inset 0 0 0 5px #12294a,inset 0 0 60px rgba(0,0,0,.8)}
+#ng-tv canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55;mix-blend-mode:screen}
+#ng-tv .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px 4px);pointer-events:none}
+#ng-tv .roll{position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,rgba(245,228,204,.08),transparent);animation:roll 4s linear infinite}
+@keyframes roll{from{top:-30%}to{top:100%}}
+#ng-tv .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f5e4cc;padding:16px;text-shadow:0 0 12px rgba(245,228,204,.5)}
+#ng-tv .ch{position:absolute;top:12px;right:18px;font:800 1.1rem "Courier New",monospace;color:#9fe39f;text-shadow:0 0 8px #3f3}
+#ng-tv .k{font:800 .8rem Figtree,sans-serif;letter-spacing:.35em;opacity:.8}
+#ng-tv h2{margin:6px 0 4px;font:800 clamp(1.8rem,6.5vw,3.4rem)/1 Georgia,serif;color:#f5e4cc}
+#ng-tv .soon{font:800 clamp(1.1rem,4vw,1.6rem) "Courier New",monospace;letter-spacing:.12em;color:#e8b84e;min-height:1.4em}
+#ng-tv .soon::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#ng-tv .msg.glitch{animation:glitch .35s steps(3)}
+@keyframes glitch{33%{transform:translate(-4px,2px) skewX(6deg);filter:hue-rotate(90deg)}66%{transform:translate(3px,-2px) skewX(-4deg)}}
+#ng-tv .ctl{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
+#ng-tv .knobs{display:flex;gap:12px}
+#ng-tv .knob{width:40px;height:40px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#2d4f80,#12294a);cursor:pointer;position:relative;transition:transform .3s}
+#ng-tv .knob::after{content:"";position:absolute;top:6px;left:50%;width:3px;height:12px;margin-left:-1.5px;background:#f5e4cc;border-radius:2px}
+#ng-tv .brand{font:800 .95rem Georgia,serif;color:#12294a;letter-spacing:.06em}
+#ng-tv .x{position:absolute;top:-58px;right:0;width:42px;height:42px;border-radius:50%;border:2px solid #f5e4cc;background:none;color:#f5e4cc;font-size:20px;cursor:pointer}
+#ng-tv .legs{display:flex;justify-content:space-between;padding:0 70px}
+#ng-tv .legs i{width:16px;height:26px;background:#f5e4cc;border-radius:0 0 6px 6px}
+#ng-tv .hint{color:rgba(245,228,204,.7);text-align:center;font:600 .85rem Figtree,sans-serif;margin-top:10px}
+</style>
+<div id="ng-tv" role="dialog" aria-modal="true" aria-label="NeshamaGazine TV"><div class="set">
+  <button type="button" class="x" aria-label="Close">✕</button>
+  <div class="ant"><i></i><i></i><b></b></div>
+  <div class="body">
+    <div class="scr"><canvas width="160" height="100"></canvas><div class="roll"></div><div class="scan"></div>
+      <span class="ch" id="ngtv-ch">CH 03</span>
+      <div class="msg" id="ngtv-msg"><span class="k">NOW TUNING IN</span><h2>NeshamaGazine TV</h2><span class="soon" id="ngtv-soon"></span></div>
+    </div>
+    <div class="ctl"><span class="brand">NESHAMAGAZINE</span><div class="knobs"><button type="button" class="knob" id="ngtv-k1" aria-label="Change channel"></button><button type="button" class="knob" id="ngtv-k2" aria-label="Change channel"></button></div></div>
+  </div>
+  <div class="legs"><i></i><i></i></div>
+  <p class="hint">Turn the knobs to flip channels</p>
+</div></div>
+<script id="ngtv-js">(function(){
+  var box = document.getElementById('ng-tv'), cv = box.querySelector('canvas'), cx = cv.getContext('2d'), raf = 0, typing = 0, ch = 3, rot = 0;
+  var LINES = ['COMING SOON', 'VIDEOS FROM THE TEAM', 'STORIES. COMICS. FUN.', 'STAY TUNED', 'COMING SOON'];
+  function noise(){ var d = cx.createImageData(160, 100), a = d.data; for (var i = 0; i < a.length; i += 4){ var v = Math.random() * 255 | 0; a[i] = a[i+1] = a[i+2] = v; a[i+3] = 255; } cx.putImageData(d, 0, 0); raf = requestAnimationFrame(noise); }
+  function type(t){ clearInterval(typing); var el = document.getElementById('ngtv-soon'), i = 0; el.textContent = ''; typing = setInterval(function(){ el.textContent = t.slice(0, ++i); if (i >= t.length) clearInterval(typing); }, 70); }
+  var li = 0, cyc = 0;
+  function flip(){ ch = ch % 12 + 1; document.getElementById('ngtv-ch').textContent = 'CH ' + (ch < 10 ? '0' : '') + ch; var m = document.getElementById('ngtv-msg'); m.classList.remove('glitch'); void m.offsetWidth; m.classList.add('glitch'); li = (li + 1) % LINES.length; type(LINES[li]);
+    try { if (window.NG_SFX) NG_SFX('spin', { volume: .35 }); } catch(e){} }
+  function open(){ box.classList.add('on'); cancelAnimationFrame(raf); noise(); li = 0; type(LINES[0]); clearInterval(cyc); cyc = setInterval(flip, 4200); }
+  function close(){ box.classList.remove('on'); cancelAnimationFrame(raf); clearInterval(cyc); clearInterval(typing); }
+  ['ngtv-k1', 'ngtv-k2'].forEach(function(id){ var k = document.getElementById(id); k.addEventListener('click', function(){ rot += 60; k.style.transform = 'rotate(' + rot + 'deg)'; flip(); clearInterval(cyc); cyc = setInterval(flip, 4200); }); });
+  box.querySelector('.x').addEventListener('click', close);
+  box.addEventListener('click', function(e){ if (e.target === box) close(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && box.classList.contains('on')) close(); });
+  var a = document.getElementById('nav-tv'); if (a) a.addEventListener('click', function(e){ e.preventDefault(); open(); });
+  window.NG_TV_OPEN = open;
+})();</script>
 <style id="ng-bc-css">
 /* ---- Emergency broadcast: owner desk ---- */
 #ng-bcdesk{position:fixed;inset:0;z-index:2147480600;background:rgba(10,23,41,.78);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:26px 14px}
