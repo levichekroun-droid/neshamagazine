@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><script src="/member-gate.js" data-game="kitchen"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NeshamaGazine Kitchen</title><link rel="icon" href="/icon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@500;700;800;900&display=swap">
+<style>
+:root{--navy:#12294a;--beige:#f5e4cc;--gold:#e0b04a;--red:#c4472f;--green:#2e7d4a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#0b1c35;color:var(--navy);font-family:Figtree,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--navy);color:var(--beige)}
+.top h1{margin:0;font:400 1.3rem "Lilita One",sans-serif;letter-spacing:.04em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:rgba(245,228,204,.12);border:1.5px solid rgba(245,228,204,.3);border-radius:999px;padding:5px 11px;font:800 .85rem Figtree,sans-serif;white-space:nowrap}
+.tabs{display:flex;gap:4px;padding:6px 8px;background:#183463;overflow-x:auto}
+.tab{flex:1;min-width:76px;appearance:none;border:0;border-radius:10px;background:rgba(245,228,204,.12);color:var(--beige);font:900 .82rem Figtree,sans-serif;letter-spacing:.08em;padding:9px 6px;cursor:pointer;position:relative}
+.tab.on{background:var(--gold);color:var(--navy)}
+.tab .dot{position:absolute;top:4px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--red);display:none}
+.tab.alert .dot{display:block;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.stage{flex:1;position:relative;overflow:hidden;background:linear-gradient(#f9ecd8 0 58%,#c9984f 58% 62%,#a87838 62%)}
+.station{position:absolute;inset:0;display:none;padding:14px}
+.station.on{display:flex;flex-direction:column;align-items:center;gap:12px}
+.wallt{position:absolute;inset:0 0 42% 0;background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(18,41,74,.05) 58px 60px),repeating-linear-gradient(0deg,transparent 0 58px,rgba(18,41,74,.05) 58px 60px);pointer-events:none}
+.btn{appearance:none;border:3px solid var(--navy);border-bottom-width:7px;border-radius:14px;background:var(--gold);color:var(--navy);font:400 1.15rem "Lilita One",sans-serif;letter-spacing:.05em;padding:11px 20px;cursor:pointer}
+.btn:active{border-bottom-width:3px;transform:translateY(4px)}
+.btn.sm{font-size:.95rem;padding:8px 14px}
+.btn.ghost{background:var(--beige)}
+.btn.go{background:var(--green);color:#fff}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.h{margin:0;font:400 clamp(1.2rem,3.6vw,1.8rem) "Lilita One",sans-serif;letter-spacing:.03em;color:var(--navy);text-align:center;position:relative}
+.sub{margin:0;font-weight:700;text-align:center;position:relative;max-width:520px}
+/* order counter */
+.counter{position:relative;width:min(640px,100%);flex:1;display:flex;align-items:flex-end;justify-content:center;gap:18px}
+.cust{position:relative;width:min(200px,36vw);transition:transform .6s cubic-bezier(.3,1.2,.5,1)}
+.cust img{width:100%;display:block;filter:drop-shadow(0 10px 10px rgba(0,0,0,.25))}
+.cust.away{transform:translateX(-140vw)}
+.bubble{position:absolute;left:92%;top:4%;background:#fff;border:3px solid var(--navy);border-radius:16px;padding:8px 12px;font:800 .9rem Figtree,sans-serif;white-space:nowrap;box-shadow:0 6px 12px rgba(0,0,0,.15)}
+.bubble::before{content:"";position:absolute;left:-12px;top:16px;border:8px solid transparent;border-right-color:var(--navy)}
+.patience{position:absolute;left:8%;right:8%;bottom:-14px;height:8px;border-radius:4px;background:rgba(18,41,74,.2);overflow:hidden}
+.patience i{display:block;height:100%;background:var(--green);transition:width .5s linear,background .5s}
+/* ticket */
+.ticket{position:absolute;right:10px;top:10px;width:min(210px,44vw);background:#fffdf6;border:3px solid var(--navy);border-radius:6px 6px 14px 14px;box-shadow:0 10px 20px rgba(0,0,0,.2);padding:10px 12px 12px;font:700 .85rem Figtree,sans-serif;z-index:5;transform-origin:top right;transition:transform .3s}
+.ticket.min{transform:scale(.62)}
+.ticket h3{margin:0 0 6px;font:400 1.05rem "Lilita One",sans-serif;display:flex;justify-content:space-between;gap:6px}
+.ticket .ln{display:flex;justify-content:space-between;gap:6px;border-top:1.5px dashed rgba(18,41,74,.3);padding:4px 0}
+.ticket .ln b{font-weight:900}
+.ticket .tp{display:flex;align-items:center;gap:4px}
+.ticket .ok{color:var(--green)}
+/* the dish */
+.dish{position:relative;width:min(280px,62vw);aspect-ratio:1;display:grid;place-items:center}
+.dish svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 14px rgba(0,0,0,.25))}
+.choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;position:relative}
+.ch{appearance:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:94px;padding:8px 6px;border:3px solid var(--navy);border-bottom-width:6px;border-radius:14px;background:#fffdf6;font:800 .8rem Figtree,sans-serif;color:var(--navy)}
+.ch.on{background:var(--gold)}
+.ch .sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--navy)}
+.ch:active{transform:translateY(3px);border-bottom-width:3px}
+/* oven */
+.oven{position:relative;width:min(380px,86vw);background:#3c4a60;border:6px solid var(--navy);border-radius:18px;padding:14px}
+.oven .win{height:160px;border-radius:12px;background:radial-gradient(ellipse at 50% 80%,#ff8a3d,#7a1d0b 70%);display:grid;place-items:center;overflow:hidden;border:4px solid #12294a;position:relative}
+.oven .win .glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 100%,rgba(255,200,80,.6),transparent 60%);animation:flick .3s infinite alternate}
+@keyframes flick{to{opacity:.6}}
+.oven .win svg{width:120px;height:120px;position:relative}
+.meter{position:relative;height:26px;margin-top:12px;border-radius:13px;background:linear-gradient(90deg,#f5e4cc 0 40%,#e0b04a 40% 56%,#2e7d4a 56% 72%,#e0b04a 72% 82%,#3a2010 82%);border:3px solid var(--navy);overflow:hidden}
+.meter i{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px var(--navy);left:0}
+.meter-l{display:flex;justify-content:space-between;font:800 .7rem Figtree,sans-serif;color:var(--beige);margin-top:4px}
+/* results */
+.res{position:absolute;inset:0;display:none;place-items:center;background:rgba(11,28,53,.72);z-index:20}
+.res.on{display:grid}
+.card{background:var(--beige);border:4px solid var(--navy);border-bottom-width:10px;border-radius:22px;padding:20px 22px;width:min(420px,92vw);text-align:center}
+.card h2{margin:0 0 8px;font:400 1.8rem "Lilita One",sans-serif}
+.card .sc{display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;font-weight:800;margin:10px 0}
+.stars{font-size:2rem;letter-spacing:4px;color:var(--gold);text-shadow:0 2px 0 var(--navy)}
+.title{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#22406e,#0b1830 70%);color:var(--beige);text-align:center;padding:20px}
+.title h2{margin:0;font:400 clamp(2.2rem,8vw,4rem)/1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 5px 0 #000}
+.title p{max-width:460px;margin:12px auto 18px;font-weight:700}
+.title .menu{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.title .menu span{background:rgba(245,228,204,.12);border:1.5px solid rgba(245,228,204,.3);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem}
+.pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:400 2rem "Lilita One",sans-serif;color:var(--green);text-shadow:0 3px 0 #fff;pointer-events:none;animation:popup 1s ease forwards;z-index:25}
+@keyframes popup{from{opacity:0;transform:translate(-50%,-20%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}to{opacity:0;transform:translate(-50%,-120%)}}
+</style></head><body>
+<div id="app">
+  <div class="top"><h1>NESHAMAGAZINE KITCHEN</h1><span class="pill" id="day">Day 1</span><span class="pill" id="coins">0 coins</span></div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-s="order">ORDER<span class="dot"></span></button><button class="tab" data-s="prep">PREP<span class="dot"></span></button><button class="tab" data-s="oven">OVEN<span class="dot"></span></button><button class="tab" data-s="top">TOP<span class="dot"></span></button><button class="tab" data-s="serve">SERVE<span class="dot"></span></button>
+  </div>
+  <div class="stage" id="stage"><div class="wallt"></div>
+    <div class="ticket" id="ticket" hidden></div>
+    <div class="station on" data-s="order"><p class="h" id="o-h">Open the shop!</p><div class="counter"><div class="cust away" id="cust"><img alt=""><span class="bubble" id="bub">Hi!</span><span class="patience"><i id="pat"></i></span></div></div><div class="row" style="position:relative"><button class="btn" id="take">TAKE THE ORDER</button></div></div>
+    <div class="station" data-s="prep"><p class="h" id="p-h">Prep</p><div class="dish" id="p-dish"></div><div class="choices" id="p-ch"></div><div class="row"><button class="btn go" id="p-done">TO THE OVEN</button></div></div>
+    <div class="station" data-s="oven"><p class="h">The oven</p><p class="sub">Press STOP when the line is in the green part. Too early is raw, too late is burnt.</p><div class="oven"><div class="win"><span class="glow"></span><div id="o-dish"></div></div><div class="meter"><i id="needle"></i></div><div class="meter-l"><span>RAW</span><span>PERFECT</span><span>BURNT</span></div></div><div class="row"><button class="btn" id="o-go">START BAKING</button><button class="btn go" id="o-stop" disabled>STOP</button></div></div>
+    <div class="station" data-s="top"><p class="h" id="t-h">Toppings</p><div class="dish" id="t-dish"></div><div class="choices" id="t-ch"></div><div class="row"><button class="btn ghost sm" id="t-clear">START OVER</button><button class="btn go" id="t-done">READY TO SERVE</button></div></div>
+    <div class="station" data-s="serve"><p class="h">Serve it!</p><div class="dish" id="s-dish"></div><div class="row"><button class="btn go" id="serve">SERVE</button></div></div>
+    <div class="res" id="res"><div class="card" id="resc"></div></div>
+    <div class="title" id="title"><div><h2>NeshamaGazine<br>Kitchen</h2><p>Customers come in hungry. Take their order, prep it, bake it just right, add the toppings, and serve. Get it perfect for big tips!</p><div class="menu"><span>Cupcakes</span><span>Muffins</span><span>Donuts</span><span>Pizza</span><span>Falafel</span></div><button class="btn" id="start">OPEN THE SHOP</button></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var $ = function(i){ return document.getElementById(i); };
+  var FACES = ['shimi','mimi','yoely','chaya','dovi','tzippy','mendy','gitty','shloimy','raizy'];
+  var NAMES = { shimi:'Shimi', mimi:'Mimi', yoely:'Yoely', chaya:'Chaya', dovi:'Dovi', tzippy:'Tzippy', mendy:'Mendy', gitty:'Gitty', shloimy:'Shloimy', raizy:'Raizy' };
+  /* the menu: each dish has a base, a bake, a sauce or frosting, and toppings */
+  var DISH = {
+    cupcake: { name:'Cupcake', base:[['vanilla','Vanilla','#f3d9a4'],['choc','Chocolate','#6b3e26'],['red','Red velvet','#a8323a']], coat:[['white','White frosting','#fffaf0'],['pink','Pink frosting','#f6a5c0'],['choc','Choc frosting','#5a3420'],['blue','Blue frosting','#8ec5ff']], tops:[['sprk','Sprinkles'],['chip','Choc chips'],['cherry','Cherries'],['star','Sugar stars']], coatLabel:'Frosting' },
+    muffin:  { name:'Muffin', base:[['blue','Blueberry','#e8c98a'],['choc','Choc chip','#7a4a2a'],['banana','Banana','#f0d48a']], coat:[['none','No glaze','transparent'],['sugar','Sugar top','#fff6e0'],['crumb','Crumb top','#c9984f']], tops:[['berry','Blueberries'],['chip','Choc chips'],['nut','Walnuts']], coatLabel:'Topping glaze' },
+    donut:   { name:'Donut', base:[['plain','Plain','#e0a860'],['choc','Chocolate','#6b3e26']], coat:[['pink','Pink glaze','#f6a5c0'],['choc','Choc glaze','#4a2a18'],['white','White glaze','#fffaf0'],['gold','Honey glaze','#e0b04a']], tops:[['sprk','Sprinkles'],['star','Sugar stars'],['chip','Choc chips']], coatLabel:'Glaze' },
+    pizza:   { name:'Pizza', base:[['thin','Thin crust','#e9c27a'],['thick','Thick crust','#d9a85a']], coat:[['tomato','Tomato sauce','#c8362a'],['pesto','Pesto','#5b8a2a'],['white','White sauce','#f5ecd8']], tops:[['olive','Olives'],['mush','Mushrooms'],['pep','Peppers'],['corn','Corn']], coatLabel:'Sauce' },
+    falafel: { name:'Falafel', base:[['pita','Pita','#e9c27a'],['laffa','Laffa','#e3b86e']], coat:[['hummus','Hummus','#e8cf9a'],['tahini','Tahini','#efe3c2'],['amba','Amba','#e0a020']], tops:[['ball','Falafel balls'],['salad','Salad'],['pickle','Pickles'],['chips','Chips']], coatLabel:'Spread' }
+  };
+  var KINDS = Object.keys(DISH);
+  var day = 1, coins = +(localStorage.getItem('ng_kit_coins') || 0), best = +(localStorage.getItem('ng_kitchen_best') || 0), inDay = 0, PER_DAY = 5, dayTips = 0, dayStars = [];
+  var order = null, made = null, patT = 0, patience = 100;
+  function rnd(a){ return a[Math.floor(Math.random() * a.length)]; }
+  function newOrder(){ var k = KINDS[Math.floor(Math.random() * Math.min(KINDS.length, 2 + day))]; var d = DISH[k];
+    var tops = {}, n = 1 + Math.min(3, Math.floor(day / 2)) + (Math.random() < .5 ? 1 : 0), pool = d.tops.slice().sort(function(){ return Math.random() - .5; }).slice(0, Math.min(n, d.tops.length));
+    pool.forEach(function(t){ tops[t[0]] = 1 + Math.floor(Math.random() * (k === 'pizza' || k === 'falafel' ? 4 : 3)) + (k === 'pizza' ? 1 : 0); });
+    return { kind:k, base:rnd(d.base)[0], coat:rnd(d.coat)[0], bake:'perfect', tops:tops, face:rnd(FACES) }; }
+  function fresh(){ return { kind: order.kind, base:null, coat:null, bake:null, bakeScore:0, tops:{} }; }
+  /* ---------- drawing the dish ---------- */
+  function col(list, id){ for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i][2]; return '#ddd'; }
+  function topSVG(t, x, y, k){ var r = 'transform="translate(' + x + ',' + y + ') rotate(' + ((k * 47) % 360) + ')"';
+    switch (t){
+      case 'sprk': return '<rect ' + r + ' x="-5" y="-1.6" width="10" height="3.2" rx="1.6" fill="' + ['#e4493c','#2e7dd6','#e0b04a','#2e9d5a','#c45ad6'][k % 5] + '"/>';
+      case 'chip': return '<path ' + r + ' d="M0 -5 L4 3 L-4 3 Z" fill="#3a2010"/>';
+      case 'cherry': return '<g ' + r + '><circle r="6" fill="#c8202a"/><circle cx="-2" cy="-2" r="1.6" fill="#fff" opacity=".6"/><path d="M0 -6 q4 -8 8 -9" stroke="#2e6b2a" stroke-width="1.6" fill="none"/></g>';
+      case 'star': return '<path ' + r + ' d="M0 -6 1.8 -1.8 6 -1.8 2.6 1 4 5.5 0 2.8 -4 5.5 -2.6 1 -6 -1.8 -1.8 -1.8Z" fill="#fff2b0" stroke="#e0b04a" stroke-width=".8"/>';
+      case 'berry': return '<circle ' + r + ' r="4.5" fill="#3b3a8f"/>';
+      case 'nut': return '<path ' + r + ' d="M-5 0 q0 -5 5 -5 q5 0 5 5 q0 5 -5 5 q-5 0 -5 -5Z" fill="#a8743a" stroke="#6b4420" stroke-width="1"/>';
+      case 'olive': return '<g ' + r + '><circle r="5.5" fill="#222"/><circle r="2.2" fill="#c8362a"/></g>';
+      case 'mush': return '<path ' + r + ' d="M-6 0 q0 -7 6 -7 q6 0 6 7 Z M-2 0 h4 v5 h-4Z" fill="#c9b190" stroke="#7a6040" stroke-width="1"/>';
+      case 'pep': return '<path ' + r + ' d="M-6 -2 q6 -6 12 0 q-6 3 -12 0Z" fill="#2e9d3a" stroke="#1d6b26" stroke-width="1"/>';
+      case 'corn': return '<rect ' + r + ' x="-3" y="-3" width="6" height="6" rx="2" fill="#f2c230"/>';
+      case 'ball': return '<circle ' + r + ' r="7" fill="#7a5a22" stroke="#4a3410" stroke-width="1.5"/>';
+      case 'salad': return '<path ' + r + ' d="M-7 0 q3 -6 7 -2 q4 -4 7 2 q-7 4 -14 0Z" fill="#4caf50"/>';
+      case 'pickle': return '<ellipse ' + r + ' rx="7" ry="3.4" fill="#7a9a2a" stroke="#4a6a1a" stroke-width="1"/>';
+      case 'chips': return '<rect ' + r + ' x="-7" y="-2" width="14" height="4" rx="2" fill="#f0c860"/>';
+    } return ''; }
+  function spots(n, kind, seed){ var out = []; for (var i = 0; i < n; i++){ var a = (i * 2.39996) + seed, rr = kind === 'pizza' ? 18 + (i * 13) % 34 : kind === 'donut' ? 30 + (i * 7) % 10 : 8 + (i * 9) % 26; out.push([100 + Math.cos(a) * rr, (kind === 'pizza' ? 100 : kind === 'donut' ? 100 : 78) + Math.sin(a) * rr * (kind === 'pizza' || kind === 'donut' ? 1 : .55)]); } return out; }
+  function draw(m, el){ var d = DISH[m.kind], g = '', burnt = m.bake === 'burnt', raw = m.bake === 'raw';
+    var baseC = m.base ? col(d.base, m.base) : '#eee', coatC = m.coat ? col(d.coat, m.coat) : null, tint = burnt ? 'filter:brightness(.45)' : raw ? 'filter:saturate(.4) brightness(1.15)' : '';
+    if (m.kind === 'cupcake' || m.kind === 'muffin'){
+      g += '<path d="M58 110 L72 170 H128 L142 110 Z" fill="' + (m.kind === 'muffin' ? '#fff6e0' : '#e4493c') + '" stroke="#12294a" stroke-width="3"/>';
+      for (var i = 0; i < 6; i++) g += '<path d="M' + (64 + i * 13) + ' 112 L' + (76 + i * 10) + ' 168" stroke="rgba(18,41,74,.25)" stroke-width="2"/>';
+      if (m.base) g += '<g style="' + tint + '"><path d="M52 112 Q100 ' + (m.bake ? 40 : 86) + ' 148 112 Z" fill="' + baseC + '" stroke="#12294a" stroke-width="3"/></g>';
+      if (coatC && coatC !== 'transparent') g += '<path d="M56 108 Q60 70 100 64 Q140 70 144 108 Q122 96 100 104 Q78 96 56 108Z" fill="' + coatC + '" stroke="#12294a" stroke-width="2.5"/>';
+    } else if (m.kind === 'donut'){
+      if (m.base) g += '<g style="' + tint + '"><circle cx="100" cy="100" r="62" fill="' + baseC + '" stroke="#12294a" stroke-width="3"/></g>';
+      if (coatC) g += '<path d="M100 44 C140 44 158 70 154 98 C152 128 132 150 100 152 C66 152 46 130 46 100 C46 70 64 44 100 44Z" fill="' + coatC + '" stroke="#12294a" stroke-width="2"/>';
+      g += '<circle cx="100" cy="100" r="18" fill="#f9ecd8" stroke="#12294a" stroke-width="3"/>';
+    } else if (m.kind === 'pizza'){
+      if (m.base) g += '<g style="' + tint + '"><circle cx="100" cy="100" r="' + (m.base === 'thick' ? 78 : 74) + '" fill="' + baseC + '" stroke="#12294a" stroke-width="3"/></g>';
+      if (coatC) g += '<circle cx="100" cy="100" r="62" fill="' + coatC + '"/><circle cx="100" cy="100" r="58" fill="#fff3c8" opacity=".55"/>';
+    } else {
+      if (m.base) g += '<g style="' + tint + '"><path d="M30 120 Q100 30 170 120 Q100 150 30 120Z" fill="' + baseC + '" stroke="#12294a" stroke-width="3"/></g>';
+      if (coatC) g += '<path d="M48 116 Q100 58 152 116 Q100 134 48 116Z" fill="' + coatC + '"/>';
+    }
+    var k = 0, seed = 0; Object.keys(m.tops).forEach(function(t){ seed += 1.3; spots(m.tops[t], m.kind, seed).forEach(function(p){ g += topSVG(t, p[0], p[1], k++); }); });
+    el.innerHTML = '<svg viewBox="0 0 200 200">' + g + '</svg>'; }
+  /* ---------- the order ticket ---------- */
+  function ticket(){ var t = $('ticket'); if (!order){ t.hidden = true; return; } var d = DISH[order.kind];
+    var h = '<h3><span>' + d.name + '</span><span>#' + (inDay + 1) + '</span></h3>';
+    h += '<div class="ln"><span>Base</span><b>' + d.base.filter(function(x){ return x[0] === order.base; })[0][1] + '</b></div>';
+    h += '<div class="ln"><span>' + d.coatLabel + '</span><b>' + d.coat.filter(function(x){ return x[0] === order.coat; })[0][1] + '</b></div>';
+    h += '<div class="ln"><span>Bake</span><b>Perfect</b></div>';
+    Object.keys(order.tops).forEach(function(tp){ h += '<div class="ln"><span class="tp">' + d.tops.filter(function(x){ return x[0] === tp; })[0][1] + '</span><b>x' + order.tops[tp] + '</b></div>'; });
+    t.innerHTML = h; t.hidden = false; }
+  /* ---------- stations ---------- */
+  var cur = 'order';
+  function go(s){ cur = s; [].forEach.call(document.querySelectorAll('.station'), function(x){ x.classList.toggle('on', x.getAttribute('data-s') === s); });
+    [].forEach.call(document.querySelectorAll('.tab'), function(x){ x.classList.toggle('on', x.getAttribute('data-s') === s); });
+    $('ticket').classList.toggle('min', s === 'order');
+    if (made){ if (s === 'prep') prepUI(); if (s === 'oven') draw(made, $('o-dish')); if (s === 'top') topUI(); if (s === 'serve') draw(made, $('s-dish')); } }
+  $('tabs').addEventListener('click', function(e){ var b = e.target.closest('.tab'); if (!b) return; if (!made && b.getAttribute('data-s') !== 'order') return; go(b.getAttribute('data-s')); beep(500, .05); });
+  function prepUI(){ var d = DISH[made.kind]; $('p-h').textContent = 'Prep the ' + d.name.toLowerCase(); draw(made, $('p-dish'));
+    var h = ''; d.base.forEach(function(b){ h += '<button class="ch' + (made.base === b[0] ? ' on' : '') + '" data-b="' + b[0] + '"><span class="sw" style="background:' + b[2] + '"></span>' + b[1] + '</button>'; });
+    d.coat.forEach(function(c){ h += '<button class="ch' + (made.coat === c[0] ? ' on' : '') + '" data-c="' + c[0] + '"><span class="sw" style="background:' + (c[2] === 'transparent' ? 'repeating-linear-gradient(45deg,#fff 0 4px,#ddd 4px 8px)' : c[2]) + '"></span>' + c[1] + '</button>'; });
+    $('p-ch').innerHTML = h; }
+  $('p-ch').addEventListener('click', function(e){ var b = e.target.closest('.ch'); if (!b) return; if (b.dataset.b) made.base = b.dataset.b; if (b.dataset.c) made.coat = b.dataset.c; beep(660, .05); prepUI(); });
+  $('p-done').onclick = function(){ if (!made.base || !made.coat){ flash('Pick a base and a ' + DISH[made.kind].coatLabel.toLowerCase() + ' first!', '#c4472f'); return; } go('oven'); };
+  /* oven: a needle runs across; stop it in the green */
+  var ovenT = 0, pos = 0;
+  $('o-go').onclick = function(){ if (made.bake){ flash('Already baked!', '#c4472f'); return; } $('o-go').disabled = true; $('o-stop').disabled = false; pos = 0; var sp = .35 + day * .04, t0 = performance.now();
+    (function f(t){ pos = ((t - t0) / 1000) * sp; $('needle').style.left = Math.min(100, pos * 100) + '%'; if (pos >= 1){ stopOven(); return; } ovenT = requestAnimationFrame(f); })(t0); beep(220, .2, 'sawtooth'); };
+  function stopOven(){ cancelAnimationFrame(ovenT); $('o-stop').disabled = true; $('o-go').disabled = false; var p = Math.min(1, pos);
+    made.bake = p < .4 ? 'raw' : p > .82 ? 'burnt' : 'perfect'; var mid = .64; made.bakeScore = p < .4 || p > .82 ? 20 : Math.round(100 - Math.abs(p - mid) / .18 * 35);
+    draw(made, $('o-dish')); flash(made.bake === 'perfect' ? (made.bakeScore > 90 ? 'PERFECT!' : 'Nice!') : made.bake === 'raw' ? 'Too raw!' : 'Burnt!', made.bake === 'perfect' ? '#2e7d4a' : '#c4472f'); beep(made.bake === 'perfect' ? 880 : 180, .2);
+    setTimeout(function(){ if (cur === 'oven') go('top'); }, 900); }
+  $('o-stop').onclick = stopOven;
+  function topUI(){ var d = DISH[made.kind]; $('t-h').textContent = 'Add the toppings'; draw(made, $('t-dish'));
+    $('t-ch').innerHTML = d.tops.map(function(t){ return '<button class="ch" data-t="' + t[0] + '"><svg viewBox="-12 -12 24 24" width="40" height="40">' + topSVG(t[0], 0, 0, 1) + '</svg>' + t[1] + (made.tops[t[0]] ? ' (' + made.tops[t[0]] + ')' : '') + '</button>'; }).join(''); }
+  $('t-ch').addEventListener('click', function(e){ var b = e.target.closest('.ch'); if (!b) return; var t = b.dataset.t; made.tops[t] = Math.min(12, (made.tops[t] || 0) + 1); beep(900 + Math.random() * 300, .04); topUI(); });
+  $('t-clear').onclick = function(){ made.tops = {}; topUI(); };
+  $('t-done').onclick = function(){ if (!made.bake){ flash('Bake it first!', '#c4472f'); go('oven'); return; } go('serve'); };
+  /* ---------- customers ---------- */
+  function nextCustomer(){ if (inDay >= PER_DAY){ endDay(); return; } order = newOrder(); made = null; patience = 100; ticket(); $('ticket').hidden = true;
+    var c = $('cust'); c.querySelector('img').src = '/characters/av/' + order.face + '.png'; c.classList.add('away'); setTimeout(function(){ c.classList.remove('away'); }, 50);
+    $('bub').textContent = 'Hi! I\u2019m ' + NAMES[order.face] + '!'; $('o-h').textContent = 'A customer is here!'; $('take').disabled = false; go('order'); alertTab('order'); beep(1200, .08); setTimeout(function(){ beep(1500, .1); }, 90); }
+  $('take').onclick = function(){ if (!order || made) return; made = fresh(); ticket(); $('bub').textContent = 'One ' + DISH[order.kind].name.toLowerCase() + ', please!'; $('take').disabled = true; $('o-h').textContent = 'Make it just right!';
+    clearInterval(patT); patT = setInterval(function(){ patience = Math.max(0, patience - (1 + day * .15)); var p = $('pat'); p.style.width = patience + '%'; p.style.background = patience > 50 ? '#2e7d4a' : patience > 25 ? '#e0b04a' : '#c4472f'; }, 1000);
+    setTimeout(function(){ go('prep'); }, 600); };
+  function alertTab(s){ [].forEach.call(document.querySelectorAll('.tab'), function(x){ x.classList.toggle('alert', x.getAttribute('data-s') === s && cur !== s); }); }
+  $('serve').onclick = function(){ if (!made || !made.bake) return; clearInterval(patT);
+    var s1 = (made.base === order.base ? 50 : 0) + (made.coat === order.coat ? 50 : 0);
+    var s2 = made.bakeScore;
+    var want = order.tops, keys = {}; Object.keys(want).concat(Object.keys(made.tops)).forEach(function(k){ keys[k] = 1; }); var miss = 0, tot = 0;
+    Object.keys(keys).forEach(function(k){ var w = want[k] || 0, h = made.tops[k] || 0; miss += Math.abs(w - h); tot += Math.max(w, h); });
+    var s3 = tot ? Math.max(0, Math.round(100 - miss / tot * 100)) : 100, s4 = Math.round(patience);
+    var total = Math.round(s1 * .3 + s2 * .25 + s3 * .3 + s4 * .15), tip = Math.round(total / 10 + (total > 90 ? 5 : 0)), stars = total >= 90 ? 3 : total >= 70 ? 2 : total >= 45 ? 1 : 0;
+    dayTips += tip; dayStars.push(total); coins += tip; try { localStorage.setItem('ng_kit_coins', coins); } catch(e){} $('coins').textContent = coins + ' coins';
+    var face = total >= 90 ? 'This is AMAZING!' : total >= 70 ? 'Yum, thank you!' : total >= 45 ? 'It\u2019s okay...' : 'Hmm, this isn\u2019t what I ordered.';
+    $('resc').innerHTML = '<h2>' + (total >= 90 ? 'Perfect order!' : total >= 70 ? 'Great job!' : total >= 45 ? 'Not bad' : 'Oops') + '</h2><p style="margin:0;font-weight:800">' + NAMES[order.face] + ': \u201c' + face + '\u201d</p><div class="stars">' + '\u2605\u2605\u2605'.slice(0, stars) + '<span style="opacity:.25">' + '\u2605\u2605\u2605'.slice(stars) + '</span></div>' +
+      '<div class="sc"><span>Prep</span><span>' + s1 + '%</span><span>Bake</span><span>' + s2 + '%</span><span>Toppings</span><span>' + s3 + '%</span><span>Speed</span><span>' + s4 + '%</span></div><p style="font-weight:900;font-size:1.2rem;margin:6px 0 14px">+' + tip + ' coins tip</p><button class="btn" id="next">' + (inDay + 1 >= PER_DAY ? 'END OF DAY' : 'NEXT CUSTOMER') + '</button>';
+    $('res').classList.add('on'); [523, 659, 784].forEach(function(f, i){ setTimeout(function(){ beep(total >= 70 ? f : f / 2, .15, 'triangle'); }, i * 110); });
+    $('next').onclick = function(){ $('res').classList.remove('on'); inDay++; order = null; made = null; $('ticket').hidden = true; $('cust').classList.add('away'); setTimeout(nextCustomer, 700); }; };
+  function endDay(){ var avg = Math.round(dayStars.reduce(function(a, b){ return a + b; }, 0) / Math.max(1, dayStars.length)), sc = Math.round(dayTips * 10 + avg * 2);
+    if (sc > best){ best = sc; try { localStorage.setItem('ng_kitchen_best', String(best)); } catch(e){} }
+    $('resc').innerHTML = '<h2>Day ' + day + ' is done!</h2><div class="sc"><span>Customers</span><span>' + PER_DAY + '</span><span>Average</span><span>' + avg + '%</span><span>Tips</span><span>' + dayTips + ' coins</span><span>Day score</span><span>' + sc + '</span><span>Best</span><span>' + best + '</span></div><p style="font-weight:700">Tomorrow: more dishes on the menu, and hungrier customers!</p><button class="btn" id="nd">START DAY ' + (day + 1) + '</button>';
+    $('res').classList.add('on'); try { parent.postMessage({ ng: 'score', game: 'kitchen', score: sc }, location.origin); } catch(e){}
+    $('nd').onclick = function(){ $('res').classList.remove('on'); day++; inDay = 0; dayTips = 0; dayStars = []; $('day').textContent = 'Day ' + day; nextCustomer(); }; }
+  /* ---------- little helpers ---------- */
+  var A = null; function beep(f, d, type){ try { A = A || new (window.AudioContext || window.webkitAudioContext)(); var o = A.createOscillator(), g = A.createGain(), t = A.currentTime; o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d); } catch(e){} }
+  function flash(t, c){ var p = document.createElement('div'); p.className = 'pop'; p.style.color = c || '#2e7d4a'; p.textContent = t; $('stage').appendChild(p); setTimeout(function(){ p.remove(); }, 1000); }
+  $('coins').textContent = coins + ' coins';
+  $('start').onclick = function(){ $('title').remove(); nextCustomer(); };
+})();
+</script>
+<script src="/freeze.js" defer></script>
+</body></html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><script src="/member-gate.js" data-game="maze"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Matzah Maze</title><link rel="icon" href="/icon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@700;800;900&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#071226;overflow:hidden;font-family:Figtree,system-ui,sans-serif;color:#f5e4cc;user-select:none;-webkit-user-select:none;touch-action:none}
+#hud{position:fixed;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px;font:400 1.1rem "Lilita One",sans-serif;letter-spacing:.05em;z-index:2}
+#hud span{background:rgba(245,228,204,.1);border:1.5px solid rgba(245,228,204,.25);border-radius:999px;padding:4px 12px}
+canvas{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);image-rendering:auto}
+#ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(7,18,38,.82);z-index:5;text-align:center;padding:20px}
+#ov[hidden]{display:none}
+#ov h1{margin:0;font:400 clamp(2.4rem,9vw,4.4rem)/1 "Lilita One",sans-serif;color:#e0b04a;text-shadow:0 5px 0 #000}
+#ov p{max-width:440px;margin:12px auto 18px;font-weight:700;line-height:1.45}
+#ov button{appearance:none;border:3px solid #12294a;border-bottom-width:7px;border-radius:14px;background:#e0b04a;color:#12294a;font:400 1.2rem "Lilita One",sans-serif;letter-spacing:.05em;padding:12px 24px;cursor:pointer}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-weight:800;font-size:.9rem;margin-bottom:16px}
+</style></head><body>
+<div id="hud"><span id="sc">SCORE 0</span><span id="lv">LEVEL 1</span><span id="lf">LIVES 3</span></div>
+<canvas id="c"></canvas>
+<div id="ov"><div><h1>MATZAH MAZE</h1><p>Pesach is coming! Gobble up every crumb of matzah, and run from the chametz. Grab a candle and the chametz runs scared, so chase it out!</p><div class="legend"><span>Arrows / WASD / swipe to move</span><span>Candle = chase the chametz</span></div><button id="go">PLAY</button></div></div>
+<script>
+(function(){
+  var MAP = [
+    "###################",
+    "#........#........#",
+    "#O##.###.#.###.##O#",
+    "#.................#",
+    "#.##.#.#####.#.##.#",
+    "#....#...#...#....#",
+    "####.### # ###.####",
+    "   #.#       #.#   ",
+    "####.# ##-## #.####",
+    "    .  #   #  .    ",
+    "####.# ##### #.####",
+    "   #.#       #.#   ",
+    "####.# ##### #.####",
+    "#........#........#",
+    "#.##.###.#.###.##.#",
+    "#O.#.....P.....#.O#",
+    "##.#.#.#####.#.#.##",
+    "#....#...#...#....#",
+    "#.######.#.######.#",
+    "#.................#",
+    "###################"];
+  var W = MAP[0].length, H = MAP.length, T = 28;
+  var cv = document.getElementById('c'), cx = cv.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1);
+  function fit(){ var s = Math.min(innerWidth / (W * T), (innerHeight - 60) / (H * T)); cv.style.width = (W * T * s) + 'px'; cv.style.height = (H * T * s) + 'px'; cv.width = W * T * DPR; cv.height = H * T * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  addEventListener('resize', fit); fit();
+  var grid, dots, pl, ghosts, score = 0, lives = 3, level = 1, power = 0, run = false, dir = { x: 0, y: 0 }, want = { x: 0, y: 0 }, best = +(localStorage.getItem('ng_maze_best') || 0), last = 0, deathT = 0, frame = 0;
+  function wall(x, y){ if (y === 9 && (x < 0 || x >= W)) return false; if (x < 0 || y < 0 || x >= W || y >= H) return true; return grid[y][x] === '#' || grid[y][x] === '-'; }
+  function reset(full){ grid = MAP.map(function(r){ return r.split(''); }); if (full){ dots = 0; grid.forEach(function(r){ r.forEach(function(c){ if (c === '.' || c === 'O') dots++; }); }); }
+    var p; MAP.forEach(function(r, y){ var i = r.indexOf('P'); if (i > -1) p = { x: i, y: y }; });
+    pl = { x: p.x, y: p.y, px: p.x, py: p.y, t: 1, mouth: 0 }; dir = { x: 0, y: 0 }; want = { x: 0, y: 0 };
+    var cols = ['#c9984f', '#e0a060', '#b07a3a', '#d9b070'], homes = [[9, 9], [8, 9], [10, 9], [9, 7]];
+    ghosts = homes.map(function(h, i){ return { x: h[0], y: h[1], px: h[0], py: h[1], t: 1, dir: { x: 0, y: -1 }, col: cols[i], out: i * 3 + 1, scared: 0, eaten: false }; }); power = 0; }
+  var keptDots = null;
+  function startLevel(){ reset(true); keptDots = grid.map(function(r){ return r.slice(); }); }
+  function pickDir(g){ var home = g.y >= 8 && g.y <= 9 && g.x >= 8 && g.x <= 10; if (home && !g.eaten) return g.x !== 9 ? { x: g.x < 9 ? 1 : -1, y: 0 } : { x: 0, y: -1 };
+    var opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(function(d){ return !wallG(g.x + d[0], g.y + d[1]) && !(d[0] === -g.dir.x && d[1] === -g.dir.y) && !(!g.eaten && grid[g.y + d[1]] && grid[g.y + d[1]][g.x + d[0]] === '-' && d[1] > 0); });
+    if (!opts.length) return { x: -g.dir.x, y: -g.dir.y };
+    var tx = pl.x, ty = pl.y; if (g.scared > 0){ tx = g.x * 2 - pl.x; ty = g.y * 2 - pl.y; } if (g.eaten){ tx = 9; ty = 9; }
+    if (Math.random() < .18 && !g.eaten) { var o = opts[Math.floor(Math.random() * opts.length)]; return { x: o[0], y: o[1] }; }
+    opts.sort(function(a, b){ return Math.hypot(g.x + a[0] - tx, g.y + a[1] - ty) - Math.hypot(g.x + b[0] - tx, g.y + b[1] - ty); }); return { x: opts[0][0], y: opts[0][1] }; }
+  function wallG(x, y){ if (y >= 0 && y < H && x >= 0 && x < W && grid[y][x] === '-') return false; return wall(x, y); }
+  function wrap(o){ if (o.x < 0) o.x = W - 1; if (o.x >= W) o.x = 0; }
+  function step(dt){
+    if (deathT){ deathT -= dt; if (deathT <= 0){ deathT = 0; if (lives <= 0){ over(); return; } var g2 = grid; reset(false); grid = g2; } return; }
+    var spP = 7.2 + level * .3, spG = 5.6 + level * .45;
+    pl.t += dt * spP; if (pl.t >= 1){ pl.t = 0; pl.px = pl.x; pl.py = pl.y;
+      if (!wall(pl.x + want.x, pl.y + want.y)) dir = { x: want.x, y: want.y };
+      if (!wall(pl.x + dir.x, pl.y + dir.y)){ pl.x += dir.x; pl.y += dir.y; wrap(pl); } else { pl.t = 1; }
+      var c = grid[pl.y][pl.x]; if (c === '.' || c === 'O'){ grid[pl.y][pl.x] = ' '; dots--; score += c === 'O' ? 50 : 10; snd(c === 'O' ? 300 : 700 + (score % 3) * 80, .04);
+        if (c === 'O'){ power = 7 - Math.min(4, level * .5); ghosts.forEach(function(g){ if (!g.eaten) g.scared = power; }); snd(200, .4, 'sawtooth'); } }
+      if (dots <= 0){ level++; snd(880, .3, 'triangle'); startLevel(); return; } }
+    if (power > 0) power -= dt;
+    ghosts.forEach(function(g){ if (g.out > 0){ g.out -= dt; return; } if (g.scared > 0) g.scared -= dt;
+      var sp = g.eaten ? spG * 2.2 : g.scared > 0 ? spG * .55 : spG;
+      g.t += dt * sp; if (g.t >= 1){ g.t = 0; g.px = g.x; g.py = g.y; if (g.eaten && g.x === 9 && g.y === 9){ g.eaten = false; g.scared = 0; } g.dir = pickDir(g); g.x += g.dir.x; g.y += g.dir.y; wrap(g); }
+      var gx = g.px + (g.x - g.px) * g.t, gy = g.py + (g.y - g.py) * g.t, px = pl.px + (pl.x - pl.px) * pl.t, py = pl.py + (pl.y - pl.py) * pl.t;
+      if (!g.eaten && Math.hypot(gx - px, gy - py) < .6){ if (g.scared > 0){ g.eaten = true; g.scared = 0; score += 200; snd(1000, .2, 'triangle'); }
+        else { lives--; deathT = 1.4; snd(120, .8, 'sawtooth'); } } });
+    document.getElementById('sc').textContent = 'SCORE ' + score; document.getElementById('lv').textContent = 'LEVEL ' + level; document.getElementById('lf').textContent = 'LIVES ' + lives; }
+  function matzah(x, y, s){ cx.save(); cx.translate(x, y); cx.fillStyle = '#e9c98a'; cx.strokeStyle = '#a8743a'; cx.lineWidth = 1; cx.beginPath(); cx.rect(-s / 2, -s / 2, s, s); cx.fill(); cx.stroke();
+    cx.fillStyle = '#b8873f'; for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++){ cx.beginPath(); cx.arc(-s / 3 + i * s / 3, -s / 3 + j * s / 3, s / 14, 0, 6.3); cx.fill(); } cx.restore(); }
+  function drawP(x, y, ang){ var m = .25 + .2 * Math.abs(Math.sin(frame * .25)); cx.save(); cx.translate(x, y); cx.rotate(ang);
+    cx.fillStyle = '#f5e4cc'; cx.beginPath(); cx.moveTo(0, 0); cx.arc(0, 0, T * .42, m, Math.PI * 2 - m); cx.closePath(); cx.fill(); cx.strokeStyle = '#12294a'; cx.lineWidth = 2; cx.stroke();
+    cx.fillStyle = '#12294a'; cx.beginPath(); cx.arc(T * .06, -T * .2, T * .06, 0, 6.3); cx.fill();
+    cx.fillStyle = '#12294a'; cx.beginPath(); cx.ellipse(-T * .05, -T * .34, T * .22, T * .1, 0, Math.PI, 0); cx.fill(); cx.restore(); }
+  function drawG(g){ var x = (g.px + (g.x - g.px) * g.t) * T + T / 2, y = (g.py + (g.y - g.py) * g.t) * T + T / 2, s = T * .86;
+    if (Math.abs(g.x - g.px) > 1) { x = g.x * T + T / 2; }
+    cx.save(); cx.translate(x, y + Math.sin(frame * .2 + g.col.length) * 1.5);
+    if (g.eaten){ cx.fillStyle = '#fff'; [-6, 6].forEach(function(d){ cx.beginPath(); cx.arc(d, -2, 4, 0, 6.3); cx.fill(); }); cx.restore(); return; }
+    var sc = g.scared > 0, blink = sc && g.scared < 1.5 && Math.floor(frame / 6) % 2;
+    cx.fillStyle = sc ? (blink ? '#f5e4cc' : '#3b5aa0') : g.col; cx.strokeStyle = '#3a2010'; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(-s / 2, s / 2); cx.lineTo(-s / 2, -s / 8); cx.quadraticCurveTo(-s / 2, -s / 2, 0, -s / 2); cx.quadraticCurveTo(s / 2, -s / 2, s / 2, -s / 8); cx.lineTo(s / 2, s / 2);
+    for (var i = 0; i < 4; i++){ cx.lineTo(s / 2 - (i + .5) * s / 4, s / 2 - 5); cx.lineTo(s / 2 - (i + 1) * s / 4, s / 2); } cx.closePath(); cx.fill(); cx.stroke();
+    if (!sc){ cx.strokeStyle = 'rgba(58,32,16,.5)'; cx.lineWidth = 1.5; for (var k = -1; k <= 1; k++){ cx.beginPath(); cx.moveTo(k * 6 - 3, -s / 2 + 4); cx.lineTo(k * 6 + 3, -s / 2 + 9); cx.stroke(); } }
+    cx.fillStyle = '#fff'; [-5, 5].forEach(function(d){ cx.beginPath(); cx.arc(d, -1, 4, 0, 6.3); cx.fill(); });
+    cx.fillStyle = sc ? '#fff' : '#12294a'; [-5, 5].forEach(function(d){ cx.beginPath(); cx.arc(d + (g.dir.x * 1.5), -1 + g.dir.y * 1.5, 2, 0, 6.3); cx.fill(); });
+    if (sc){ cx.strokeStyle = '#fff'; cx.beginPath(); cx.moveTo(-6, 7); for (var z = 0; z < 4; z++) cx.lineTo(-6 + z * 4 + 2, z % 2 ? 7 : 4); cx.stroke(); }
+    cx.restore(); }
+  function render(){ cx.fillStyle = '#071226'; cx.fillRect(0, 0, W * T, H * T);
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++){ var c = grid[y][x];
+      if (c === '#'){ cx.fillStyle = '#12294a'; cx.fillRect(x * T + 1, y * T + 1, T - 2, T - 2); cx.strokeStyle = '#e0b04a'; cx.lineWidth = 1.5; cx.strokeRect(x * T + 3, y * T + 3, T - 6, T - 6); }
+      else if (c === '-'){ cx.fillStyle = '#e0b04a'; cx.fillRect(x * T, y * T + T / 2 - 2, T, 4); }
+      else if (c === '.') matzah(x * T + T / 2, y * T + T / 2, T * .26);
+      else if (c === 'O'){ var fl = 1 + Math.sin(frame * .3) * .15; cx.fillStyle = '#f5e4cc'; cx.fillRect(x * T + T / 2 - 3, y * T + T / 2 - 2, 6, 12); cx.fillStyle = '#ffb52e'; cx.beginPath(); cx.ellipse(x * T + T / 2, y * T + T / 2 - 6, 4 * fl, 7 * fl, 0, 0, 6.3); cx.fill(); cx.fillStyle = 'rgba(255,200,80,.25)'; cx.beginPath(); cx.arc(x * T + T / 2, y * T + T / 2 - 4, 12, 0, 6.3); cx.fill(); } }
+    ghosts.forEach(drawG);
+    var px = (pl.px + (pl.x - pl.px) * pl.t) * T + T / 2, py = (pl.py + (pl.y - pl.py) * pl.t) * T + T / 2; if (Math.abs(pl.x - pl.px) > 1) px = pl.x * T + T / 2;
+    var ang = dir.x > 0 ? 0 : dir.x < 0 ? Math.PI : dir.y > 0 ? Math.PI / 2 : dir.y < 0 ? -Math.PI / 2 : 0;
+    if (deathT){ cx.globalAlpha = Math.max(0, deathT / 1.4); drawP(px, py, frame * .3); cx.globalAlpha = 1; } else drawP(px, py, ang);
+    if (power > 0){ cx.fillStyle = 'rgba(255,200,80,.08)'; cx.fillRect(0, 0, W * T, H * T); } }
+  function loop(t){ var dt = Math.min(.05, (t - last) / 1000 || 0); last = t; frame++; if (run) step(dt); render(); requestAnimationFrame(loop); }
+  function over(){ run = false; if (score > best){ best = score; try { localStorage.setItem('ng_maze_best', String(best)); } catch(e){} }
+    try { parent.postMessage({ ng: 'score', game: 'maze', score: score }, location.origin); } catch(e){}
+    var o = document.getElementById('ov'); o.querySelector('h1').textContent = 'GAME OVER'; o.querySelector('p').textContent = 'Score: ' + score + '. Best: ' + best + '. You reached level ' + level + '.'; o.querySelector('.legend').hidden = true; o.querySelector('button').textContent = 'PLAY AGAIN'; o.hidden = false; }
+  document.getElementById('go').onclick = function(){ score = 0; lives = 3; level = 1; startLevel(); document.getElementById('ov').hidden = true; run = true; };
+  var K = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
+  addEventListener('keydown', function(e){ var k = K[e.key]; if (k){ e.preventDefault(); want = { x: k[0], y: k[1] }; } });
+  var sx = 0, sy = 0; addEventListener('pointerdown', function(e){ sx = e.clientX; sy = e.clientY; });
+  addEventListener('pointerup', function(e){ var dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; want = Math.abs(dx) > Math.abs(dy) ? { x: dx > 0 ? 1 : -1, y: 0 } : { x: 0, y: dy > 0 ? 1 : -1 }; });
+  var A = null; function snd(f, d, type){ try { A = A || new (window.AudioContext || window.webkitAudioContext)(); var o = A.createOscillator(), g = A.createGain(), t = A.currentTime; o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(.035, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d); } catch(e){} }
+  startLevel(); requestAnimationFrame(loop);
+})();
+</script>
+<script src="/freeze.js" defer></script>
+</body></html>
