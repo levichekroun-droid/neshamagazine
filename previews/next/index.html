@@ -17969,7 +17969,7 @@ body:not(.focus) #hours{display:none}
 @keyframes bcFlash{50%{filter:brightness(1.35)}}
 html.ng-bc-wall body{overflow:hidden}
 </style>
-<div id="ng-bc" role="alertdialog" aria-live="assertive"><div class="bar"><p class="k">EMERGENCY BROADCAST</p><p class="t" id="ng-bc-t">Message from NeshamaGazine</p><p class="s" id="ng-bc-s">Listen to this message.</p><button type="button" class="tap" id="ng-bc-tap" hidden>Tap to hear the message</button><div class="mic" id="ng-bc-mic" hidden><span>●</span><span id="ng-bc-mict">NeshamaGazine is talking to you</span></div></div></div>
+<div id="ng-bc" role="alertdialog" aria-live="assertive"><div class="bar"><p class="k">NESHAMAGAZINE POLICE DEPARTMENT</p><p class="t" id="ng-bc-t">Emergency broadcast</p><p class="s" id="ng-bc-s">Listen to this message.</p><button type="button" class="tap" id="ng-bc-tap" hidden>Tap to hear the message</button><div class="mic" id="ng-bc-mic" hidden><span>●</span><span id="ng-bc-mict">NeshamaGazine is talking to you</span></div></div></div>
 <div id="ng-bcdesk" data-state="off" role="dialog" aria-modal="true" aria-label="Emergency broadcast"><div class="box">
   <div class="hd"><h2>Emergency broadcast</h2><button type="button" class="x" id="bc-x" aria-label="Close">✕</button></div>
   <p class="tip">Pick who. They get a loud siren and a big sign that they can't close. Then play a message out loud, or talk to them live.</p>
@@ -18045,10 +18045,10 @@ html.ng-bc-wall body{overflow:hidden}
   function show(b){
     var box = $('ng-bc'), first = !cur || cur.id !== b.id; cur = b;
     box.classList.add('on'); box.classList.toggle('wall', !!b.wall); document.documentElement.classList.toggle('ng-bc-wall', !!b.wall);
-    if (first){ lastSay = 0; $('ng-bc-t').textContent = 'Message from NeshamaGazine'; $('ng-bc-s').textContent = 'Listen to this message.'; startPeer(b.id); }
-    if (b.sayN && b.sayN !== lastSay && b.say){ lastSay = b.sayN; $('ng-bc-t').textContent = b.say; $('ng-bc-s').textContent = 'This message is from NeshamaGazine.';
+    if (first){ lastSay = 0; $('ng-bc-t').textContent = 'Emergency broadcast'; $('ng-bc-s').textContent = 'Listen to this message.'; startPeer(b.id); }
+    if (b.sayN && b.sayN !== lastSay && b.say){ lastSay = b.sayN; $('ng-bc-t').textContent = b.say; $('ng-bc-s').textContent = 'From the NeshamaGazine Police Department.';
       try { if (window.NG_SFX) NG_SFX('login', { force: true }); } catch(e){}
-      speak('Attention. This is NeshamaGazine. ' + b.say + ' ... I repeat. ' + b.say); }
+      speak('Attention. This is the NeshamaGazine Police Department. ' + b.say + ' ... I repeat. ' + b.say); }
     if (!b.siren) sirenOff(); else if (!speaking) sirenOn();
     try { document.dispatchEvent(new CustomEvent('ng:bc', { detail: b })); } catch(e){}
     if (navigator.vibrate && first) try { navigator.vibrate([400, 200, 400, 200, 400]); } catch(e){}
@@ -18081,7 +18081,7 @@ html.ng-bc-wall body{overflow:hidden}
   function endVCall(){ pendCall = null; if (vCall){ try { vCall.close(); } catch(e){} } vCall = null; if (vMic){ vMic.getTracks().forEach(function(t){ t.stop(); }); vMic = null; } if (vAudio){ vAudio.srcObject = null; } var m = $('ng-bc-mic'); if (m) m.hidden = true; }
   function unlock(){ unlocked = true; $('ng-bc-tap').hidden = true; if (vAudio && vAudio.paused) vAudio.play().catch(function(){});
     if (pendCall){ var pc = pendCall; pendCall = null; answerCall(pc, true); return; }
-    if (cur){ var t = pendingSay || (cur.say ? 'Message from NeshamaGazine. ' + cur.say : ''); pendingSay = '';
+    if (cur){ var t = pendingSay || (cur.say ? 'This is the NeshamaGazine Police Department. ' + cur.say : ''); pendingSay = '';
       if (t){ try { speechSynthesis.cancel(); } catch(e){} speaking = true; sirenOff(); radio('in'); var u = new SpeechSynthesisUtterance(t); u.rate = .86; u.pitch = .45; u.lang = 'en-US'; var v = voice(); if (v){ u.voice = v; u.lang = v.lang; } u.onend = u.onerror = function(){ speaking = false; setTimeout(sirenOn, 1200); }; speechSynthesis.speak(u); }
       else sirenOn(); } }
   $('ng-bc-tap').addEventListener('click', unlock);
@@ -18266,7 +18266,7 @@ html.ng-bc-wall body{overflow:hidden}
         .then(function(r){ ts.textContent = r.ok ? 'Sent to NeshamaGazine.' : 'That did not send.'; }, function(){ ts.textContent = 'That did not send.'; });
     }, function(t){ ts.textContent = t; if (/Talking/.test(t) && window.NG_BC_SIREN) NG_BC_SIREN.off(); });
     function playNow(clip){ if (window.NG_BC_SIREN) NG_BC_SIREN.off(); try { speechSynthesis.cancel(); } catch(e){}
-      ts.textContent = 'NeshamaGazine is talking…';
+      ts.textContent = 'The NeshamaGazine Police Department is talking…';
       playing = playRadio(clip, function(ok){ playing = null; if (!ok){ queued = clip; ts.textContent = 'Tap anywhere to hear NeshamaGazine.'; return; } ts.textContent = cur && cur.to !== '*' ? 'Hold the button to answer.' : ''; if (window.NG_BC_SIREN) NG_BC_SIREN.on(); }); }
     document.addEventListener('pointerdown', function(e){ if (queued && !e.target.closest('#ng-bc-wt')){ var q = queued; queued = null; playNow(q); } }, true);
     document.addEventListener('ng:bc', function(e){ var b = e.detail;
