@@ -39,7 +39,7 @@ dialog .btn{background:var(--n);color:var(--b)}
 <dialog id="buy"><h3 id="b-t"></h3><p id="b-p"></p><form method="dialog" id="b-f"><input id="b-em" type="email" placeholder="Your email (we send you the link)" required><button class="btn" type="submit" id="b-go">Go to checkout</button></form><p class="msg" id="b-m"></p></dialog>
 <script>
 (function(){
-  var API = 'https://neshamagazine-api.levichekroun.workers.dev', $ = function(i){ return document.getElementById(i); }, vids = [], R = 299, BY = 499;
+  var API = 'https://neshamagazine-api.levichekroun.workers.dev', $ = function(i){ return document.getElementById(i); }, vids = [], R = 999, BY = 2499;
   function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
   function passes(){ try { return JSON.parse(localStorage.getItem('ng_tv') || '{}'); } catch(e){ return {}; } }
   function keep(id, pass, until){ var p = passes(); p[id] = { pass: pass, until: until }; try { localStorage.setItem('ng_tv', JSON.stringify(p)); } catch(e){} }

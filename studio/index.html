@@ -36,7 +36,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--n)}
 
   <section class="card" id="s-in">
     <form id="f-email"><label for="em">Your email</label><input id="em" type="email" autocomplete="email" required><button class="btn" type="submit">Send me a code</button></form>
-    <form id="f-code" hidden><label for="cd">The code we emailed you</label><input id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required><button class="btn" type="submit">Sign in</button></form>
+    <form id="f-code" hidden><label for="cd">Your team code (or the one we emailed you)</label><input id="cd" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required><button class="btn" type="submit">Sign in</button></form>
     <p class="msg" id="m-in"></p>
   </section>
 
@@ -64,7 +64,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--n)}
   function post(p, b){ return fetch(API + p, { method:'POST', headers:{ 'content-type':'application/json', authorization:'Bearer ' + tk }, body: JSON.stringify(b) }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ j.status = r.status; return j; }); }); }
   function show(){ $('s-in').hidden = !!tk; $('s-desk').hidden = !tk; $('out').hidden = !tk; if (tk) load(); }
   $('f-email').addEventListener('submit', function(e){ e.preventDefault(); email = $('em').value.trim().toLowerCase(); $('m-in').textContent = 'Sending…';
-    post('/team/code/send', { email: email }).then(function(j){ if (j.ok){ $('f-email').hidden = true; $('f-code').hidden = false; $('m-in').textContent = 'Check your email for the code.'; $('cd').focus(); }
+    post('/team/code/send', { email: email }).then(function(j){ if (j.ok){ $('f-email').hidden = true; $('f-code').hidden = false; $('m-in').textContent = 'Type your team code, or the one in your email.'; $('cd').focus(); }
       else $('m-in').textContent = j.why === 'not on the team' ? 'That email is not on the NeshamaGazine team. Ask Levi to add you.' : j.why === 'too many' ? 'Too many tries. Wait an hour.' : 'That did not work. Try again.'; })
       .catch(function(){ $('m-in').textContent = 'Could not connect. Try again.'; }); });
   $('f-code').addEventListener('submit', function(e){ e.preventDefault(); $('m-in').textContent = 'Checking…';

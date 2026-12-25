@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798156409';
+window.NG_BUILD = '1798156961';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -3359,6 +3359,17 @@ html.ng-own #own-tab:hover .ot-key{transform:rotate(90deg)}
 html.ng-own #own-tab:hover .ot-glow{opacity:1}
 #own-tab .ot-tx{position:absolute;right:calc(100% + 14px);top:50%;transform:translate(8px,-50%);opacity:0;pointer-events:none;white-space:nowrap;background:#12294a;color:#f5e4cc;font:800 12px/1 "Figtree",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:9px 13px;border-radius:999px;transition:opacity .2s,transform .2s}
 html.ng-own #own-tab:hover .ot-tx,html.ng-own #own-tab:focus-visible .ot-tx{opacity:1;transform:translate(0,-50%)}
+#own-tab .ot-k{opacity:0;transform:translateX(26px);transform-origin:13px 15px}
+#own-tab.turn .ot-k{animation:otKey .9s cubic-bezier(.3,1.2,.4,1) forwards}
+#own-tab.turn .ot-key{animation:otLock .9s ease forwards}
+#own-tab.turn{animation:otPop .9s ease}
+@keyframes otKey{0%{opacity:0;transform:translateX(26px)}35%{opacity:1;transform:translateX(0)}70%,100%{opacity:1;transform:translateX(0) rotate(90deg)}}
+@keyframes otLock{0%,55%{transform:none}80%,100%{transform:rotate(90deg)}}
+@keyframes otPop{0%,60%{transform:translateY(-50%)}80%{transform:translateY(-50%) scale(1.15)}100%{transform:translateY(-50%) scale(1)}}
+html.ng-own #own-tab:not(:hover):not(.turn){animation:otIdle 7s ease-in-out infinite}
+@keyframes otIdle{0%,84%,100%{transform:translateY(-50%) rotate(0)}88%{transform:translateY(-50%) rotate(-7deg)}92%{transform:translateY(-50%) rotate(6deg)}96%{transform:translateY(-50%) rotate(-3deg)}}
+html.ng-own #own-tab::after{content:"";position:absolute;inset:4px;border-radius:22px;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);background-size:250% 100%;background-position:120% 0;animation:otShine 7s ease-in-out infinite}
+@keyframes otShine{0%,70%{background-position:120% 0}82%,100%{background-position:-60% 0}}
 @keyframes otSpin{to{transform:rotate(360deg)}}
 html body .ng-frozen-bar{left:16px!important;right:auto!important;bottom:16px!important;border-radius:14px!important;border:2px solid #f2c230!important;padding:8px 10px!important;gap:8px!important;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 html body .ng-frozen-bar .fzb-txt{display:none}
@@ -17181,9 +17192,9 @@ img.ng-crown,.arch img.ng-crown,.tape .arch img.ng-crown,[data-g] img.ng-crown{t
   window.NG_CRANE = { go: function(src, done){ return goBelt(src, done) || go(src, done); } };
 })();
 </script>
-<button type="button" id="own-tab" aria-label="Owner's Panel" title="Owner's Panel"><span class="ot-ic"><svg viewBox="0 0 26 44" aria-hidden="true"><g class="ot-glow"><circle cx="13" cy="15" r="11" fill="#12294a" opacity=".12"/></g><g class="ot-key"><circle cx="13" cy="15" r="7" fill="#12294a"/><path d="M9.2 18.5 L16.8 18.5 L18.6 33 Q13 35.2 7.4 33 Z" fill="#12294a"/></g><circle cx="13" cy="3" r="1.3" fill="#12294a" opacity=".55"/><circle cx="13" cy="41" r="1.3" fill="#12294a" opacity=".55"/></svg></span><span class="ot-tx">Owner's Panel</span></button>
+<button type="button" id="own-tab" aria-label="Owner's Panel" title="Owner's Panel"><span class="ot-ic"><svg viewBox="0 0 26 44" aria-hidden="true"><g class="ot-glow"><circle cx="13" cy="15" r="11" fill="#12294a" opacity=".12"/></g><g class="ot-key"><circle cx="13" cy="15" r="7" fill="#12294a"/><path d="M9.2 18.5 L16.8 18.5 L18.6 33 Q13 35.2 7.4 33 Z" fill="#12294a"/></g><g class="ot-k"><circle cx="38" cy="15" r="5.5" fill="none" stroke="#c9a24a" stroke-width="2.6"/><path d="M32.5 15H14" stroke="#c9a24a" stroke-width="2.6" stroke-linecap="round"/><path d="M19 15v4M23 15v3" stroke="#c9a24a" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="13" cy="3" r="1.3" fill="#12294a" opacity=".55"/><circle cx="13" cy="41" r="1.3" fill="#12294a" opacity=".55"/></svg></span><span class="ot-tx">Owner's Panel</span></button>
 <script>(function(){ var t = document.getElementById('own-tab'), p = document.getElementById('owner-panel'); if (!t) return;
-  t.addEventListener('click', function(){ var b = document.getElementById('owner-btn'); if (b) b.click(); });
+  t.addEventListener('click', function(){ if (t.classList.contains('turn')) return; t.classList.add('turn'); setTimeout(function(){ var b = document.getElementById('owner-btn'); if (b) b.click(); t.classList.remove('turn'); }, 950); });
   if (p && window.MutationObserver) new MutationObserver(function(){ document.documentElement.classList.toggle('ng-panel-open', p.classList.contains('open')); }).observe(p, { attributes: true, attributeFilter: ['class'] }); })();</script>
 <script>/* the belt surface moves with the magazines */
 (function(){ var tapes = [].slice.call(document.querySelectorAll('.tape')); if (!tapes.length) return;
