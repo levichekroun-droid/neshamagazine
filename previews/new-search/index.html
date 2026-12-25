@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798231342';
+window.NG_BUILD = '1798231727';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -18373,10 +18373,20 @@ header nav .nav-more.has-on .nm-btn{box-shadow:inset 0 0 0 2px #12294a}
   function tick(t, f, v, d){ var a = ctx(); if (!a) return; var n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (var i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
     var s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 6; g.gain.value = v; s.connect(bp).connect(g).connect(a.destination); s.start(a.currentTime + t); }
   function ping(t, f, v, d){ var a = ctx(); if (!a) return; var o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t; o.type = 'sine'; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.0005, t0 + d); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + d); }
+  /* one metal key hit: a few out-of-tune bell partials, like real keys */
+  function clink(t, base, v){ [1, 2.76, 5.4, 8.93].forEach(function(m, k){ ping(t, base * m * (0.98 + Math.random() * .04), v / (k + 1.3), .12 + .35 / (k + 1)); }); tick(t, base * 3, v * 3, .012); }
+  /* the key sliding into the lock: a scrape that rises */
+  function scrape(t, d){ var a = ctx(); if (!a) return; var n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (var i = 0; i < n; i++){ var p = i / n; x[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * p) * (0.5 + 0.5 * Math.abs(Math.sin(i / 90))); }
+    var s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime + t; s.buffer = b; bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(1800, t0); bp.frequency.linearRampToValueAtTime(4200, t0 + d); g.gain.value = .35; s.connect(bp).connect(g).connect(a.destination); s.start(t0); }
   function play(){
-    [0, .05, .11, .16].forEach(function(t, i){ ping(t, 2600 + i * 420, .05, .25); ping(t + .02, 3900 - i * 300, .03, .2); });   /* keys jingling on the ring */
-    [.32, .38, .47, .53, .6, .68].forEach(function(t, i){ tick(t, 3200 + (i % 2) * 900, .5, .03); });                           /* fiddling in the lock */
-    tick(.82, 900, 1.2, .08); ping(.82, 180, .18, .18); tick(.9, 2400, .6, .04);                                               /* the clunk, then the click */
+    for (var i = 0; i < 9; i++) clink(i * .045 + Math.random() * .025, 1700 + Math.random() * 1400, .07);   /* the key ring jangles */
+    clink(.48, 2100, .05); clink(.53, 2600, .04);                                                               /* settles */
+    scrape(.6, .28);                                                                                           /* key slides in */
+    [.62, .68, .74, .8, .85].forEach(function(t){ tick(t, 3600 + Math.random() * 1200, .45, .02); });          /* passing the pins */
+    [.98, 1.06, 1.17, 1.24, 1.34].forEach(function(t, i){ tick(t, 2600 + (i % 2) * 1300, .7, .03); clink(t, 2900 + (i % 2) * 500, .025); });   /* fiddling: jiggle left, right */
+    [1.46, 1.5, 1.54, 1.58].forEach(function(t){ tick(t, 2000, .55, .025); });                                  /* turning */
+    tick(1.66, 700, 1.6, .12); ping(1.66, 140, .25, .3); ping(1.68, 95, .18, .35); tick(1.76, 2500, .7, .04);   /* heavy clunk, then the bolt clicks */
+    clink(1.82, 1900, .05); clink(1.86, 2400, .04);                                                             /* keys swing on the ring */
   }
   document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('#own-tab')) play(); }, true);
 })();</script>
