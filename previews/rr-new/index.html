@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798158481';
+window.NG_BUILD = '1798222965';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -13348,6 +13348,7 @@ window.NG_BOOM = function(){
     room.hidden = false; document.body.style.overflow = 'hidden'; promo.hidden = true; stageEl.hidden = false;
     var oldF = stageEl.querySelector('.arc-frame'); if (oldF) oldF.parentNode.removeChild(oldF);
     if (game === 'go'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fr = document.createElement('iframe'); fr.className = 'arc-frame'; fr.title = 'NeshamaGazine Run'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.src = ((location.pathname.match(/^(.*?\/neshamagazine\/)/) || ['', ''])[1]) + 'neshamagazine-go/index.html'; stageEl.insertBefore(fr, stageEl.firstChild); fr.onload = function(){ try { fr.contentWindow.focus(); } catch(e){} }; return; }
+    if (game === 'crush'){ cv.style.display = 'none'; pad.classList.remove('on'); cur = null; cancelAnimationFrame(raf); var fc = document.createElement('iframe'); fc.className = 'arc-frame'; fc.title = 'NeshamaGazine Crush'; fc.setAttribute('allow', 'autoplay; fullscreen'); fc.src = '/crush/'; stageEl.insertBefore(fc, stageEl.firstChild); fc.onload = function(){ try { fc.contentWindow.focus(); } catch(e){} }; return; }
     if (game === 'robo'){ cv.style.display = 'none'; pad.classList.remove('on'); if (window.NG_RR_OPEN) NG_RR_OPEN(room.querySelector('.arc-stage')); cur = null; return; }
     cv.style.display = ''; cur = GAMES[game]; pad.innerHTML = cur.pad || ''; pad.classList.toggle('on', !!cur.pad); fit(); cur.reset(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
@@ -13857,6 +13858,7 @@ window.NG_BOOM = function(){
       '<button type="button" class="gl-tile arc-card t3" data-g="press"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">PRINTING PRESS PANIC</span><span class="gl-best" data-best="ng_pp_best"></span><span class="gl-play sm">PLAY</span></button>' +
       '<button type="button" class="gl-tile arc-card t4" data-g="spy"><canvas width="460" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">SPY MISSION</span><span class="gl-best" data-best="ng_sm_best"></span><span class="gl-play sm">PLAY</span></button>' +
       '<button type="button" class="gl-tile arc-card t5" data-g="go"><canvas width="920" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW! 3D</span><span class="gl-name">NESHAMAGAZINE RUN</span><span class="gl-best" data-best="ng_go_best"></span><span class="gl-play sm">RACE</span></button>' +
+      '<button type="button" class="gl-tile arc-card t5" data-g="crush"><canvas width="920" height="300" aria-hidden="true"></canvas><span class="gl-new">NEW!</span><span class="gl-name">NESHAMAGAZINE CRUSH</span><span class="gl-best" data-best="ng_crush_best"></span><span class="gl-play sm">PLAY</span></button>' +
     '</div>';
   room.insertBefore(promo, room.firstChild);
   promo.addEventListener('click', function(e){ if (e.target.closest('.arc-home')){ exitHub(); return; } var c = e.target.closest('.arc-card'); if (c){ tune([523, 784], 50); play(c.dataset.g); } else if (e.target.closest('.gl-lock')){ snd(200, 140, .2, .05, 'square'); var l = e.target.closest('.gl-lock'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); } });
@@ -13886,7 +13888,7 @@ window.NG_BOOM = function(){
     layer('NESHAMAGAZINE', -14, 44, '#fffaf0', BEI); layer('GAMES', 40, 50, '#f6dc8a', GOLD); lx.restore();
     var sh = (tt * 160) % 900 - 200; lx.save(); lx.globalCompositeOperation = 'source-atop'; var shg = lx.createLinearGradient(sh, 0, sh + 60, 0); shg.addColorStop(0, 'rgba(255,255,255,0)'); shg.addColorStop(.5, 'rgba(255,255,255,.55)'); shg.addColorStop(1, 'rgba(255,255,255,0)'); lx.fillStyle = shg; lx.fillRect(0, 0, 500, 115); lx.restore();
     // live game scenes on the cards
-    [].forEach.call(promo.querySelectorAll('.arc-card canvas'), function(c){ var id = c.parentNode.dataset.g, hero = id === 'robo', w = hero ? 450 : id === 'go' ? 460 : 230, h = hero ? 165 : 150, xx = canvasSize(c, w, h), D2 = mk(xx);
+    [].forEach.call(promo.querySelectorAll('.arc-card canvas'), function(c){ var id = c.parentNode.dataset.g, hero = id === 'robo', w = hero ? 450 : (id === 'go' || id === 'crush') ? 460 : 230, h = hero ? 165 : 150, xx = canvasSize(c, w, h), D2 = mk(xx);
       /* real game pictures: a slow camera move across a real moment of the game */
       /* a real recording of the game playing, looping; the picture shows until it is ready */
       var gv = GPVID[id]; if (gv === undefined){ gv = GPVID[id] = null; { gv = GPVID[id] = document.createElement('video'); gv.muted = true; gv.loop = true; gv.playsInline = true; gv.setAttribute('playsinline', ''); gv.preload = 'auto'; gv.src = NG_ASSET('characters/gp/' + id + '.mp4?v=1'); } }
@@ -15488,7 +15490,7 @@ window.NG_SUB = {
   /* ---- the games ---------------------------------------------------------- */
   (function(){
     var NAMES = { robo:'Shimi & Mimi Runner', claw:'Robo Claw', tower:'Magazine Tower', press:'Press Room',
-                  spy:'Night Watch', go:'NeshamaGazine Run' };
+                  spy:'Night Watch', go:'NeshamaGazine Run', crush:'NeshamaGazine Crush' };
     function locked(g){ return window.NG_SUB.on && !window.NG_SUB.is()
       && window.NG_SUB.freeGames.indexOf(g) === -1; }
     function badge(){
