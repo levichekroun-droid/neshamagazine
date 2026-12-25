@@ -27,7 +27,7 @@
 <script>if (location.protocol === 'http:' && /(^|\.)neshamagazine\.com$/.test(location.hostname)) location.replace('https://neshamagazine.com' + location.pathname + location.search + location.hash);</script>
 <script>
 /* Newest version first: the browser may hand out a saved copy of this page for up to 10 minutes. This asks the server which version is newest and, if this copy is older, loads the new one straight away. */
-window.NG_BUILD = '1798233043';
+window.NG_BUILD = '1798233551';
 /* Shimi and Mimi: one place that knows where the drawings live */
 window.NG_ASSET = function(p){
   var m = location.pathname.match(/^(.*?\/neshamagazine\/)/);
@@ -18390,6 +18390,207 @@ header nav .nav-more.has-on .nm-btn{box-shadow:inset 0 0 0 2px #12294a}
   document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('#own-tab')) play(); }, true);
 })();</script>
 <style id="gl-new2-css">#games-lobby .gl-shot{display:block;width:100%;aspect-ratio:460/300;object-fit:cover;object-position:center top;border-bottom:5px solid #12294a;background:#12294a}#games-lobby .gl-new2 .gl-new{background:#2e7d4a;color:#fff}</style>
+<style id="arc2-css">
+#ng-arc2 img.ng-crown{display:none!important}
+#ng-arc2 .a2-cab .a2-tv img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;border-radius:0!important;margin:0!important}
+#ng-arc2 .a2-spot .a2-scr img{max-width:none!important;height:100%!important}
+#games-lobby.a2 > :not(#ng-arc2){display:none!important}
+#ng-arc2{position:relative;min-height:100vh;color:#f5e4cc;font-family:Figtree,system-ui,sans-serif;background:#0a1628;overflow:hidden;padding-bottom:40px}
+#ng-arc2 .a2-carpet{position:absolute;inset:0;pointer-events:none;opacity:.5;background:
+ radial-gradient(circle at 20% 30%,rgba(224,176,74,.18) 0 3px,transparent 4px) 0 0/90px 90px,
+ radial-gradient(circle at 70% 60%,rgba(127,163,214,.22) 0 4px,transparent 5px) 0 0/120px 120px,
+ radial-gradient(circle at 40% 80%,rgba(196,71,47,.2) 0 2px,transparent 3px) 0 0/70px 70px}
+#ng-arc2 .a2-glow{position:absolute;left:50%;top:-30vh;width:140vw;height:80vh;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 60%,rgba(224,176,74,.22),transparent 60%);pointer-events:none}
+#ng-arc2 .a2-in{position:relative;max-width:1160px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 0}
+#ng-arc2 .a2-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#ng-arc2 .a2-back{appearance:none;border:2px solid rgba(245,228,204,.4);background:rgba(245,228,204,.08);color:#f5e4cc;border-radius:999px;padding:8px 14px;font:800 .85rem Figtree,sans-serif;cursor:pointer;letter-spacing:.06em}
+#ng-arc2 .a2-back:hover{background:rgba(245,228,204,.18)}
+#ng-arc2 .a2-me{margin-left:auto;display:flex;align-items:center;gap:10px;background:rgba(18,41,74,.9);border:2px solid #e0b04a;border-radius:999px;padding:5px 14px 5px 5px}
+#ng-arc2 .a2-me img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top;background:#f5e4cc;border:2px solid #e0b04a}
+#ng-arc2 .a2-me b{display:block;font:400 .95rem "Lilita One",sans-serif;letter-spacing:.04em;line-height:1}
+#ng-arc2 .a2-xp{width:120px;height:7px;border-radius:4px;background:rgba(245,228,204,.18);overflow:hidden;margin-top:4px}
+#ng-arc2 .a2-xp i{display:block;height:100%;background:linear-gradient(90deg,#e0b04a,#ffe08a);border-radius:4px}
+#ng-arc2 .a2-coins{display:flex;align-items:center;gap:6px;background:#e0b04a;color:#12294a;border-radius:999px;padding:7px 14px;font:400 1.05rem "Lilita One",sans-serif;border:2px solid #12294a}
+#ng-arc2 .a2-coins i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff5c8,#e0b04a 50%,#9a6a12);border:2px solid #12294a}
+/* the neon sign */
+#ng-arc2 .a2-sign{text-align:center;margin:18px auto 6px;cursor:pointer;user-select:none}
+#ng-arc2 .a2-sign .a2-t1{display:block;font:400 clamp(2.2rem,8vw,5.2rem)/.95 "Lilita One",sans-serif;letter-spacing:.06em;color:#fff6d8;text-shadow:0 0 6px #fff,0 0 16px #e0b04a,0 0 38px #e0b04a,0 0 70px #c4472f}
+#ng-arc2 .a2-sign .a2-t2{display:inline-block;margin-top:6px;font:400 clamp(1.1rem,3.6vw,2.1rem)/1 "Lilita One",sans-serif;letter-spacing:.5em;padding-left:.5em;color:#d9ecff;text-shadow:0 0 6px #fff,0 0 16px #7fa3d6,0 0 34px #2e7dd6}
+#ng-arc2 .a2-sign span.a2-l{display:inline-block}
+#ng-arc2 .a2-sign span.a2-l.a2-off{color:rgba(255,246,216,.15);text-shadow:none}
+#ng-arc2 .a2-sign .a2-t2 .a2-flick{animation:a2flick 5s infinite}
+@keyframes a2flick{0%,92%,96%,100%{opacity:1}94%{opacity:.25}98%{opacity:.5}}
+/* spotlight */
+#ng-arc2 .a2-spot{display:grid;grid-template-columns:1.5fr 1fr;gap:0;margin:16px 0 8px;border-radius:24px;overflow:hidden;border:4px solid #e0b04a;box-shadow:0 0 0 6px #12294a,0 0 60px rgba(224,176,74,.35);background:#12294a;position:relative}
+#ng-arc2 .a2-spot .a2-scr{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000}
+#ng-arc2 .a2-spot .a2-scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform 6s linear;transform:scale(1.02)}
+#ng-arc2 .a2-spot .a2-scr img.a2-zoom{transform:scale(1.12)}
+#ng-arc2 .a2-spot .a2-scr::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 4px);pointer-events:none}
+#ng-arc2 .a2-spot .a2-info{padding:22px 22px 18px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(160deg,#1c3a66,#12294a)}
+#ng-arc2 .a2-spot .a2-tag{align-self:flex-start;background:#c4472f;color:#fff;border-radius:999px;padding:4px 12px;font:900 .72rem Figtree,sans-serif;letter-spacing:.14em}
+#ng-arc2 .a2-spot h2{margin:0;font:400 clamp(1.7rem,4vw,2.8rem)/1 "Lilita One",sans-serif;letter-spacing:.03em;color:#fff6d8}
+#ng-arc2 .a2-spot p{margin:0;font-weight:700;line-height:1.45;opacity:.9}
+#ng-arc2 .a2-spot .a2-best{font:800 .85rem Figtree,sans-serif;color:#e0b04a}
+#ng-arc2 .a2-row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;align-items:center}
+#ng-arc2 .a2-playb{appearance:none;border:3px solid #12294a;border-bottom-width:8px;border-radius:16px;background:#e0b04a;color:#12294a;font:400 1.35rem "Lilita One",sans-serif;letter-spacing:.06em;padding:11px 28px;cursor:pointer}
+#ng-arc2 .a2-playb:active{border-bottom-width:3px;transform:translateY(5px)}
+#ng-arc2 .a2-surp{appearance:none;width:74px;height:74px;border-radius:50%;border:4px solid #12294a;background:radial-gradient(circle at 35% 30%,#ff8a7a,#c4472f 55%,#7a1d14);color:#fff;font:400 .78rem/1 "Lilita One",sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 6px 0 #12294a,0 0 24px rgba(196,71,47,.6)}
+#ng-arc2 .a2-surp:active{transform:translateY(5px);box-shadow:0 1px 0 #12294a}
+#ng-arc2 .a2-dots{position:absolute;left:12px;bottom:10px;display:flex;gap:6px;z-index:2}
+#ng-arc2 .a2-dots button{appearance:none;width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:transparent;padding:0;cursor:pointer}
+#ng-arc2 .a2-dots button.a2-on{background:#e0b04a;border-color:#e0b04a}
+#ng-arc2 .a2-arr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;appearance:none;width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:rgba(18,41,74,.7);color:#fff;font-size:1.1rem;cursor:pointer}
+#ng-arc2 .a2-arr.a2-l{left:10px}#ng-arc2 .a2-arr.a2-r{left:calc(60% - 52px)}
+/* chips */
+#ng-arc2 .a2-chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px;justify-content:center}
+#ng-arc2 .a2-chips button{appearance:none;border:2px solid rgba(245,228,204,.35);background:rgba(245,228,204,.06);color:#f5e4cc;border-radius:999px;padding:8px 16px;font:800 .85rem Figtree,sans-serif;cursor:pointer;letter-spacing:.04em}
+#ng-arc2 .a2-chips button.a2-on{background:#e0b04a;color:#12294a;border-color:#e0b04a}
+#ng-arc2 h3.sec{margin:26px 0 10px;font:400 1.5rem "Lilita One",sans-serif;letter-spacing:.06em;color:#fff6d8;text-align:center;text-shadow:0 0 18px rgba(224,176,74,.6)}
+/* cabinets */
+#ng-arc2 .a2-cabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 18px}
+#ng-arc2 .a2-cab{position:relative;appearance:none;border:0;padding:0;background:none;cursor:pointer;text-align:center;color:inherit;font:inherit;transition:transform .25s;perspective:600px}
+#ng-arc2 .a2-cab:hover{transform:translateY(-6px)}
+#ng-arc2 .a2-cab .a2-mq{position:relative;background:linear-gradient(#12294a,#0b1c35);border:4px solid #12294a;border-bottom:0;border-radius:16px 16px 0 0;padding:10px 8px 8px;font:400 1.05rem/1.05 "Lilita One",sans-serif;letter-spacing:.04em;color:#fff6d8;text-shadow:0 0 8px var(--c),0 0 18px var(--c);min-height:52px;display:grid;place-items:center}
+#ng-arc2 .a2-cab .a2-body{background:linear-gradient(90deg,#0b1c35,#1c3a66 15%,#1c3a66 85%,#0b1c35);border:4px solid #12294a;border-top:0;border-radius:0 0 12px 12px;padding:10px 12px 14px;box-shadow:0 18px 30px rgba(0,0,0,.45)}
+#ng-arc2 .a2-cab .a2-tv{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;border:4px solid #05101f;background:#000;box-shadow:inset 0 0 20px rgba(0,0,0,.8),0 0 0 2px var(--c)}
+#ng-arc2 .a2-cab .a2-tv img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9) brightness(.85);transition:filter .3s,transform .4s}
+#ng-arc2 .a2-cab:hover .a2-tv img{filter:saturate(1.15) brightness(1.05);transform:scale(1.06)}
+#ng-arc2 .a2-cab .a2-tv::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0 2px,transparent 2px 4px),radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.18),transparent 50%);pointer-events:none}
+#ng-arc2 .a2-cab .a2-lk{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,16,31,.55);font:400 .95rem "Lilita One",sans-serif;letter-spacing:.06em;color:#e0b04a;z-index:1}
+#ng-arc2 .a2-cab .a2-lk svg{width:34px;height:34px;display:block;margin:0 auto 4px}
+#ng-arc2 .a2-cab .a2-new{position:absolute;top:-10px;right:-8px;z-index:2;background:#2e7d4a;color:#fff;border:2px solid #12294a;border-radius:999px;padding:3px 10px;font:900 .68rem Figtree,sans-serif;letter-spacing:.1em;transform:rotate(6deg)}
+#ng-arc2 .a2-cab .a2-panel{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}
+#ng-arc2 .a2-cab .a2-stick{width:26px;height:26px;position:relative;flex:none}
+#ng-arc2 .a2-cab .a2-stick::before{content:"";position:absolute;left:11px;top:4px;width:4px;height:16px;background:#ccc;border-radius:2px;transform-origin:bottom;transition:transform .2s}
+#ng-arc2 .a2-cab .a2-stick::after{content:"";position:absolute;left:6px;top:-3px;width:14px;height:14px;border-radius:50%;background:#c4472f;border:2px solid #12294a;transition:transform .2s}
+#ng-arc2 .a2-cab:hover .a2-stick::before{transform:rotate(-25deg)}#ng-arc2 .a2-cab:hover .a2-stick::after{transform:translate(-5px,1px)}
+#ng-arc2 .a2-cab .a2-btns{display:flex;gap:5px}#ng-arc2 .a2-cab .a2-btns i{width:12px;height:12px;border-radius:50%;border:2px solid #12294a;background:var(--c)}#ng-arc2 .a2-cab .a2-btns i:nth-child(2){background:#e0b04a}
+#ng-arc2 .a2-cab .a2-sc{font:800 .74rem Figtree,sans-serif;color:#e0b04a;letter-spacing:.06em;white-space:nowrap}
+#ng-arc2 .a2-cab .a2-go{display:block;margin-top:8px;border:3px solid #12294a;border-bottom-width:6px;border-radius:12px;background:#e0b04a;color:#12294a;font:400 1rem "Lilita One",sans-serif;letter-spacing:.08em;padding:6px}
+#ng-arc2 .a2-cab:hover .a2-go{background:#ffd76a}
+#ng-arc2 .a2-cab.a2-hide{display:none}
+/* trophies */
+#ng-arc2 .a2-shelf{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:16px 12px 22px;background:linear-gradient(#3a2412,#5a3a1a);border:4px solid #12294a;border-radius:16px;box-shadow:inset 0 -10px 0 #2a1808}
+#ng-arc2 .a2-tro{width:84px;text-align:center;font:800 .66rem/1.2 Figtree,sans-serif;color:#f5e4cc}
+#ng-arc2 .a2-tro svg{width:46px;height:52px;display:block;margin:0 auto 4px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+#ng-arc2 .a2-tro.a2-none svg{opacity:.25}
+/* intro */
+#a2-intro{position:fixed;inset:0;z-index:2147480000;background:#000;display:grid;place-items:center;text-align:center;color:#fff;transition:opacity .6s}
+#a2-intro.a2-out{opacity:0;pointer-events:none}
+#a2-intro .a2-beam{position:absolute;top:-10%;width:30vw;height:130%;background:linear-gradient(rgba(255,240,200,.35),transparent 80%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);opacity:0;transition:opacity .15s;mix-blend-mode:screen}
+#a2-intro .a2-beam.a2-on{opacity:1}
+#a2-intro .a2-neon{position:relative;font:400 clamp(2.4rem,9vw,6rem)/1 "Lilita One",sans-serif;letter-spacing:.06em}
+#a2-intro .a2-neon span{color:rgba(255,246,216,.08);transition:color .05s,text-shadow .05s}
+#a2-intro .a2-neon span.a2-on{color:#fff6d8;text-shadow:0 0 6px #fff,0 0 18px #e0b04a,0 0 44px #e0b04a,0 0 80px #c4472f}
+#a2-intro .a2-ps{margin-top:26px;font:400 1.3rem "Lilita One",sans-serif;letter-spacing:.3em;color:#e0b04a;opacity:0;animation:a2blink 1s steps(2) infinite}
+#a2-intro .a2-ps.a2-on{opacity:1}
+@keyframes a2blink{50%{visibility:hidden}}
+#a2-intro .a2-skip{position:absolute;right:16px;bottom:16px;appearance:none;border:1px solid rgba(255,255,255,.3);background:none;color:rgba(255,255,255,.6);border-radius:999px;padding:6px 12px;font:800 .8rem Figtree,sans-serif;cursor:pointer}
+#ng-arc2.a2-disco .a2-glow{animation:a2disco 1s linear infinite}
+@keyframes a2disco{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+#ng-arc2.a2-disco .a2-cab .a2-mq{animation:a2disco .7s linear infinite}
+.a2-conf{position:fixed;width:9px;height:13px;z-index:2147480001;pointer-events:none}
+@media (max-width:760px){#ng-arc2 .a2-spot{grid-template-columns:1fr}#ng-arc2 .a2-arr.a2-r{left:auto;right:10px;top:30%}#ng-arc2 .a2-arr.a2-l{top:30%}#ng-arc2 .a2-me .a2-xp{width:80px}}
+</style>
+<script id="arc2-js">(function(){
+  var G = [
+    { g:'robo', n:'Shimi & Mimi Runner', d:'Run the conveyor belt, flip over danger and blast off on a rocket. 10 levels!', cat:'action', c:'#2e7dd6', best:'ng_rr_best', t:[500, 3000] },
+    { g:'kitchen', n:'NeshamaGazine Kitchen', d:'Run the busiest kitchen in town. Bake, top and serve before the customers get grumpy!', cat:'cook', c:'#e86fa0', best:'ng_kitchen_best', t:[800, 3000], nw:1 },
+    { g:'mishkan', n:'Build the Mishkan', d:'Catch the gifts, raise the walls with the crane and put every vessel in its place.', cat:'torah', c:'#e0b04a', best:'ng_mishkan_best', t:[1500, 3500], nw:1 },
+    { g:'maze', n:'Matzah Maze', d:'Roll through a giant matzah, grab the candle and chase the chametz into the fire!', cat:'torah', c:'#d9a45a', best:'ng_maze_best', t:[2000, 6000], nw:1 },
+    { g:'go', n:'NeshamaGazine Run', d:'A 3D kart race through the city. Drift, boost and grab the coins.', cat:'race', c:'#2e9d5a', best:'ng_go_best', t:[500, 2000] },
+    { g:'crush', n:'NeshamaGazine Crush', d:'Swap and match three. Make big combos and clear the board!', cat:'puzzle', c:'#c45ad6', best:'ng_crush_best', t:[2000, 8000] },
+    { g:'spy', n:'Spy Mission', d:'Sneak through the office at night and get the secret message to the mailbox.', cat:'action', c:'#47c6ff', best:'ng_sm_best', t:[500, 2000] },
+    { g:'claw', n:'Robo Claw', d:'Grab the right magazine before the clock runs out.', cat:'puzzle', c:'#c4472f', best:'ng_cm_best', t:[300, 1200] },
+    { g:'tower', n:'Magazine Tower', d:'Stack the issues as high as you can. Don\u2019t let it fall!', cat:'puzzle', c:'#f08a2a', best:'ng_mt_best', t:[10, 30] },
+    { g:'press', n:'Printing Press Panic', d:'Keep the printing press running and the pages in order.', cat:'action', c:'#7fa3d6', best:'ng_pp_best', t:[300, 1500] } ];
+  var CATS = [['all','All games'],['action','Action'],['puzzle','Puzzle'],['cook','Cooking'],['torah','Torah fun'],['race','Racing']];
+  function ls(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function img(g){ return '/characters/gp/' + g + '.jpg'; }
+  function locked(g){ try { return !!(window.NG_GAME_LOCKED && NG_GAME_LOCKED(g)); } catch(e){ return false; } }
+  function play(g){ tone(523, .08); setTimeout(function(){ tone(784, .12); }, 70); if (window.NG_ARCADE) NG_ARCADE.play(g); }
+  var A = null; function ac(){ try { A = A || new (window.AudioContext || window.webkitAudioContext)(); if (A.state === 'suspended') A.resume(); } catch(e){} return A; }
+  function tone(f, d, type, v){ var a = ac(); if (!a) return; try { var o = a.createOscillator(), gn = a.createGain(), t = a.currentTime; o.type = type || 'square'; o.frequency.value = f; gn.gain.setValueAtTime(v || .04, t); gn.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(gn).connect(a.destination); o.start(t); o.stop(t + d); } catch(e){} }
+  function clack(){ var a = ac(); if (!a) return; try { var n = Math.floor(a.sampleRate * .06), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (var i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+    var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = .9; s.connect(f).connect(g).connect(a.destination); s.start(); tone(60, .25, 'sine', .12); } catch(e){} }
+  function buzz(d){ tone(120, d || .08, 'sawtooth', .02); }
+  function confetti(n){ var C = ['#e0b04a','#f5e4cc','#c4472f','#7fa3d6','#2e7d4a']; for (var i = 0; i < n; i++){ var b = document.createElement('i'); b.className = 'a2-conf'; b.style.background = C[i % 5]; b.style.left = (innerWidth / 2) + 'px'; b.style.top = (innerHeight * .35) + 'px'; document.body.appendChild(b);
+      var an = Math.random() * 6.28, v = 150 + Math.random() * 380; b.animate([{ transform:'translate(0,0)', opacity:1 }, { transform:'translate(' + Math.cos(an) * v + 'px,' + (Math.sin(an) * v + 420) + 'px) rotate(' + (Math.random() * 900) + 'deg)', opacity:0 }], { duration: 1500 + Math.random() * 900, easing:'cubic-bezier(.2,.6,.4,1)' }).onfinish = (function(x){ return function(){ x.remove(); }; })(b); } }
+  function trophy(kind){ var c = kind === 'gold' ? ['#fff2a8','#e0b04a','#9a6a12'] : kind === 'silver' ? ['#ffffff','#c9ced8','#7a8290'] : kind === 'bronze' ? ['#ffd2a8','#c8743a','#7a3e14'] : ['#888','#555','#333'];
+    return '<svg viewBox="0 0 46 52"><defs><linearGradient id="tg' + kind + '" x1="0" x2="1"><stop offset="0" stop-color="' + c[2] + '"/><stop offset=".45" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs><path d="M9 4h28v10c0 10-6 17-14 17S9 24 9 14z" fill="url(#tg' + kind + ')" stroke="#12294a" stroke-width="2"/><path d="M9 8H3c0 8 4 12 8 12M37 8h6c0 8-4 12-8 12" fill="none" stroke="' + c[1] + '" stroke-width="3"/><rect x="19" y="31" width="8" height="8" fill="' + c[1] + '" stroke="#12294a" stroke-width="2"/><rect x="11" y="39" width="24" height="9" rx="2" fill="#12294a"/></svg>'; }
+  var lockSvg = '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2" fill="#e0b04a" stroke="#12294a" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="#e0b04a" stroke-width="3"/></svg>';
+
+  function build(lobby){
+    if (document.getElementById('ng-arc2')) return;
+    var me = {}; try { me = JSON.parse(ls('ng_reader_v') || '{}'); } catch(e){}
+    var face = me.face || 'shimi', name = (me.name || 'Player').split(' ')[0];
+    var root = document.createElement('div'); root.id = 'ng-arc2';
+    var sign1 = 'NESHAMAGAZINE'.split('').map(function(ch){ return '<span class="a2-l">' + ch + '</span>'; }).join('');
+    root.innerHTML = '<div class="a2-carpet"></div><div class="a2-glow"></div><div class="a2-in">' +
+      '<div class="a2-bar"><button type="button" class="a2-back">&#9664; WEBSITE</button><div class="a2-me"><img alt="" src="/characters/av/' + face + '.png"><div><b class="a2-nm"></b><div class="a2-xp"><i></i></div></div></div><div class="a2-coins"><i></i><span class="a2-cn">0</span></div></div>' +
+      '<div class="a2-sign" title=""><span class="a2-t1">' + sign1 + '</span><span class="a2-t2"><span class="a2-flick">ARC</span>ADE</span></div>' +
+      '<div class="a2-spot"><div class="a2-scr"><img alt=""></div><div class="a2-info"><span class="a2-tag">FEATURED</span><h2></h2><p class="a2-ds"></p><span class="a2-best"></span><div class="a2-row2"><button type="button" class="a2-playb">PLAY</button><button type="button" class="a2-surp" title="Surprise me">SURPRISE<br>ME</button></div></div>' +
+      '<button type="button" class="a2-arr a2-l" aria-label="Back">&#9664;</button><button type="button" class="a2-arr a2-r" aria-label="Next">&#9654;</button><div class="a2-dots"></div></div>' +
+      '<div class="a2-chips">' + CATS.map(function(c, i){ return '<button type="button" data-cat="' + c[0] + '"' + (i ? '' : ' class="a2-on"') + '>' + c[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="a2-cabs">' + G.map(function(x){ return '<button type="button" class="a2-cab" data-g="' + x.g + '" data-cat="' + x.cat + '" style="--c:' + x.c + '">' + (x.nw ? '<span class="a2-new">NEW</span>' : '') + '<div class="a2-mq">' + x.n.toUpperCase() + '</div><div class="a2-body"><div class="a2-tv"><img alt="" loading="lazy" src="' + img(x.g) + '"></div><div class="a2-panel"><span class="a2-stick"></span><span class="a2-sc" data-best="' + x.best + '"></span><span class="a2-btns"><i></i><i></i></span></div><span class="a2-go">PLAY</span></div></button>'; }).join('') + '</div>' +
+      '<h3 class="a2-sec">TROPHY SHELF</h3><div class="a2-shelf"></div></div>';
+    lobby.insertBefore(root, lobby.firstChild); lobby.classList.add('a2');
+    root.querySelector('.a2-back').onclick = function(){ var h = lobby.querySelector('.arc-home'); if (h) h.click(); };
+    /* spotlight */
+    var si = 0, timer = null, sImg = root.querySelector('.a2-spot img');
+    function show(i, quiet){ si = (i + G.length) % G.length; var x = G[si]; sImg.style.opacity = 0;
+      setTimeout(function(){ sImg.src = img(x.g); sImg.classList.remove('a2-zoom'); void sImg.offsetWidth; sImg.classList.add('a2-zoom'); sImg.style.opacity = 1; }, quiet ? 0 : 200);
+      root.querySelector('.a2-spot h2').textContent = x.n; root.querySelector('.a2-spot .a2-ds').textContent = x.d; var b = +(ls(x.best) || 0); root.querySelector('.a2-spot .a2-best').textContent = b ? 'YOUR BEST: ' + b : 'NO SCORE YET. BE THE FIRST!';
+      root.querySelector('.a2-spot .a2-tag').textContent = x.nw ? 'BRAND NEW' : 'FEATURED'; root.querySelector('.a2-playb').textContent = locked(x.g) ? 'UNLOCK & PLAY' : 'PLAY';
+      [].forEach.call(root.querySelectorAll('.a2-dots button'), function(d, k){ d.classList.toggle('a2-on', k === si); }); }
+    root.querySelector('.a2-dots').innerHTML = G.map(function(x, i){ return '<button type="button" aria-label="' + x.n + '"></button>'; }).join('');
+    root.querySelector('.a2-dots').onclick = function(e){ var b = e.target.closest('button'); if (!b) return; show([].indexOf.call(this.children, b)); auto(); };
+    root.querySelector('.a2-arr.a2-l').onclick = function(){ show(si - 1); tone(440, .05); auto(); };
+    root.querySelector('.a2-arr.a2-r').onclick = function(){ show(si + 1); tone(660, .05); auto(); };
+    root.querySelector('.a2-playb').onclick = function(){ play(G[si].g); };
+    function auto(){ clearInterval(timer); timer = setInterval(function(){ if (root.offsetParent !== null && !spinning) show(si + 1); }, 6500); }
+    show(0, true); auto();
+    var spinning = false;
+    root.querySelector('.a2-surp').onclick = function(){ if (spinning) return; spinning = true; var target = Math.floor(Math.random() * G.length), steps = 18 + Math.floor(Math.random() * 6), k = 0;
+      (function tick(){ si = (si + 1) % G.length; if (k === steps - 1) si = target; sImg.src = img(G[si].g); root.querySelector('.a2-spot h2').textContent = G[si].n; tone(400 + k * 30, .04);
+        if (++k < steps) setTimeout(tick, 50 + Math.pow(k / steps, 3) * 260); else { spinning = false; show(si, true); [660, 880, 1320].forEach(function(f, j){ setTimeout(function(){ tone(f, .12, 'triangle', .06); }, j * 100); }); confetti(40); root.querySelector('.a2-playb').animate([{ transform:'scale(1)' }, { transform:'scale(1.15)' }, { transform:'scale(1)' }], { duration: 500, iterations: 2 }); } })(); };
+    /* chips */
+    root.querySelector('.a2-chips').onclick = function(e){ var b = e.target.closest('button'); if (!b) return; tone(700, .04); [].forEach.call(this.children, function(x){ x.classList.toggle('a2-on', x === b); });
+      var c = b.dataset.cat; [].forEach.call(root.querySelectorAll('.a2-cab'), function(cab){ cab.classList.toggle('a2-hide', c !== 'all' && cab.dataset.cat !== c); }); };
+    root.querySelector('.a2-cabs').onclick = function(e){ var c = e.target.closest('.a2-cab'); if (c) play(c.dataset.g); };
+    root.querySelector('.a2-cabs').addEventListener('pointerover', function(e){ var c = e.target.closest('.a2-cab'); if (c && c !== root._h){ root._h = c; tone(880, .03, 'square', .02); } });
+    /* neon sign secret: tap it 5 times */
+    var taps = 0, tapT = 0; root.querySelector('.a2-sign').onclick = function(){ var now = Date.now(); taps = now - tapT < 700 ? taps + 1 : 1; tapT = now; buzz(.05);
+      if (taps >= 5){ taps = 0; root.classList.add('a2-disco'); confetti(80); var notes = [523, 659, 784, 1047, 784, 659], n = 0, iv = setInterval(function(){ tone(notes[n % 6], .12, 'triangle', .05); n++; if (n > 30){ clearInterval(iv); root.classList.remove('a2-disco'); } }, 140); } };
+    function refresh(){ if (root.offsetParent === null) return;
+      var bank = document.getElementById('arc-bank'); root.querySelector('.a2-cn').textContent = bank ? bank.textContent : '0';
+      var xp = 0, h = ''; G.forEach(function(x){ var b = +(ls(x.best) || 0), lvl = b >= x.t[1] ? 'gold' : b >= x.t[0] ? 'silver' : b > 0 ? 'bronze' : 'none'; xp += lvl === 'gold' ? 300 : lvl === 'silver' ? 150 : lvl === 'bronze' ? 50 : 0;
+        h += '<div class="a2-tro a2-' + lvl + '">' + trophy(lvl) + x.n + '</div>'; });
+      root.querySelector('.a2-shelf').innerHTML = h; var level = Math.floor(xp / 200) + 1, into = (xp % 200) / 200;
+      root.querySelector('.a2-nm').textContent = name + '  \u00b7  LEVEL ' + level; root.querySelector('.a2-xp i').style.width = Math.round(into * 100) + '%';
+      [].forEach.call(root.querySelectorAll('.a2-cab'), function(c){ var g = c.dataset.g, b = +(ls(c.querySelector('[data-best]').dataset.best) || 0), lk = locked(g), tv = c.querySelector('.a2-tv'), old = tv.querySelector('.a2-lk');
+        c.querySelector('.a2-sc').textContent = b ? 'BEST ' + b : 'NEW GAME'; c.querySelector('.a2-go').textContent = lk ? 'MEMBERS' : 'PLAY';
+        if (lk && !old){ var d = document.createElement('div'); d.className = 'a2-lk'; d.innerHTML = '<div>' + lockSvg + 'MEMBERS ONLY</div>'; tv.appendChild(d); } else if (!lk && old) old.remove(); }); }
+    refresh(); setInterval(refresh, 2000);
+    /* the big surprise: lights turn on the first time you walk in */
+    var obs = new MutationObserver(check); obs.observe(lobby, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] }); setInterval(check, 800); check();
+    function check(){ if (root.offsetParent === null) return; refresh(); var seen = false; try { seen = sessionStorage.getItem('ng_arc_intro'); } catch(e){} if (seen || document.getElementById('a2-intro')) return; try { sessionStorage.setItem('ng_arc_intro', '1'); } catch(e){} intro(); }
+  }
+  function intro(){ var o = document.createElement('div'); o.id = 'a2-intro';
+    o.innerHTML = '<span class="a2-beam" style="left:5%"></span><span class="a2-beam" style="left:35%"></span><span class="a2-beam" style="left:65%"></span><div><div class="a2-neon">' + 'NESHAMAGAZINE'.split('').map(function(c){ return '<span>' + c + '</span>'; }).join('') + '<br>' + 'ARCADE'.split('').map(function(c){ return '<span>' + c + '</span>'; }).join('') + '</div><div class="a2-ps">PRESS START</div></div><button type="button" class="a2-skip">Skip</button>';
+    document.body.appendChild(o); var done = false, ts = [];
+    function finish(){ if (done) return; done = true; ts.forEach(clearTimeout); [523, 659, 784, 1047].forEach(function(f, i){ setTimeout(function(){ tone(f, .18, 'triangle', .07); }, i * 90); }); confetti(90); o.classList.add('a2-out'); setTimeout(function(){ o.remove(); }, 700); }
+    o.addEventListener('click', function(){ if (o.querySelector('.a2-ps').classList.contains('a2-on')) finish(); else if (o.contains(event.target) && event.target.classList.contains('a2-skip')) finish(); });
+    o.querySelector('.a2-skip').onclick = function(e){ e.stopPropagation(); finish(); };
+    addEventListener('keydown', function k(e){ if (!done){ finish(); removeEventListener('keydown', k); } });
+    var beams = o.querySelectorAll('.a2-beam'); [0, 1, 2].forEach(function(i){ ts.push(setTimeout(function(){ beams[i].classList.add('a2-on'); clack(); }, 400 + i * 450)); });
+    var letters = o.querySelectorAll('.a2-neon span'), order = [].map.call(letters, function(_, i){ return i; });
+    order.forEach(function(i, k){ ts.push(setTimeout(function(){ var l = letters[i]; l.classList.add('a2-on'); buzz(.04); if (Math.random() < .3){ setTimeout(function(){ l.classList.remove('a2-on'); }, 60); setTimeout(function(){ l.classList.add('a2-on'); buzz(.03); }, 140); } }, 1900 + k * 90)); });
+    ts.push(setTimeout(function(){ o.querySelector('.a2-ps').classList.add('a2-on'); tone(1320, .1, 'square', .04); }, 1900 + letters.length * 90 + 300));
+    ts.push(setTimeout(finish, 1900 + letters.length * 90 + 3600)); }
+  var tries = 0, iv = setInterval(function(){ var l = document.getElementById('games-lobby'); if (l){ clearInterval(iv); build(l); } else if (++tries > 120) clearInterval(iv); }, 250);
+})();</script>
+
 <style id="ng-bc-css">
 /* ---- Emergency broadcast: owner desk ---- */
 #ng-bcdesk{position:fixed;inset:0;z-index:2147480600;background:rgba(10,23,41,.78);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:26px 14px}
