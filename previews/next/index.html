@@ -17640,7 +17640,7 @@ b.addEventListener('mouseenter',swap);b.addEventListener('click',swap);b.addEven
     if (busy) return; busy = true;
     var b = g.getBoundingClientRect(), r = pk.getBoundingClientRect();
     var c = document.createElement('div'); c.className = 'tzc-coin'; c.textContent = '¢'; document.body.appendChild(c);
-    var x0 = b.left + b.width / 2 - 17, y0 = b.top - 10, x1 = r.left + r.width / 2 - 17, y1 = r.top + r.height * .18;
+    var x0 = b.left + b.width / 2 - 17, y0 = b.top - 10, x1 = r.left + r.width / 2 - 17, y1 = r.top + r.height * .07;
     c.style.left = '0px'; c.style.top = '0px';
     var an = c.animate([
       { transform: 'translate(' + x0 + 'px,' + y0 + 'px) rotateY(0) scale(1)' },
@@ -17925,8 +17925,10 @@ html.ng-bc-wall body{overflow:hidden}
     <div class="says" id="bc-says"></div>
     <label class="l" for="bc-own">Or type your own</label>
     <div class="row"><input type="text" id="bc-own" maxlength="200" placeholder="Type a message and press Send" style="flex:1 1 220px"><button type="button" class="big" id="bc-own-go">Send</button></div>
-    <label class="l">Talk live</label>
-    <div class="row"><button type="button" class="big" id="bc-talk">Talk on my mic</button><span id="bc-talkst"></span></div>
+    <label class="l">Talk on the radio</label>
+    <div class="row"><button type="button" class="big wt" id="bc-ptt">Hold to talk</button><span id="bc-pttst">Hold the button, talk, then let go. They hear it like a police radio.</span></div>
+    <div id="bc-replies"></div>
+    <div class="row" hidden><button type="button" class="big" id="bc-talk">Talk on my mic</button><span id="bc-talkst"></span></div>
     <div class="row" style="margin-top:20px"><button type="button" class="big red" id="bc-stop">Stop broadcast</button></div>
   </div>
   <p class="st" id="bc-st"></p>
@@ -17955,10 +17957,20 @@ html.ng-bc-wall body{overflow:hidden}
   function sirenOff(){ try { if (sirenA){ sirenA.pause && sirenA.pause(); if (sirenA.stop) sirenA.stop(); } } catch(e){} sirenA = null; }
   function needTap(){ if (!unlocked) $('ng-bc-tap').hidden = false; }
   var pendingSay = '';
-  function voice(){ try { var vs = speechSynthesis.getVoices() || []; return vs.filter(function(v){ return /^en(-|_)US/i.test(v.lang) && /Google|Samantha|Aaron|Alex|Daniel|Microsoft/i.test(v.name); })[0] || vs.filter(function(v){ return /^en/i.test(v.lang); })[0] || null; } catch(e){ return null; } }
-  function say1(text, fin){ var u = new SpeechSynthesisUtterance(text); u.rate = .95; u.pitch = .9; u.volume = 1; u.lang = 'en-US'; var v = voice(); if (v) u.voice = v;
-    var started = false; u.onstart = function(){ started = true; $('ng-bc-tap').hidden = true; }; u.onend = fin; u.onerror = fin;
-    speechSynthesis.speak(u); try { speechSynthesis.resume(); } catch(e){}
+  function voice(){ try { var vs = (speechSynthesis.getVoices() || []).filter(function(v){ return /^en/i.test(v.lang); });
+      var want = ['Google UK English Male', 'Microsoft Guy', 'Microsoft Davis', 'Microsoft Christopher', 'Microsoft Eric', 'Microsoft Ryan', 'Microsoft David', 'Microsoft Mark', 'Daniel', 'Aaron', 'Alex', 'Fred', 'Arthur', 'Rishi', 'Gordon', 'Lee', 'Oliver', 'Tom'];
+      for (var i = 0; i < want.length; i++){ for (var j = 0; j < vs.length; j++) if (vs[j].name.indexOf(want[i]) > -1) return vs[j]; }
+      return vs.filter(function(v){ return /male|man|guy|david|mark|daniel/i.test(v.name) && !/female/i.test(v.name); })[0] || vs[0] || null; } catch(e){ return null; } }
+  var RA = null;
+  function radio(kind){ try { RA = RA || new (window.AudioContext || window.webkitAudioContext)(); var A = RA, t = A.currentTime;
+      var n = A.sampleRate * (kind === 'out' ? .32 : .16), b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      var src = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); src.buffer = b; f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = .8; g.gain.value = .5; src.connect(f).connect(g).connect(A.destination); src.start(t);
+      var o = A.createOscillator(), og = A.createGain(); o.type = 'square'; o.frequency.value = kind === 'out' ? 900 : 1250; og.gain.setValueAtTime(.08, t); og.gain.exponentialRampToValueAtTime(.001, t + .09); o.connect(og).connect(A.destination); o.start(t); o.stop(t + .1);
+    } catch(e){} }
+  window.NG_BC_RADIO = radio;
+  function say1(text, fin){ var u = new SpeechSynthesisUtterance(text); u.rate = .86; u.pitch = .45; u.volume = 1; u.lang = 'en-US'; var v = voice(); if (v){ u.voice = v; u.lang = v.lang; }
+    var started = false; u.onstart = function(){ started = true; $('ng-bc-tap').hidden = true; }; u.onend = function(){ radio('out'); fin(); }; u.onerror = fin;
+    radio('in'); speechSynthesis.speak(u); try { speechSynthesis.resume(); } catch(e){}
     setTimeout(function(){ if (!started && !speechSynthesis.speaking){ pendingSay = text; var t = $('ng-bc-tap'); t.textContent = 'Tap to hear the message'; t.hidden = false; } }, 1500); }
   function speak(text, then){
     speaking = true; sirenOff();
@@ -17973,11 +17985,13 @@ html.ng-bc-wall body{overflow:hidden}
     if (first){ lastSay = 0; $('ng-bc-t').textContent = 'Message from NeshamaGazine'; $('ng-bc-s').textContent = 'Listen to this message.'; startPeer(b.id); }
     if (b.sayN && b.sayN !== lastSay && b.say){ lastSay = b.sayN; $('ng-bc-t').textContent = b.say; $('ng-bc-s').textContent = 'This message is from NeshamaGazine.';
       try { if (window.NG_SFX) NG_SFX('login', { force: true }); } catch(e){}
-      speak('Message from NeshamaGazine. ' + b.say + '. I repeat. ' + b.say); }
+      speak('Attention. This is NeshamaGazine. ' + b.say + ' ... I repeat. ' + b.say); }
     if (!b.siren) sirenOff(); else if (!speaking) sirenOn();
+    try { document.dispatchEvent(new CustomEvent('ng:bc', { detail: b })); } catch(e){}
     if (navigator.vibrate && first) try { navigator.vibrate([400, 200, 400, 200, 400]); } catch(e){}
   }
-  function hide(){ cur = null; $('ng-bc').classList.remove('on', 'wall'); document.documentElement.classList.remove('ng-bc-wall'); sirenOff(); try { speechSynthesis.cancel(); } catch(e){} endVCall(); if (vPeer){ try { vPeer.destroy(); } catch(e){} vPeer = null; } }
+  window.NG_BC_SIREN = { off: function(){ speaking = true; sirenOff(); }, on: function(){ speaking = false; setTimeout(sirenOn, 800); } };
+  function hide(){ try { document.dispatchEvent(new CustomEvent('ng:bc', { detail: null })); } catch(e){} cur = null; $('ng-bc').classList.remove('on', 'wall'); document.documentElement.classList.remove('ng-bc-wall'); sirenOff(); try { speechSynthesis.cancel(); } catch(e){} endVCall(); if (vPeer){ try { vPeer.destroy(); } catch(e){} vPeer = null; } }
   function startPeer(id){
     if (cur && cur.to === '*') return;   /* live talk is for one person at a time */
     if (vPeer){ try { vPeer.destroy(); } catch(e){} vPeer = null; }
@@ -18005,7 +18019,7 @@ html.ng-bc-wall body{overflow:hidden}
   function unlock(){ unlocked = true; $('ng-bc-tap').hidden = true; if (vAudio && vAudio.paused) vAudio.play().catch(function(){});
     if (pendCall){ var pc = pendCall; pendCall = null; answerCall(pc, true); return; }
     if (cur){ var t = pendingSay || (cur.say ? 'Message from NeshamaGazine. ' + cur.say : ''); pendingSay = '';
-      if (t){ try { speechSynthesis.cancel(); } catch(e){} speaking = true; sirenOff(); var u = new SpeechSynthesisUtterance(t); u.rate = .95; u.lang = 'en-US'; var v = voice(); if (v) u.voice = v; u.onend = u.onerror = function(){ speaking = false; setTimeout(sirenOn, 1200); }; speechSynthesis.speak(u); }
+      if (t){ try { speechSynthesis.cancel(); } catch(e){} speaking = true; sirenOff(); radio('in'); var u = new SpeechSynthesisUtterance(t); u.rate = .86; u.pitch = .45; u.lang = 'en-US'; var v = voice(); if (v){ u.voice = v; u.lang = v.lang; } u.onend = u.onerror = function(){ speaking = false; setTimeout(sirenOn, 1200); }; speechSynthesis.speak(u); }
       else sirenOn(); } }
   $('ng-bc-tap').addEventListener('click', unlock);
   ['pointerdown', 'keydown', 'touchstart'].forEach(function(ev){ document.addEventListener(ev, function(){ if (!warm){ warm = true; try { var w = new SpeechSynthesisUtterance(' '); w.volume = 0; speechSynthesis.speak(w); } catch(e){} } if (cur && !unlocked){ unlocked = true; if (!pendingSay && !pendCall) $('ng-bc-tap').hidden = true; sirenOn(); } }, true); });
@@ -18024,6 +18038,7 @@ html.ng-bc-wall body{overflow:hidden}
     if (tok && Date.now() < exp - 60000) return Promise.resolve(tok);
     return fetch('https://securetoken.googleapis.com/v1/token?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(rt) })
       .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error('Not connected. Lock the Owner Panel and sign in again.'); tok = j.id_token; exp = Date.now() + (+j.expires_in || 3600) * 1000; return tok; }); }); }
+  window.NG_BC_STATE = function(){ return state; }; window.NG_BC_PUT = function(b){ return put(b); };
   function put(b){ state = b;
     return token().then(function(t){ return fetch(DB + '/site/status?updateMask.fieldPaths=bc&key=' + KEY, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ fields: { bc: { stringValue: JSON.stringify(b) } } }) }); })
       .then(function(r){ if (!r.ok) throw new Error('It did not save (' + r.status + ').'); return b; }); }
@@ -18051,7 +18066,7 @@ html.ng-bc-wall body{overflow:hidden}
     put({ on: true, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), to: to, siren: sirenPick, wall: wallPick, say: '', sayN: 0, at: Date.now() })
       .then(function(){ st('Live. They see it within a few seconds.', true); draw(); }, function(e){ st(e.message); });
   };
-  $('bc-stop').onclick = function(){ if (!state) return; endOCall(); put(Object.assign({}, state, { on: false, at: Date.now() })).then(function(){ st('Stopped. Their screen is back to normal.', true); draw(); }, function(e){ st(e.message); }); };
+  $('bc-stop').onclick = function(){ if (!state) return; endOCall(); put({ on: false, id: state.id, to: state.to, at: Date.now() }).then(function(){ st('Stopped. Their screen is back to normal.', true); draw(); }, function(e){ st(e.message); }); };
   $('bc-own-go').onclick = function(){ var t = $('bc-own').value.trim(); if (!t) return; $('bc-own').value = ''; say(t); };
   $('bc-own').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('bc-own-go').click(); });
   function endOCall(){ if (oCall){ try { oCall.close(); } catch(e){} } oCall = null; if (oMic){ oMic.getTracks().forEach(function(t){ t.stop(); }); oMic = null; } if (oPeer){ try { oPeer.destroy(); } catch(e){} oPeer = null; } $('bc-talk').textContent = 'Talk on my mic'; $('bc-talkst').textContent = ''; }
@@ -18097,6 +18112,108 @@ html.ng-bc-wall body{overflow:hidden}
   if (!btn()){ var n = 0, iv = setInterval(function(){ if (btn() || ++n > 60) clearInterval(iv); }, 500); }
 })();
 </script>
+<style id="ng-wt-css">
+#ng-bcdesk .wt{background:#b3261e;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;min-width:170px}
+#ng-bcdesk .wt.rec{background:#12294a;animation:bcBlink 1s infinite}
+#ng-bcdesk #bc-pttst{font-size:.85rem;opacity:.8;flex:1;min-width:180px}
+#ng-bcdesk #bc-replies{display:grid;gap:6px;margin-top:10px}
+#ng-bcdesk #bc-replies .rp{display:flex;align-items:center;gap:10px;background:#fffaf2;border:1.5px solid rgba(18,41,74,.25);border-radius:12px;padding:8px 12px;font-weight:700}
+#ng-bcdesk #bc-replies button{appearance:none;border:0;border-radius:999px;background:#12294a;color:#f5e4cc;font:800 .82rem Figtree,sans-serif;padding:7px 14px;cursor:pointer}
+#ng-bc .wtb{display:inline-block;margin:14px 6px 0;appearance:none;border:3px solid #fff;border-radius:999px;background:rgba(0,0,0,.3);color:#fff;font:900 1rem Figtree,sans-serif;padding:12px 22px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+#ng-bc .wtb.rec{background:#fff;color:#b3261e}
+#ng-bc .wtb[hidden]{display:none}
+#ng-bc .wts{display:block;margin-top:6px;font:700 .85rem Figtree,sans-serif;opacity:.9;min-height:1.2em}
+</style>
+<script id="ng-wt-js">(function(){
+  var KEY = 'AIzaSyCR6NiDXgBtWxWnlMQJjaiES3qkgvJYrIg', DB = 'https://firestore.googleapis.com/v1/projects/neshamagazine/databases/(default)/documents';
+  var MAXMS = 15000;
+  function $(id){ return document.getElementById(id); }
+  function pkey(em){ return String(em).toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 120); }
+  function mime(){ var c = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus']; for (var i = 0; i < c.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i]; return ''; }
+  function b64(blob){ return new Promise(function(ok){ var r = new FileReader(); r.onload = function(){ ok(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(blob); }); }
+  /* press and hold to record; let go to send */
+  function recorder(btn, onDone, onState){
+    var mr = null, chunks = [], stream = null, t0 = 0, timer = 0;
+    function start(e){ if (e) e.preventDefault(); if (mr) return;
+      if (!navigator.mediaDevices || !window.MediaRecorder){ onState('This browser cannot record. Try Chrome.'); return; }
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function(s){
+        stream = s; chunks = []; var m = mime(); mr = new MediaRecorder(s, m ? { mimeType: m, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
+        mr.ondataavailable = function(ev){ if (ev.data && ev.data.size) chunks.push(ev.data); };
+        mr.onstop = function(){ var type = mr.mimeType || m || 'audio/webm', ms = Date.now() - t0; stream.getTracks().forEach(function(t){ t.stop(); }); mr = null; btn.classList.remove('rec');
+          if (ms < 400){ onState('Hold the button down while you talk.'); return; }
+          var blob = new Blob(chunks, { type: type }); onState('Sending…'); b64(blob).then(function(d){ onDone({ mime: type.split(';')[0], data: d, ms: ms }); }); };
+        t0 = Date.now(); mr.start(); btn.classList.add('rec'); onState('Talking… let go to send'); timer = setTimeout(stop, MAXMS);
+      }, function(){ onState('Let the site use your mic, then try again.'); });
+    }
+    function stop(){ clearTimeout(timer); if (mr && mr.state === 'recording') mr.stop(); }
+    btn.addEventListener('pointerdown', start); btn.addEventListener('pointerup', stop); btn.addEventListener('pointerleave', stop); btn.addEventListener('pointercancel', stop);
+    btn.addEventListener('keydown', function(e){ if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) start(e); }); btn.addEventListener('keyup', function(e){ if (e.key === ' ' || e.key === 'Enter') stop(); });
+    btn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  }
+  /* play a clip like a police megaphone */
+  var MA = null;
+  function playRadio(clip, done){
+    try { MA = MA || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+    var a = new Audio('data:' + clip.mime + ';base64,' + clip.data); a.playsInline = true;
+    if (MA){ try { if (MA.state === 'suspended') MA.resume();
+        var src = MA.createMediaElementSource(a), hp = MA.createBiquadFilter(), lp = MA.createBiquadFilter(), ws = MA.createWaveShaper(), cp = MA.createDynamicsCompressor(), g = MA.createGain();
+        hp.type = 'highpass'; hp.frequency.value = 450; lp.type = 'lowpass'; lp.frequency.value = 3200;
+        var cv = new Float32Array(1024); for (var i = 0; i < 1024; i++){ var x = i / 512 - 1; cv[i] = Math.tanh(x * 3.2); } ws.curve = cv; g.gain.value = 1.6;
+        src.connect(hp); hp.connect(lp); lp.connect(ws); ws.connect(cp); cp.connect(g); g.connect(MA.destination);
+      } catch(e){} }
+    if (window.NG_BC_RADIO) NG_BC_RADIO('in');
+    setTimeout(function(){ var p = a.play(); if (p && p.catch) p.catch(function(){ if (done) done(false); }); }, 250);
+    a.onended = function(){ if (window.NG_BC_RADIO) NG_BC_RADIO('out'); if (done) done(true); };
+    return a;
+  }
+
+  /* ---------- owner ---------- */
+  var ptt = $('bc-ptt');
+  if (ptt){
+    recorder(ptt, function(c){ var st = window.NG_BC_STATE && NG_BC_STATE(); if (!st || !st.on){ $('bc-pttst').textContent = 'Start the broadcast first.'; return; }
+      if (c.data.length > 700000){ $('bc-pttst').textContent = 'That was too long. Keep it short.'; return; }
+      var clip = { n: ((st.clip && st.clip.n) || 0) + 1, mime: c.mime, data: c.data, at: Date.now() };
+      NG_BC_PUT(Object.assign({}, st, { clip: clip, at: Date.now() })).then(function(){ $('bc-pttst').textContent = 'Sent. They hear it in a few seconds.'; }, function(e){ $('bc-pttst').textContent = e.message || 'It did not send.'; });
+    }, function(t){ $('bc-pttst').textContent = t; });
+    var heard = {};
+    setInterval(function(){
+      var st = window.NG_BC_STATE && NG_BC_STATE(); if (!st || !st.on || st.to === '*' || !$('ng-bcdesk').classList.contains('on')) return;
+      fetch(DB + '/visitors/' + pkey(st.to) + '?mask.fieldPaths=bcReply&key=' + KEY, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+        var raw = j && j.fields && j.fields.bcReply && j.fields.bcReply.stringValue; if (!raw) return; var r; try { r = JSON.parse(raw); } catch(e){ return; }
+        if (!r || r.bc !== st.id || heard[st.id + ':' + r.n]) return; heard[st.id + ':' + r.n] = 1;
+        var row = document.createElement('div'); row.className = 'rp'; var tx = document.createElement('span'); tx.style.flex = '1'; tx.textContent = st.to.split('@')[0] + ' answered (' + Math.round((r.ms || 0) / 1000) + 's)';
+        var pb = document.createElement('button'); pb.type = 'button'; pb.textContent = 'Play again'; pb.onclick = function(){ new Audio('data:' + r.mime + ';base64,' + r.data).play().catch(function(){}); };
+        row.appendChild(tx); row.appendChild(pb); $('bc-replies').insertBefore(row, $('bc-replies').firstChild);
+        new Audio('data:' + r.mime + ';base64,' + r.data).play().catch(function(){});
+      }).catch(function(){});
+    }, 2500);
+  }
+
+  /* ---------- visitor ---------- */
+  var bar = document.querySelector('#ng-bc .bar'), cur = null, lastClip = 0, playing = null, queued = null;
+  if (bar){
+    var tb = document.createElement('button'); tb.type = 'button'; tb.className = 'wtb'; tb.id = 'ng-bc-wt'; tb.textContent = 'Hold to talk back'; tb.hidden = true;
+    var ts = document.createElement('span'); ts.className = 'wts'; ts.id = 'ng-bc-wts';
+    bar.appendChild(tb); bar.appendChild(ts);
+    function myEmail(){ try { var u = window.NG && NG.getUser && NG.getUser(); if (u && u.email) return String(u.email).toLowerCase(); } catch(e){} try { var r = JSON.parse(localStorage.getItem('ng_reader_v') || 'null'); if (r && r.email) return String(r.email).toLowerCase(); } catch(e){} return ''; }
+    var rn = 0;
+    recorder(tb, function(c){ var em = myEmail(); if (!em || !cur){ ts.textContent = ''; return; }
+      rn++; var body = { fields: { bcReply: { stringValue: JSON.stringify({ bc: cur.id, n: Date.now() + '-' + rn, mime: c.mime, data: c.data, ms: c.ms }) } } };
+      fetch(DB + '/visitors/' + pkey(em) + '?updateMask.fieldPaths=bcReply&key=' + KEY, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function(r){ ts.textContent = r.ok ? 'Sent to NeshamaGazine.' : 'That did not send.'; }, function(){ ts.textContent = 'That did not send.'; });
+    }, function(t){ ts.textContent = t; if (/Talking/.test(t) && window.NG_BC_SIREN) NG_BC_SIREN.off(); });
+    function playNow(clip){ if (window.NG_BC_SIREN) NG_BC_SIREN.off(); try { speechSynthesis.cancel(); } catch(e){}
+      ts.textContent = 'NeshamaGazine is talking…';
+      playing = playRadio(clip, function(ok){ playing = null; if (!ok){ queued = clip; ts.textContent = 'Tap anywhere to hear NeshamaGazine.'; return; } ts.textContent = cur && cur.to !== '*' ? 'Hold the button to answer.' : ''; if (window.NG_BC_SIREN) NG_BC_SIREN.on(); }); }
+    document.addEventListener('pointerdown', function(e){ if (queued && !e.target.closest('#ng-bc-wt')){ var q = queued; queued = null; playNow(q); } }, true);
+    document.addEventListener('ng:bc', function(e){ var b = e.detail;
+      if (!b){ cur = null; tb.hidden = true; ts.textContent = ''; if (playing){ try { playing.pause(); } catch(x){} playing = null; } return; }
+      var first = !cur || cur.id !== b.id; cur = b; if (first) lastClip = (b.clip && Date.now() - (b.clip.at || 0) > 60000) ? b.clip.n : 0;
+      tb.hidden = b.to === '*';
+      if (b.clip && b.clip.n !== lastClip){ lastClip = b.clip.n; playNow(b.clip); } });
+  }
+})();</script>
+
 
 <div style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:#b3262e;color:#fff;font:800 12px Figtree,system-ui,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:6px;pointer-events:none">PREVIEW &middot; NOT LIVE YET</div>
 </body>
